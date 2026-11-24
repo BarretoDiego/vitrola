@@ -13,6 +13,7 @@ type DownloadsSnapshot = {
   downloadsLoaded: boolean;
   downloadsError: string | null;
   offlineTracks: MediaTrack[];
+  pendingTracks: MediaTrack[];
 };
 
 function transferState(status: MediaDownload['status'], error?: string): MediaDownload {
@@ -29,8 +30,9 @@ export class OfflineDownloads {
   private listeners = new Set<() => void>();
   private queue: Promise<void> = Promise.resolve();
   private snapshot: DownloadsSnapshot = {
-    downloads: {}, downloadsLoaded: false, downloadsError: null, offlineTracks: [],
+    downloads: {}, downloadsLoaded: false, downloadsError: null, offlineTracks: [], pendingTracks: [],
   };
+  private known = new Map<string, MediaTrack>();
 
   constructor(private readonly loadLyrics?: (id: string) => Promise<MediaTrack['lyrics']>) {}
 
@@ -67,6 +69,7 @@ export class OfflineDownloads {
 
   downloadTrack = async (track: MediaTrack) => {
     await this.initialize();
+    this.known.set(track.id, track);
     const removal = this.removals.get(track.id);
     if (removal) await removal;
     const existing = this.transfers.get(track.id);
@@ -178,8 +181,14 @@ export class OfflineDownloads {
   }
 
   private publish(offlineChanged = false) {
+    const pendingTracks: MediaTrack[] = [];
+    for (const [id, state] of this.states) {
+      const track = this.known.get(id);
+      if (state.status !== 'ready' && track) pendingTracks.push(track);
+    }
     this.snapshot = {
       ...this.snapshot,
+      pendingTracks,
       downloads: Object.fromEntries(this.states),
       offlineTracks: offlineChanged
         ? Array.from(this.entries.values(), (entry) => offlineTrack(this.directory, entry)).reverse()

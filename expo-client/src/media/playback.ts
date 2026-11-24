@@ -1,7 +1,7 @@
 import { createAudioPlaylist, setAudioModeAsync, type AudioPlaylist, type AudioPlaylistStatus } from 'expo-audio';
 import type { OfflineDownloads } from './downloads';
 import { SignalSpectrum } from './spectrum';
-import { mediaSource, type MediaController, type MediaSource, type MediaTrack, type RepeatMode } from './types';
+import { mediaSource, type MediaController, type MediaSource, type MediaTrack, type PlayOptions, type RepeatMode } from './types';
 
 type PlaybackSnapshot = Pick<MediaController,
   'track' | 'queue' | 'queueIndex' | 'isPlaying' | 'isLoading' | 'isLive' | 'isOfflinePlayback' | 'isAdaptivePlayback' |
@@ -64,7 +64,10 @@ export class AudioPlayback {
   private lastStatusAt = 0;
   private fallbacks = new Map<string, QueueItem['fallback']>();
 
-  constructor(private readonly offline: OfflineDownloads) {}
+  private scrobbled: string | null = null;
+  private nowPlaying: string | null = null;
+
+  constructor(private readonly offline: OfflineDownloads, private readonly scrobble?: (track: MediaTrack, submission: boolean) => void) {}
 
   refresh = (force = false) => {
     if (this.playlist && (force || Date.now() - this.lastStatusAt >= 750)) {
@@ -118,7 +121,8 @@ export class AudioPlayback {
     playlist?.setSignalSamplingEnabled?.(false);
   }
 
-  play = async (track: MediaTrack, queue?: readonly MediaTrack[]) => {
+  play = async (track: MediaTrack, queue?: readonly MediaTrack[], options?: PlayOptions) => {
+    if (options?.shuffle !== undefined && options.shuffle !== this.snapshot.shuffle) this.publish({ shuffle: options.shuffle });
     const provided = queue ? [...queue] : [track];
     const index = provided.findIndex((candidate) => candidate === track || candidate.id === track.id);
     this.originalQueue = index < 0 ? [track, ...provided] : provided.map((candidate, idx) => idx === index ? track : candidate);
@@ -209,6 +213,91 @@ export class AudioPlayback {
     const { volume, shuffle, repeat } = this.snapshot;
     this.publish({ ...initialSnapshot, volume, shuffle, repeat });
   };
+
+  playNext = (tracks: readonly MediaTrack[]) => this.enqueue(tracks, 'next');
+
+  addToQueue = (tracks: readonly MediaTrack[]) => this.enqueue(tracks, 'end');
+
+  private enqueue(tracks: readonly MediaTrack[], where: 'next' | 'end') {
+    const playlist = this.playlist;
+    if (!tracks.length) return;
+    if (!playlist || !this.snapshot.track) {
+      void this.play(tracks[0], tracks);
+      return;
+    }
+    const added = tracks.flatMap((track) => this.resolve(track) ?? []);
+    if (!added.length) return;
+    try {
+      const current = playlist.currentIndex;
+      const at = where === 'next' ? current + 1 : this.items.length;
+      added.forEach((item, offset) => {
+        const source = { ...mediaSource(item.source), name: item.track.title };
+        if (where === 'next') playlist.insert(source, at + offset);
+        else playlist.add(source);
+      });
+      this.items.splice(at, 0, ...added);
+      const currentId = this.items[current]?.track.id;
+      const originalAt = where === 'next' ? this.originalQueue.findIndex((item) => item.id === currentId) + 1 : this.originalQueue.length;
+      const copy = [...this.originalQueue];
+      copy.splice(originalAt < 0 ? copy.length : originalAt, 0, ...added.map((item) => item.track));
+      this.originalQueue = copy;
+      this.publish({ queue: this.items.map((item) => item.track), queueIndex: current });
+    } catch {
+      this.publish({ error: playbackError });
+    }
+  }
+
+  /** Jumps to another entry of the current queue without rebuilding it. */
+  jumpTo = (index: number) => {
+    const playlist = this.playlist;
+    if (!playlist || index < 0 || index >= this.items.length || index === playlist.currentIndex) return;
+    try {
+      this.ended = false;
+      this.starting = true;
+      playlist.skipTo(index);
+      playlist.play();
+      this.handleStatus(playlist, playlist.currentStatus);
+    } catch {
+      this.starting = false;
+      this.publish({ error: playbackError, isLoading: false });
+    }
+  };
+
+  moveUpcoming = (from: number, to: number) => {
+    const playlist = this.playlist;
+    const current = playlist?.currentIndex ?? -1;
+    if (!playlist || from === to || from <= current || to <= current || from >= this.items.length || to >= this.items.length) return;
+    try {
+      const [item] = this.items.splice(from, 1);
+      playlist.remove(from);
+      playlist.insert({ ...mediaSource(item.source), name: item.track.title }, to);
+      this.items.splice(to, 0, item);
+      this.syncOriginalOrder();
+      this.publish({ queue: this.items.map((entry) => entry.track), queueIndex: current });
+    } catch {
+      this.publish({ error: playbackError });
+    }
+  };
+
+  removeUpcoming = (index: number) => {
+    const playlist = this.playlist;
+    const current = playlist?.currentIndex ?? -1;
+    if (!playlist || index <= current || index >= this.items.length) return;
+    try {
+      this.items.splice(index, 1);
+      playlist.remove(index);
+      this.syncOriginalOrder();
+      this.publish({ queue: this.items.map((entry) => entry.track), queueIndex: current });
+    } catch {
+      this.publish({ error: playbackError });
+    }
+  };
+
+  /** Keeps the un-shuffled queue aligned with manual edits so toggling shuffle later keeps them. */
+  private syncOriginalOrder() {
+    if (this.snapshot.shuffle) return;
+    this.originalQueue = this.items.map((item) => item.track);
+  }
 
   setVolume = (volume: number) => {
     if (!Number.isFinite(volume)) return;
@@ -340,6 +429,8 @@ export class AudioPlayback {
       this.ended = true;
     }
 
+    this.reportListening(item.track, status.playing, position, duration);
+
     const bufferingPlayback = status.isBuffering && (this.snapshot.isPlaying || this.snapshot.isLoading);
     const isLoading = !this.ended && (this.starting || bufferingPlayback);
     this.publish({ track: item.track, queueIndex: status.currentIndex, isPlaying: status.playing,
@@ -347,6 +438,24 @@ export class AudioPlayback {
       isOfflinePlayback: item.offline, isAdaptivePlayback: item.adaptive, error: null });
     if (isLoading) this.watchLoading(playlist, status.currentIndex);
     else this.clearLoadTimer();
+  }
+
+  /** "Now playing" on start and a play count after half the track (max. 4 min), as most Subsonic clients do. */
+  private reportListening(track: MediaTrack, playing: boolean, position: number, duration: number) {
+    if (!this.scrobble || track.kind !== 'song' || !track.mediaId) return;
+    const key = `${track.id}#${this.generation}`;
+    if (playing && this.nowPlaying !== key) {
+      this.nowPlaying = key;
+      this.scrobbled = null;
+      this.scrobble(track, false);
+    }
+    if (this.nowPlaying === key && this.scrobbled !== key && duration > 0 && position >= Math.min(duration / 2, 240)) {
+      this.scrobbled = key;
+      this.scrobble(track, true);
+    }
+    if (this.nowPlaying === key && position < 2 && this.scrobbled === key) {
+      this.nowPlaying = null;
+    }
   }
 
   private watchLoading(playlist: AudioPlaylist, index: number) {

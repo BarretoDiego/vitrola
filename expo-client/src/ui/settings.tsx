@@ -5,7 +5,10 @@ import {
 import { useDiscoteca, type ConnectionInput } from '../data';
 import { matchesServer, shareableConnection, type ConnectionLink } from '../data/library';
 import { useMediaLibrary } from '../media';
+import { useNav } from '../nav';
+import { Header } from './components';
 import { Action, Icon, Panel, common, usePalette } from './primitives';
+import { ThemePicker } from './theme';
 import { SceneryPicker } from './scenery';
 import { WaveformPicker } from './waveform';
 import { PairingForm } from './pairing-form';
@@ -17,7 +20,8 @@ export function Settings({sharedConnection, onSharedConnectionRead, sharedInvite
   onSharedInviteRead: () => void;
 }) {
   const theme = usePalette();
-  const {profile, status, error, saveProfile, disconnect, refresh} = useDiscoteca();
+  const nav = useNav();
+  const {profile, status, error, saveProfile, disconnect, refresh, storage} = useDiscoteca();
   const {clearQueue} = useMediaLibrary();
   const [draft, setDraft] = useState<ConnectionInput>(() => ({
     name: profile?.name ?? '',
@@ -80,9 +84,9 @@ export function Settings({sharedConnection, onSharedConnectionRead, sharedInvite
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined}>
+      <Header onBack={nav.pop} title="Ajustes" />
       <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.page}>
-        <Text accessibilityRole="header" style={[common.title, {color: theme.ink}]}>Ajustes</Text>
         <Panel>
           <View style={common.row}>
             <Icon name={status === 'online' ? 'check' : 'cloud'} color={theme.accent} />
@@ -93,6 +97,12 @@ export function Settings({sharedConnection, onSharedConnectionRead, sharedInvite
               ? (status === 'online' ? `Conectado a ${profile.name}` : status === 'loading' ? 'Consultando o servidor…' : 'Servidor indisponível. Os downloads podem ser reproduzidos.')
               : 'Conecte sua biblioteca Navidrome ou outro servidor OpenSubsonic.'}
           </Text>
+          {profile ? (
+            <View style={styles.address}>
+              <Text style={{color: theme.muted, fontSize: 13}}>Endereço do servidor</Text>
+              <Text selectable style={{color: theme.ink, fontWeight: '700', fontSize: 15}}>{serverAddress(profile.serverUrl)}</Text>
+            </View>
+          ) : null}
           {profile ? (
             <View style={styles.actions}>
               <Action label="Atualizar biblioteca" icon="refresh" onPress={() => void refresh()} disabled={status === 'loading' || pairing} secondary />
@@ -109,15 +119,15 @@ export function Settings({sharedConnection, onSharedConnectionRead, sharedInvite
           <Field label="Nome da biblioteca" value={draft.name} onChangeText={(value) => field('name', value)}
             placeholder="Meu homelab" autoComplete="off" />
           <Field label="Endereço HTTPS do servidor" value={draft.serverUrl} onChangeText={(value) => field('serverUrl', value)}
-            placeholder="https://servidor.rede.ts.net" keyboardType="url" autoCapitalize="none" autoCorrect={false} />
+            placeholder="https://musica.exemplo.net" keyboardType="url" autoCapitalize="none" autoCorrect={false} />
           <Field label="Usuário" value={draft.username} onChangeText={(value) => field('username', value)}
             autoCapitalize="none" autoCorrect={false} autoComplete="username" textContentType="username" />
           <Field label="Senha" value={draft.password} onChangeText={(value) => field('password', value)}
             placeholder={savedPassword ? 'Usar senha salva' : undefined}
             secureTextEntry autoComplete="current-password" textContentType="password" />
           <Field label="Endereço da Discoteca Web" value={draft.discotecaUrl} onChangeText={(value) => field('discotecaUrl', value)}
-            placeholder="https://servidor.rede.ts.net:8475" keyboardType="url" autoCapitalize="none" autoCorrect={false} />
-          <Text style={[common.body, {color: theme.muted}]}>Opcional. Adicione este endereço para acessar o acervo completo de podcasts e a curadoria.</Text>
+            placeholder="https://musica.exemplo.net:8475" keyboardType="url" autoCapitalize="none" autoCorrect={false} />
+          <Text style={[common.body, {color: theme.muted}]}>Opcional. Adicione este endereço para acessar o acervo de podcasts do homelab.</Text>
           {saveError || error
             ? <Text selectable accessibilityLiveRegion="polite" style={[common.body, {color: theme.danger}]}>{saveError ?? error}</Text>
             : null}
@@ -135,16 +145,45 @@ ${invite}`})
           </> : null}
         </Panel>
         <Panel>
-          <Text accessibilityRole="header" style={[common.heading, {color: theme.ink}]}>Forma de onda</Text>
+          <Text accessibilityRole="header" style={[common.heading, {color: theme.ink}]}>Aparência</Text>
+          <Text style={[common.body, {color: theme.muted}]}>Tema</Text>
+          <ThemePicker />
+          <Text style={[common.body, {color: theme.muted}]}>Forma de onda do player</Text>
           <WaveformPicker />
-        </Panel>
-        <Panel>
-          <Text accessibilityRole="header" style={[common.heading, {color: theme.ink}]}>Arte decorativa</Text>
+          <Text style={[common.body, {color: theme.muted}]}>Arte decorativa</Text>
           <SceneryPicker ink={theme.ink} border={theme.border} accent={theme.accent} surface={theme.background} />
         </Panel>
+        {storage ? (
+          <Panel>
+            <Text accessibilityRole="header" style={[common.heading, {color: theme.ink}]}>Armazenamento no servidor</Text>
+            {storage.trackCount !== null ? (
+              <Text style={[common.body, {color: theme.ink, fontWeight: '700'}]}>
+                {number.format(storage.trackCount)} {storage.trackCount === 1 ? 'faixa' : 'faixas'} no servidor
+              </Text>
+            ) : null}
+            <View accessibilityRole="progressbar" accessibilityLabel="Volume usado"
+              accessibilityValue={{now: used(storage), min: 0, max: 100}}
+              style={{height: 6, borderRadius: 3, backgroundColor: theme.elevated, overflow: 'hidden'}}>
+              <View style={{height: '100%', width: `${used(storage)}%`, backgroundColor: theme.accent}} />
+            </View>
+            <Text style={[common.body, {color: theme.muted}]}>{gb(storage.freeBytes)} GB livres de {gb(storage.totalBytes)} GB</Text>
+          </Panel>
+        ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
+}
+
+const number = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 1});
+const gb = (bytes: number) => number.format(bytes / 1_000_000_000);
+const used = (storage: {usedBytes: number; totalBytes: number}) => Math.min(100, Math.max(0, Math.round(storage.usedBytes / storage.totalBytes * 100)));
+
+function serverAddress(url: string) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
 }
 
 function Field({label, ...props}: TextInputProps & {label: string}) {
@@ -160,9 +199,10 @@ function Field({label, ...props}: TextInputProps & {label: string}) {
 
 const styles = StyleSheet.create({
   fill: {flex: 1},
-  page: {width: '100%', maxWidth: 700, alignSelf: 'center', padding: 18, gap: 16},
+  page: {width: '100%', maxWidth: 700, alignSelf: 'center', padding: 16, paddingBottom: 32, gap: 16},
   field: {gap: 5},
   input: {minHeight: 48, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 13, paddingVertical: 9, fontSize: 16, borderRadius: 13, borderCurve: 'continuous'},
+  address: {gap: 2},
   advanced: {minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
   actions: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
 });

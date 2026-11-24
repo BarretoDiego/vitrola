@@ -1,28 +1,33 @@
-import { memo, useCallback, useEffect, useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { BackHandler, Linking, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from 'react-native';
+import { Animated, BackHandler, Easing, Keyboard, Linking, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { DataProvider, useDiscoteca } from './src/data';
 import { readConnectionLink, type ConnectionLink } from './src/data/library';
 import { readPairInvite } from './src/data/pairing';
 import { MediaProvider, useMediaLibrary } from './src/media';
-import { Browser, type CatalogSection, type Collection } from './src/ui/library';
-import { MiniPlayer, Player } from './src/ui/player';
-import { BrandMark, Icon, IconButton, type IconName, usePalette } from './src/ui/primitives';
-import { Settings } from './src/ui/settings';
+import { useNav, type Route, type StackRoute, type Tab } from './src/nav';
+import { NavProvider } from './src/nav';
+import { ActionsProvider } from './src/ui/actions';
+import { railWidth, useWide } from './src/ui/components';
+import { MiniPlayer, PlayerLayer, PlayerSheetProvider } from './src/ui/player';
+import { BrandMark, Icon, usePalette, type IconName } from './src/ui/primitives';
 import { SceneryArt, SceneryProvider } from './src/ui/scenery';
-import { WaveformProvider } from './src/ui/waveform';
+import { AlbumListScreen } from './src/ui/screens/albums';
+import { ArtistScreen } from './src/ui/screens/artist';
+import { AlbumScreen, PlaylistScreen } from './src/ui/screens/collection';
+import { HomeScreen } from './src/ui/screens/home';
+import { LibraryScreen } from './src/ui/screens/library';
+import { PodcastScreen, PodcastsProvider } from './src/ui/screens/podcasts';
+import { SearchScreen } from './src/ui/screens/search';
+import { Settings } from './src/ui/settings';
+import { ThemeProvider } from './src/ui/theme';
+import { useReducedMotion, WaveformProvider } from './src/ui/waveform';
 
-type Page = 'home' | 'search' | 'library' | 'downloads' | 'settings';
-type LibraryPage = Exclude<Page, 'settings'>;
-const LibraryBrowser = memo(Browser);
-const destinations: {id: Page; title: string; icon: IconName}[] = [
-  {id: 'home', title: 'Início', icon: 'home'},
-  {id: 'search', title: 'Busca', icon: 'search'},
-  {id: 'library', title: 'Biblioteca', icon: 'library'},
-  {id: 'downloads', title: 'Downloads', icon: 'download'},
-  {id: 'settings', title: 'Ajustes', icon: 'settings'},
+const tabs: { id: Tab; title: string; icon: IconName }[] = [
+  { id: 'home', title: 'Início', icon: 'home' },
+  { id: 'search', title: 'Buscar', icon: 'search' },
+  { id: 'library', title: 'Biblioteca', icon: 'library' },
 ];
 
 export default function App() {
@@ -30,184 +35,257 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style={colorScheme === 'light' ? 'dark' : 'light'} />
-      <SceneryProvider>
-        <DataProvider>
-          <WaveformProvider><MediaLayer /></WaveformProvider>
-        </DataProvider>
-      </SceneryProvider>
+      <ThemeProvider>
+        <SceneryProvider>
+          <DataProvider>
+            <WaveformProvider><MediaLayer /></WaveformProvider>
+          </DataProvider>
+        </SceneryProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
 function MediaLayer() {
-  const { loadLyrics } = useDiscoteca();
-  return <MediaProvider loadLyrics={loadLyrics}><Discoteca /></MediaProvider>;
+  const theme = usePalette();
+  const { loadLyrics, scrobble } = useDiscoteca();
+  return (
+    <MediaProvider loadLyrics={loadLyrics} scrobble={scrobble}>
+      <View style={[styles.fill, { backgroundColor: theme.background }]}>
+        <NavProvider>
+          <PlayerSheetProvider>
+            <ActionsProvider>
+              <PodcastsProvider>
+                <Shell />
+              </PodcastsProvider>
+            </ActionsProvider>
+          </PlayerSheetProvider>
+        </NavProvider>
+      </View>
+    </MediaProvider>
+  );
 }
 
-function Discoteca() {
+function useKeyboardVisible() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setVisible(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setVisible(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  return visible;
+}
+
+function Shell() {
   const theme = usePalette();
+  const nav = useNav();
+  const wide = useWide();
+  const keyboard = useKeyboardVisible();
   const { loadLyrics, profile } = useDiscoteca();
-  const {track} = useMediaLibrary();
-  const [libraryPage, setLibraryPage] = useState<LibraryPage>('home');
-  const [settingsVisible, setSettingsVisible] = useState(false);
-  const page = settingsVisible ? 'settings' : libraryPage;
-  const [section, setSection] = useState<CatalogSection>('tracks');
-  const [collection, setCollection] = useState<Collection | null>(null);
-  const [player, setPlayer] = useState(false);
+  const { track } = useMediaLibrary();
   const [sharedInvite, setSharedInvite] = useState<string | null>(null);
   const [sharedConnection, setSharedConnection] = useState<ConnectionLink | null>(null);
-  const {width, height} = useWindowDimensions();
-  const sidebar = width >= 780 && width > height;
-
-  const navigate = useCallback((target: Page) => {
-    if (target === 'settings') {
-      setSettingsVisible(true);
-      return;
-    }
-    setCollection(null);
-    setLibraryPage(target);
-    setSettingsVisible(false);
-  }, []);
-  const openSettings = useCallback(() => navigate('settings'), [navigate]);
-  const browse = useCallback((target: CatalogSection) => {
-    setSection(target);
-    setCollection(null);
-    setLibraryPage('library');
-    setSettingsVisible(false);
-  }, []);
+  const navRef = useRef(nav);
+  navRef.current = nav;
 
   useEffect(() => {
     function openConnection(value: string) {
       if (readPairInvite(value)) {
         setSharedInvite(value);
-        setPlayer(false);
-        navigate('settings');
+        navRef.current.go({ name: 'settings' });
         return;
       }
       const connection = readConnectionLink(value);
       if (!connection) return;
       setSharedConnection(connection);
-      setPlayer(false);
-      navigate('settings');
+      navRef.current.go({ name: 'settings' });
     }
-    const subscription = Linking.addEventListener('url', ({url}) => openConnection(url));
+    const subscription = Linking.addEventListener('url', ({ url }) => openConnection(url));
     let active = true;
     void Linking.getInitialURL().then(url => { if (active && url) openConnection(url); }).catch(() => {});
     return () => {
       active = false;
       subscription.remove();
     };
-  }, [navigate]);
+  }, []);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (player) { setPlayer(false); return true; }
-      if (settingsVisible) { setSettingsVisible(false); return true; }
-      if (collection) { setCollection(null); return true; }
-      if (page !== 'home') { navigate('home'); return true; }
+      const current = navRef.current;
+      if (current.playerOpen) { current.closePlayer(); return true; }
+      if (current.pop()) return true;
+      if (current.tab !== 'home') { current.select('home'); return true; }
       return false;
     });
     return () => subscription.remove();
-  }, [collection, navigate, page, player, settingsVisible]);
+  }, []);
 
+  function renderRoute(route: StackRoute): ReactNode {
+    switch (route.name) {
+      case 'album': return <AlbumScreen route={route} />;
+      case 'artist': return <ArtistScreen route={route} />;
+      case 'playlist': return <PlaylistScreen route={route} />;
+      case 'podcast': return <PodcastScreen route={route} />;
+      case 'albums': return <AlbumListScreen route={route} />;
+      case 'settings': return (
+        <Settings key={profile?.id ?? 'setup'} sharedConnection={sharedConnection} onSharedConnectionRead={() => setSharedConnection(null)}
+          sharedInvite={sharedInvite} onSharedInviteRead={() => setSharedInvite(null)} />
+      );
+    }
+  }
+
+  const covered = nav.playerOpen;
   return (
-    <SafeAreaView style={[styles.fill, {backgroundColor: theme.background}]} edges={['top', 'bottom', 'left', 'right']}>
-      <View style={[styles.fill, sidebar && styles.split]}>
-        <LinearGradient colors={theme.hero} locations={[0, 0.47, 1]} pointerEvents="none" style={StyleSheet.absoluteFill} />
-        {sidebar ? <Navigation page={page} navigate={navigate} sidebar /> : null}
-        <View style={styles.fill}>
-          {!sidebar && page === 'home' && !collection ? (
-            <View style={styles.masthead}>
-              <BrandMark />
-              <Text style={[styles.wordmark, {color: theme.ink}]}>Discoteca</Text>
-              <View style={styles.fill} />
-              <IconButton name="search" label="Buscar na biblioteca" onPress={() => navigate('search')} active />
+    <>
+      <SafeAreaView style={styles.fill} edges={['top', 'bottom', 'left', 'right']}
+        accessibilityElementsHidden={covered} importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
+        <View style={[styles.fill, wide && styles.split]}>
+          {wide ? <Rail /> : null}
+          <View style={styles.fill}>
+            <View style={styles.fill}>
+              {tabs.map(({ id }) => nav.visited[id]
+                ? <TabStack key={id} tab={id} active={nav.tab === id} render={renderRoute} /> : null)}
             </View>
-          ) : null}
-          <View style={[styles.fill, settingsVisible && styles.hidden]} accessibilityElementsHidden={settingsVisible}
-            importantForAccessibility={settingsVisible ? 'no-hide-descendants' : 'auto'}>
-            <LibraryBrowser key={profile?.id ?? 'no-profile'} page={libraryPage} section={section} collection={collection}
-              browse={browse} setCollection={setCollection} openSettings={openSettings} visible={!settingsVisible} />
+            {!(keyboard && nav.tab === 'search') ? (
+              <View style={[styles.dock, { backgroundColor: theme.background, borderColor: theme.border }]}>
+                {track ? <View style={styles.mini}><MiniPlayer /></View> : null}
+                {wide ? null : <TabBar />}
+              </View>
+            ) : null}
           </View>
-          {settingsVisible ? <Settings key={profile?.id ?? 'setup'} sharedConnection={sharedConnection}
-                onSharedConnectionRead={() => setSharedConnection(null)} sharedInvite={sharedInvite}
-                onSharedInviteRead={() => setSharedInvite(null)} /> : null}
-          {track || !sidebar ? (
-            <View style={[styles.bottomDock, {backgroundColor: theme.background, borderColor: theme.border}]}>
-              {track ? (
-                <View style={styles.dock}>
-                  <MiniPlayer visible={!player} onOpen={() => setPlayer(true)} />
-                </View>
-              ) : null}
-              {sidebar ? null : <Navigation page={page} navigate={navigate} sidebar={false} />}
-            </View>
-          ) : null}
         </View>
-      </View>
-      <Player visible={player} loadLyrics={loadLyrics} onClose={() => setPlayer(false)} />
-    </SafeAreaView>
+      </SafeAreaView>
+      <PlayerLayer loadLyrics={loadLyrics} />
+    </>
   );
 }
 
-function Navigation({page, navigate, sidebar}: {page: Page; navigate: (page: Page) => void; sidebar: boolean}) {
+function rootScreen(tab: Tab) {
+  return tab === 'home' ? <HomeScreen /> : tab === 'search' ? <SearchScreen /> : <LibraryScreen />;
+}
+
+type Entry = { route: StackRoute; leaving: boolean };
+
+/**
+ * One navigation stack per tab. Every screen stays mounted under the one on top, so going back
+ * keeps scroll position and loaded data; pushes slide in and pops slide out.
+ */
+function TabStack({ tab, active, render }: { tab: Tab; active: boolean; render: (route: StackRoute) => ReactNode }) {
+  const nav = useNav();
+  const routes = nav.stacks[tab];
+  const [lastRoutes, setLastRoutes] = useState(routes);
+  const [entries, setEntries] = useState<Entry[]>(() => routes.map(route => ({ route, leaving: false })));
+  if (routes !== lastRoutes) {
+    // Derived during render so the screen that is being popped keeps its state while it slides out.
+    setLastRoutes(routes);
+    const kept = entries.filter(entry => entry.leaving && !routes.some(route => route.key === entry.route.key));
+    const removed = entries.filter(entry => !entry.leaving && !routes.some(route => route.key === entry.route.key));
+    const exiting = removed[removed.length - 1];
+    setEntries([...routes.map(route => ({ route, leaving: false })), ...kept, ...(exiting ? [{ route: exiting.route, leaving: true }] : [])]);
+  }
+  const topKey = routes[routes.length - 1]?.key;
+  const finish = (key: string) => setEntries(current => current.filter(entry => !(entry.leaving && entry.route.key === key)));
+
+  return (
+    <View style={[StyleSheet.absoluteFill, !active && styles.inactive]} pointerEvents={active ? 'auto' : 'none'}
+      accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}>
+      <Frame covered={routes.length > 0}>{rootScreen(tab)}</Frame>
+      {entries.map(({ route, leaving }) => (
+        <Frame key={route.key} slide leaving={leaving} covered={!leaving && route.key !== topKey} onGone={() => finish(route.key)}>
+          {render(route)}
+        </Frame>
+      ))}
+    </View>
+  );
+}
+
+/** Opaque screen layer; `slide` frames glide in on push and out on pop. */
+function Frame({ children, slide, leaving, covered, onGone }: {
+  children: ReactNode; slide?: boolean; leaving?: boolean; covered?: boolean; onGone?: () => void;
+}) {
   const theme = usePalette();
-  const items = (
-    <View accessibilityRole="tablist" style={sidebar ? styles.railItems : styles.tabs}>
-      {sidebar ? (
-        <View style={styles.brand}>
-          <BrandMark />
-          <Text style={[styles.wordmark, {color: theme.ink}]}>Discoteca</Text>
-        </View>
-      ) : null}
-      {destinations.map(({id, title, icon}) => {
-        const active = id === page;
+  const reduce = useReducedMotion();
+  const progress = useRef(new Animated.Value(slide && !leaving ? 0 : 1)).current;
+  const gone = useRef(onGone);
+  gone.current = onGone;
+
+  useEffect(() => {
+    if (!slide) return;
+    Animated.timing(progress, {
+      toValue: leaving ? 0 : 1, duration: reduce ? 0 : leaving ? 170 : 230,
+      easing: leaving ? Easing.in(Easing.cubic) : Easing.out(Easing.cubic), useNativeDriver: true,
+    }).start(({ finished }) => { if (finished && leaving) gone.current?.(); });
+  }, [leaving, progress, reduce, slide]);
+
+  return (
+    <Animated.View pointerEvents={covered || leaving ? 'none' : 'auto'} accessibilityElementsHidden={covered || leaving}
+      importantForAccessibility={covered || leaving ? 'no-hide-descendants' : 'auto'}
+      style={[StyleSheet.absoluteFill, { backgroundColor: theme.background },
+        slide && { opacity: progress, transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [32, 0] }) }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+function TabBar() {
+  const theme = usePalette();
+  const nav = useNav();
+  return (
+    <View accessibilityRole="tablist" style={styles.tabs}>
+      {tabs.map(({ id, title, icon }) => {
+        const selected = nav.tab === id;
         return (
-          <Pressable key={id} accessibilityRole="tab" accessibilityLabel={title}
-            accessibilityState={{selected: active}} onPress={() => navigate(id)}
-            style={({pressed}) => [
-              sidebar ? styles.railItem : styles.tab,
-              {opacity: pressed ? 0.68 : 1},
-              sidebar && active && {backgroundColor: theme.accentSoft},
-            ]}>
-            <View style={sidebar ? undefined : styles.tabGlyph}>
-              {active && !sidebar ? <LinearGradient colors={theme.nav} start={{x: 0, y: 1}} end={{x: 1, y: 0}}
-                pointerEvents="none" style={[StyleSheet.absoluteFill, {borderRadius: 16}]} /> : null}
-              <Icon name={icon} size={20} color={active ? theme.accent : theme.muted} />
-            </View>
-            <Text style={[
-              sidebar ? styles.railLabel : styles.tabLabel,
-              {color: active ? theme.accent : theme.muted, fontWeight: active ? '800' : '600'},
-            ]} numberOfLines={2}>{title}</Text>
+          <Pressable key={id} accessibilityRole="tab" accessibilityLabel={title} accessibilityState={{ selected }}
+            onPress={() => nav.select(id)} style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.6 : 1 }]}>
+            <Icon name={icon} size={22} color={selected ? theme.accent : theme.muted} />
+            <Text style={{ color: selected ? theme.accent : theme.muted, fontWeight: selected ? '800' : '600', fontSize: 11 }}>{title}</Text>
           </Pressable>
         );
       })}
     </View>
   );
-  return sidebar
-    ? <View style={[styles.sidebar, {backgroundColor: theme.surface, borderColor: theme.border}]}>
-        <SceneryArt rail style={styles.railArtwork} />
-        <ScrollView contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>{items}</ScrollView>
-      </View>
-    : items;
+}
+
+/** Side rail for tablets and landscape; same three destinations plus settings. */
+function Rail() {
+  const theme = usePalette();
+  const nav = useNav();
+  const items = [...tabs.map(item => ({ ...item, selected: nav.tab === item.id, press: () => nav.select(item.id) })),
+    { id: 'settings', title: 'Ajustes', icon: 'settings' as IconName, selected: false, press: () => nav.push({ name: 'settings' } satisfies Route) }];
+  return (
+    <View style={[styles.rail, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <SceneryArt rail style={styles.railArtwork} />
+      <ScrollView contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
+        <View accessibilityRole="tablist" style={{ gap: 4 }}>
+          <View style={styles.brand}>
+            <BrandMark />
+            <Text style={[styles.wordmark, { color: theme.ink }]}>Discoteca</Text>
+          </View>
+          {items.map(({ id, title, icon, selected, press }) => (
+            <Pressable key={id} accessibilityRole="tab" accessibilityLabel={title} accessibilityState={{ selected }} onPress={press}
+              style={({ pressed }) => [styles.railItem, { opacity: pressed ? 0.68 : 1 }, selected && { backgroundColor: theme.accentSoft }]}>
+              <Icon name={icon} size={20} color={selected ? theme.accent : theme.muted} />
+              <Text style={{ color: selected ? theme.accent : theme.muted, fontWeight: selected ? '800' : '600', fontSize: 14 }}>{title}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </ScrollView>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  fill: {flex: 1, minWidth: 0},
-  hidden: {display: 'none'},
-  split: {flexDirection: 'row'},
-  masthead: {paddingHorizontal: 17, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8},
-  wordmark: {fontSize: 20, fontWeight: '800', letterSpacing: -0.6},
-  sidebar: {width: 166, flexGrow: 0, borderRightWidth: StyleSheet.hairlineWidth},
-  railArtwork: {left: 0, right: 0, bottom: 0, height: 85, opacity: 0.3},
-  railContent: {padding: 10},
-  railItems: {gap: 4},
-  brand: {gap: 8, padding: 10, flexDirection: 'row', alignItems: 'center'},
-  railItem: {minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 9, borderRadius: 13},
-  railLabel: {fontSize: 13, flexShrink: 1},
-  bottomDock: {borderTopWidth: StyleSheet.hairlineWidth},
-  dock: {paddingHorizontal: 12, paddingTop: 7, paddingBottom: 3},
-  tabs: {minHeight: 56, flexDirection: 'row', paddingHorizontal: 8, gap: 2},
-  tab: {flex: 1, minWidth: 0, justifyContent: 'center', alignItems: 'center', paddingVertical: 5, paddingHorizontal: 2, gap: 3},
-  tabLabel: {fontSize: 11, textAlign: 'center', flexShrink: 1},
-  tabGlyph: {width: 48, height: 28, alignItems: 'center', justifyContent: 'center'},
+  fill: { flex: 1, minWidth: 0 },
+  split: { flexDirection: 'row' },
+  inactive: { opacity: 0 },
+  dock: { borderTopWidth: StyleSheet.hairlineWidth },
+  mini: { paddingHorizontal: 8, paddingTop: 8 },
+  tabs: { minHeight: 58, flexDirection: 'row' },
+  tab: { flex: 1, minWidth: 0, minHeight: 56, justifyContent: 'center', alignItems: 'center', gap: 3 },
+  rail: { width: railWidth, flexGrow: 0, borderRightWidth: StyleSheet.hairlineWidth },
+  railArtwork: { left: 0, right: 0, bottom: 0, height: 85, opacity: 0.3 },
+  railContent: { padding: 10 },
+  brand: { gap: 8, padding: 10, flexDirection: 'row', alignItems: 'center' },
+  wordmark: { fontSize: 20, fontWeight: '800', letterSpacing: -0.6 },
+  railItem: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 13 },
 });

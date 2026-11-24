@@ -1,6 +1,6 @@
 /**
  * Cliente OpenSubsonic em TypeScript (zero dependencias externas) pronto para
- * apps Expo / React Native (iOS, Android e Web) conectados ao Navidrome via Tailscale.
+ * apps Expo / React Native (iOS, Android e Web) conectados a um Navidrome (ou outro servidor OpenSubsonic).
  *
  * Recursos:
  * - Autenticação Subsonic 1.16.1 por token e salt sobre HTTPS
@@ -10,7 +10,7 @@
  */
 
 export interface OpenSubsonicConfig {
-  /** Ex: "https://homelab.sua-tailnet.ts.net:8470" */
+  /** Ex: "https://musica.exemplo.net:8470" */
   baseUrl: string;
   username: string;
   token: string;
@@ -75,6 +75,8 @@ export interface Album {
   duration?: number;
   year?: number;
   genre?: string;
+  created?: string;
+  playCount?: number;
   song?: Song[];
 }
 
@@ -85,6 +87,9 @@ export interface Artist {
   albumCount?: number;
   album?: Album[];
 }
+
+export type AlbumListType =
+  | "newest" | "recent" | "frequent" | "random" | "alphabeticalByName" | "alphabeticalByArtist" | "starred";
 
 export interface Playlist {
   id: string;
@@ -182,7 +187,7 @@ export class OpenSubsonicClient {
   }
 
   async getAlbumList(
-    type: "newest" | "recent" | "frequent" | "random" | "alphabeticalByName" | "starred" = "newest",
+    type: AlbumListType = "newest",
     size = 30,
     offset = 0,
   ): Promise<Album[]> {

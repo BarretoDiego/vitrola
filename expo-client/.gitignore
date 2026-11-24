@@ -4,3 +4,5 @@ android/
 ios/
 dist/
 *.tsbuildinfo
+# O .gitignore da raiz ignora "data/" (dados do servidor); o código do app em src/data precisa ser versionado.
+!/src/data/

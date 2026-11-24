@@ -8,9 +8,13 @@ export type MediaTrack = {
   serverId?: string;
   title: string;
   artist?: string;
+  artistId?: string;
   album?: string;
+  albumId?: string;
   albumArtist?: string;
   artworkUri?: string;
+  /** Server cover id: lets lists request small covers instead of the full-size artwork. */
+  coverArt?: string;
   artworkHeaders?: Record<string, string>;
   duration?: number;
   kind?: 'song' | 'podcast' | 'radio' | 'preview';
@@ -41,6 +45,8 @@ export type MediaDownload = {
   error?: string;
 };
 
+export type PlayOptions = { shuffle?: boolean };
+
 export type MediaController = {
   track: MediaTrack | null;
   queue: readonly MediaTrack[];
@@ -60,7 +66,19 @@ export type MediaController = {
   downloadsLoaded: boolean;
   downloadsError: string | null;
   offlineTracks: MediaTrack[];
-  play(track: MediaTrack, queue?: readonly MediaTrack[]): Promise<void>;
+  /** Downloads queued, running or failed (not yet available offline). */
+  pendingTracks: MediaTrack[];
+  play(track: MediaTrack, queue?: readonly MediaTrack[], options?: PlayOptions): Promise<void>;
+  /** Inserts right after the current track. Starts playback when nothing is playing. */
+  playNext(tracks: readonly MediaTrack[]): void;
+  /** Appends to the end of the queue. Starts playback when nothing is playing. */
+  addToQueue(tracks: readonly MediaTrack[]): void;
+  /** Jumps to an entry of the current queue. */
+  jumpTo(index: number): void;
+  /** Reorders an upcoming (not yet played) queue entry. */
+  moveUpcoming(from: number, to: number): void;
+  /** Removes an upcoming (not yet played) queue entry. */
+  removeUpcoming(index: number): void;
   toggle(): Promise<void>;
   seek(seconds: number): Promise<void>;
   next(): Promise<void>;

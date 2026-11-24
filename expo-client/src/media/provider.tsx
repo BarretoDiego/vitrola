@@ -6,15 +6,17 @@ import type { MediaController, MediaTrack } from './types';
 
 const MediaContext = createContext<{ playback: AudioPlayback; offline: OfflineDownloads } | null>(null);
 
-export function MediaProvider({ children, loadLyrics }: {
+export function MediaProvider({ children, loadLyrics, scrobble }: {
   children: ReactNode;
   loadLyrics?: (trackId: string) => Promise<MediaTrack['lyrics']>;
+  scrobble?: (track: MediaTrack, submission: boolean) => void;
 }) {
   const lyricsLoader = useRef(loadLyrics);
-  useEffect(() => { lyricsLoader.current = loadLyrics; }, [loadLyrics]);
+  const scrobbler = useRef(scrobble);
+  useEffect(() => { lyricsLoader.current = loadLyrics; scrobbler.current = scrobble; }, [loadLyrics, scrobble]);
   const stores = useMemo(() => {
     const offline = new OfflineDownloads(async (trackId) => lyricsLoader.current?.(trackId));
-    return { offline, playback: new AudioPlayback(offline) };
+    return { offline, playback: new AudioPlayback(offline, (track, submission) => scrobbler.current?.(track, submission)) };
   }, []);
 
   useEffect(() => {
@@ -53,6 +55,11 @@ export function useMedia(): MediaController {
     ...player,
     ...downloads,
     play: playback.play,
+    playNext: playback.playNext,
+    addToQueue: playback.addToQueue,
+    jumpTo: playback.jumpTo,
+    moveUpcoming: playback.moveUpcoming,
+    removeUpcoming: playback.removeUpcoming,
     toggle: playback.toggle,
     seek: playback.seek,
     next: playback.next,
@@ -79,6 +86,9 @@ export function useMediaLibrary() {
     track,
     error,
     play: playback.play,
+    playNext: playback.playNext,
+    addToQueue: playback.addToQueue,
+    setShuffle: playback.setShuffle,
     clearQueue: playback.clearQueue,
     downloadTrack: offline.downloadTrack,
     cancelDownload: offline.cancelDownload,

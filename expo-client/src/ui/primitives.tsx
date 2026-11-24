@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { memo, type ComponentProps, type ReactNode } from 'react';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView } from 'expo-symbols';
@@ -89,6 +89,13 @@ const symbols = {
   collapse: ['chevron.down', 'expand_more'],
   back: ['chevron.left', 'chevron_left'],
   more: ['chevron.right', 'chevron_right'],
+  dots: ['ellipsis', 'more_horiz'],
+  queueAdd: ['text.badge.plus', 'playlist_add'],
+  playNext: ['text.insert', 'queue_music'],
+  downloaded: ['arrow.down.circle.fill', 'download_done'],
+  sound: ['waveform', 'graphic_eq'],
+  up: ['arrow.up', 'arrow_upward'],
+  down: ['arrow.down', 'arrow_downward'],
   close: ['xmark', 'close'],
   lyrics: ['quote.bubble', 'lyrics'],
   shuffle: ['shuffle', 'shuffle'],
@@ -165,8 +172,25 @@ export function Action({ label, onPress, icon, disabled, secondary, warm }: {
   );
 }
 
-export function Artwork({ uri, headers, size, icon = 'music', round = false, seed = '' }: {
+/**
+ * Server cover URLs carry a per-session token/salt, so the raw URL changes on every launch.
+ * Keying the disk cache by cover id and size keeps covers instant after the first load.
+ */
+export function coverCacheKey(uri: string | undefined) {
+  if (!uri || !uri.includes('/getCoverArt')) return undefined;
+  try {
+    const url = new URL(uri);
+    const id = url.searchParams.get('id');
+    return id ? `cover|${url.origin}|${id}|${url.searchParams.get('size') ?? ''}` : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export const Artwork = memo(function Artwork({ uri, headers, size, icon = 'music', round = false, seed = '', placeholderUri }: {
   uri?: string; headers?: Record<string, string>; size: number; icon?: IconName; round?: boolean; seed?: string;
+  /** Smaller cover already in the cache, shown while the full-size one loads. */
+  placeholderUri?: string;
 }) {
   const colors = [
     ['#BD83C8', '#594583'],
@@ -183,10 +207,12 @@ export function Artwork({ uri, headers, size, icon = 'music', round = false, see
       <LinearGradient colors={shades} style={[StyleSheet.absoluteFill, {alignItems: 'center', justifyContent: 'center'}]}>
         <Icon name={icon} color="#FFF5FD" size={Math.min(Math.ceil(size * 0.4), 48)} />
       </LinearGradient>
-      {uri ? <Image source={headers ? {uri, headers} : uri} style={StyleSheet.absoluteFill} contentFit="cover" transition={160} accessible={false} /> : null}
+      {uri ? <Image source={{uri, headers, cacheKey: coverCacheKey(uri)}} style={StyleSheet.absoluteFill} contentFit="cover"
+        cachePolicy="disk" recyclingKey={coverCacheKey(uri) ?? uri} transition={140} accessible={false}
+        placeholder={placeholderUri ? {uri: placeholderUri, cacheKey: coverCacheKey(placeholderUri)} : undefined} placeholderContentFit="cover" /> : null}
     </View>
   );
-}
+});
 
 export function Panel({ children }: { children: ReactNode }) {
   const theme = usePalette();
