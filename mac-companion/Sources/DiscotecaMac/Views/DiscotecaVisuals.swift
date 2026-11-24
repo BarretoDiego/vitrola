@@ -53,6 +53,31 @@ private extension Color {
     }
 }
 
+/// Botões de ação das páginas (Tocar / Aleatório): pílula roxa ou suave, sempre com contraste legível.
+struct ActionPillStyle: ButtonStyle {
+    var prominent = true
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let palette = DiscotecaPalette(scheme: scheme)
+        configuration.label
+            .font(.callout.weight(.semibold))
+            .padding(.horizontal, 18)
+            .frame(height: 34)
+            .foregroundStyle(prominent ? Color.white : palette.accent)
+            .background {
+                if prominent {
+                    Capsule().fill(LinearGradient(colors: palette.control, startPoint: .top, endPoint: .bottom))
+                } else {
+                    Capsule().fill(palette.accentSoft)
+                }
+            }
+            .opacity(!enabled ? 0.45 : configuration.isPressed ? 0.8 : 1)
+            .contentShape(Capsule())
+    }
+}
+
 struct DiscotecaMark: View {
     let color: Color
 
@@ -66,40 +91,67 @@ struct DiscotecaMark: View {
     }
 }
 
-struct LibraryCover: View {
+/// Capa carregada sob demanda (memória, disco, servidor). Ocupa a largura disponível em formato quadrado.
+struct ArtworkView: View {
     let library: LibraryStore
-    let song: Song
-    let size: CGFloat
+    let coverArt: String?
+    var pixels = 400
+    var corner: CGFloat = 8
+    var round = false
+    var icon = "opticaldisc"
+    /// Outra capa a tentar quando a principal não existe (ex.: a da primeira faixa do álbum).
+    var fallback: (() async -> String?)? = nil
     @Environment(\.colorScheme) private var scheme
     @State private var artwork: NSImage?
     @State private var displayedKey: String?
 
     var body: some View {
         let palette = DiscotecaPalette(scheme: scheme)
-        let key = library.connection?.identity.appending("/\(song.coverArt ?? "")")
-        ZStack {
-            LinearGradient(colors: [palette.accentSoft, palette.surface], startPoint: .topLeading, endPoint: .bottomTrailing)
-            if let artwork, displayedKey == key {
-                Image(nsImage: artwork).resizable().scaledToFill()
-            } else {
-                Image(systemName: "opticaldisc").font(.system(size: size * 0.39, weight: .medium))
-                    .foregroundStyle(palette.accent)
+        let key = "\(library.connection?.identity ?? "")/\(coverArt ?? "")@\(pixels)"
+        let shape = RoundedRectangle(cornerRadius: round ? 1000 : corner, style: .continuous)
+        let shown = coverArt.flatMap { library.cachedImage($0, pixels: pixels) } ?? (displayedKey == key ? artwork : nil)
+        Color.clear
+            .aspectRatio(1, contentMode: .fit)
+            .background {
+                LinearGradient(colors: [palette.accentSoft, palette.surface], startPoint: .topLeading, endPoint: .bottomTrailing)
             }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.15))
-        .overlay(RoundedRectangle(cornerRadius: size * 0.15).strokeBorder(palette.border.opacity(0.75)))
-        .accessibilityHidden(true)
-        .task(id: "\(key ?? "")/\(library.isOnline)") {
-            let image = await library.cover(for: song)
-            guard !Task.isCancelled else { return }
-            artwork = image
-            displayedKey = key
-        }
+            .overlay {
+                if let shown {
+                    Image(nsImage: shown).resizable().scaledToFill()
+                } else {
+                    Image(systemName: icon).font(.title2).foregroundStyle(palette.accent.opacity(0.8))
+                }
+            }
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(.primary.opacity(0.1)).allowsHitTesting(false))
+            .accessibilityHidden(true)
+            .task(id: "\(key)/\(library.isOnline)") {
+                var image: NSImage?
+                if let coverArt { image = await library.image(coverArt, pixels: pixels) }
+                if image == nil, let fallback, let other = await fallback(), other != coverArt {
+                    image = await library.image(other, pixels: pixels)
+                }
+                guard !Task.isCancelled else { return }
+                if image != nil || displayedKey != key {
+                    artwork = image
+                    displayedKey = key
+                }
+            }
+    }
+}
+
+/// Fundo padrão das telas de conteúdo (identidade escura/roxa, também no modo claro).
+private struct ScreenBackground: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content.background(DiscotecaPalette(scheme: scheme).canvas)
     }
 }
 
 extension View {
+    func discotecaScreen() -> some View { modifier(ScreenBackground()) }
+
     func discotecaPanel(_ palette: DiscotecaPalette) -> some View {
         self
             .background {

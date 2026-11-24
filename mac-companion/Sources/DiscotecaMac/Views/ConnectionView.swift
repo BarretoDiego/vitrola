@@ -1,13 +1,15 @@
 import DiscotecaCore
 import SwiftUI
 
+/// Conexão e pareamento da biblioteca. Vive na aba "Conexão" dos Ajustes.
 struct ConnectionView: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
     let library: LibraryStore
-    let suggestedEndpoint: String?
-    let invitedLink: URL?
+    let router: SettingsRouter
     let setCatalog: (String) -> Void
+
+    private var suggestedEndpoint: String? { router.suggestedEndpoint }
+    private var invitedLink: URL? { router.pairingLink }
 
     @State private var server = ""
     @State private var username = ""
@@ -22,12 +24,18 @@ struct ConnectionView: View {
     var body: some View {
         let palette = DiscotecaPalette(scheme: scheme)
         VStack(alignment: .leading, spacing: 16) {
-            Label("Conectar biblioteca", systemImage: "network")
+            Label("Conexão com a biblioteca", systemImage: "network")
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
             if let current = library.connection {
-                Label(current.server.host() ?? "Biblioteca conectada", systemImage: library.isOnline ? "checkmark.circle.fill" : "externaldrive")
-                    .foregroundStyle(.secondary)
+                Label(current.server.host() ?? "Biblioteca conectada",
+                      systemImage: library.isOnline ? "checkmark.circle.fill" : "externaldrive")
+                    .foregroundStyle(library.isOnline ? palette.online : .secondary)
+                    .help(library.isOnline ? "Biblioteca online" : "Biblioteca offline")
+            } else if library.isLoading {
+                Label("Abrindo a biblioteca salva…", systemImage: "externaldrive").foregroundStyle(.secondary)
+            } else {
+                Label("Nenhuma biblioteca conectada", systemImage: "externaldrive.badge.xmark").foregroundStyle(.secondary)
             }
             if let code {
                 Text(code.prefix(3) + " " + code.suffix(3))
@@ -83,44 +91,45 @@ struct ConnectionView: View {
             }
             HStack {
                 if library.connection != nil {
-                    Button("Desconectar") {
-                        library.disconnect()
-                        if library.connection == nil { dismiss() }
-                    }
-                    .disabled(library.isLoading || connecting != nil)
+                    Button("Desconectar", role: .destructive) { library.disconnect() }
+                        .disabled(library.isLoading || connecting != nil)
                 }
                 Spacer()
-                Button(connecting == nil ? "Fechar" : "Cancelar pareamento", role: .cancel) {
-                    if let connecting {
-                        connecting.cancel()
-                        self.connecting = nil
+                if connecting != nil {
+                    Button("Cancelar pareamento", role: .cancel) {
+                        connecting?.cancel()
+                        connecting = nil
                         code = nil
-                    } else { dismiss() }
+                    }
+                    .disabled(saving)
+                    .keyboardShortcut(.cancelAction)
                 }
-                .disabled(saving)
-                .keyboardShortcut(.cancelAction)
             }
         }
         .padding(26)
-        .frame(width: 496)
-        .background(palette.surface)
-        .onAppear {
-            let current = library.connection?.paired == true ? nil : library.connection
-            server = suggestedEndpoint ?? current?.server.absoluteString ?? ""
-            username = suggestedEndpoint == nil ? current?.username ?? "" : ""
-            advanced = suggestedEndpoint != nil
-            if let invitedLink { link = invitedLink.absoluteString }
-        }
+        .frame(width: 520, alignment: .topLeading)
+        .onAppear { applyHints() }
         .onChange(of: invitedLink) { _, value in
             if let value, connecting == nil { link = value.absoluteString }
         }
+        .onChange(of: suggestedEndpoint) { _, _ in applyHints() }
         .onDisappear { connecting?.cancel() }
+    }
+
+    private func applyHints() {
+        let current = library.connection?.paired == true ? nil : library.connection
+        server = suggestedEndpoint ?? current?.server.absoluteString ?? ""
+        username = suggestedEndpoint == nil ? current?.username ?? "" : ""
+        if suggestedEndpoint != nil { advanced = true }
+        if let invitedLink { link = invitedLink.absoluteString }
     }
 
     private func manual() {
         Task {
-            if await library.connect(server: server, username: username, password: password) { dismiss() }
-            else { error = library.statusMessage }
+            if await library.connect(server: server, username: username, password: password) {
+                password = ""
+                error = nil
+            } else { error = library.statusMessage }
         }
     }
 
@@ -157,7 +166,8 @@ struct ConnectionView: View {
                     }
                     setCatalog(result.catalog == true ? invite.origin.absoluteString : "")
                     await client.acknowledge(claim)
-                    dismiss()
+                    link = ""
+                    router.pairingLink = nil
                     return
                 }
                 throw PairingError.timeout

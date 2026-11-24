@@ -2,6 +2,7 @@
 set -euo pipefail
 
 mode="${1:-run}"
+configuration="${CONFIGURATION:-debug}"
 app_name=DiscotecaMac
 bundle_id=br.com.discoteca.mac
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,8 +15,8 @@ case "$mode" in
   *) printf 'Uso: %s [--build|--debug|--logs|--telemetry|--verify]\n' "$0" >&2; exit 2 ;;
 esac
 
-swift build --package-path "$root"
-build_binary="$(swift build --package-path "$root" --show-bin-path)/$app_name"
+swift build --package-path "$root" -c "$configuration"
+build_binary="$(swift build --package-path "$root" -c "$configuration" --show-bin-path)/$app_name"
 mkdir -p "$contents/MacOS" "$contents/Resources/scenery"
 install -m 644 "$root"/assets/scenery/*.png "$contents/Resources/scenery/"
 install -m 644 "$root/assets/Discoteca.icns" "$contents/Resources/Discoteca.icns"
@@ -64,7 +65,16 @@ cat > "$contents/Info.plist" <<PLIST
 </plist>
 PLIST
 /usr/bin/plutil -lint "$contents/Info.plist" >/dev/null
-/usr/bin/codesign --force --sign - "$app" >/dev/null 2>&1
+# Assinatura estável: com identidade fixa o Keychain lembra o "Sempre permitir"
+# entre builds. Sem ela (ad-hoc), cada build vira um app novo e o macOS pede a senha de novo.
+# Identidade local criada com: CN="Discoteca Local Signing" (codeSigning), no login keychain.
+sign_identity="${DISCOTECA_SIGN_IDENTITY:-Discoteca Local Signing}"
+if /usr/bin/security find-identity -p codesigning 2>/dev/null | grep -q "\"$sign_identity\""; then
+  /usr/bin/codesign --force --sign "$sign_identity" "$app" >/dev/null 2>&1
+else
+  echo "aviso: identidade '$sign_identity' não encontrada; assinando ad-hoc (o Keychain vai pedir senha a cada build)" >&2
+  /usr/bin/codesign --force --sign - "$app" >/dev/null 2>&1
+fi
 
 case "$mode" in
   --build)

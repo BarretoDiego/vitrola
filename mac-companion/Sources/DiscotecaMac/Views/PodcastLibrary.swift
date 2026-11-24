@@ -10,8 +10,6 @@ struct PodcastLibrary: View {
 
     @State private var selectedShowID: String?
     @State private var downloadedOnly = false
-    @State private var page = 1
-    private let pageSize = 30
     @Environment(\.colorScheme) private var scheme
 
     private var palette: DiscotecaPalette { DiscotecaPalette(scheme: scheme) }
@@ -24,9 +22,9 @@ struct PodcastLibrary: View {
                 ContentUnavailableView {
                     Label("Conecte a Discoteca", systemImage: "antenna.radiowaves.left.and.right")
                 } description: {
-                    Text("Use o endereço da Discoteca no homelab para acessar os programas.")
+                    Text("Informe o endereço do servidor da Discoteca em Ajustes para acessar os programas.")
                 } actions: {
-                    Button("Configurar endereço", action: configure).buttonStyle(.borderedProminent)
+                    Button("Abrir Ajustes", action: configure).buttonStyle(.borderedProminent)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let error = store.loadError, !store.isAvailable {
@@ -36,7 +34,7 @@ struct PodcastLibrary: View {
                     Text(error)
                 } actions: {
                     Button("Tentar novamente") { Task { await store.reload() } }.buttonStyle(.borderedProminent)
-                    Button("Configurar endereço", action: configure)
+                    Button("Abrir Ajustes", action: configure)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if !store.isAvailable {
@@ -53,9 +51,6 @@ struct PodcastLibrary: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task(id: address) { await store.configure(address: address) }
-        .onChange(of: search) { _, _ in page = 1 }
-        .onChange(of: downloadedOnly) { _, _ in page = 1 }
-        .onChange(of: selectedShowID) { _, _ in page = 1 }
         .task(id: store.hasPendingDownloads) {
             guard store.hasPendingDownloads else { return }
             while !Task.isCancelled {
@@ -67,14 +62,10 @@ struct PodcastLibrary: View {
 
     private var heading: some View {
         let summary = store.isAvailable
-            ? [catalogCount(store.shows.count, "programa", "programas"),
-               catalogCount(store.shows.reduce(0) { $0 + $1.episodes.count }, "episódio", "episódios")].joined(separator: " · ")
+            ? [countText(store.shows.count, "programa", "programas"),
+               countText(store.shows.reduce(0) { $0 + $1.episodes.count }, "episódio", "episódios")].joined(separator: " · ")
             : nil
-        return CatalogHeading(title: "Podcasts", subtitle: summary) {
-            Button("Configurar podcasts", systemImage: "gearshape", action: configure)
-                .labelStyle(.iconOnly).buttonStyle(.bordered).buttonBorderShape(.circle)
-                .help("Configurar o endereço dos podcasts")
-        }
+        return ScreenHeading(title: "Podcasts", subtitle: summary) { EmptyView() }
     }
 
     private var catalog: some View {
@@ -116,10 +107,10 @@ struct PodcastLibrary: View {
             selectedShowID = group.id
         } label: {
             HStack(spacing: 9) {
-                CatalogCover(url: store.mediaURL(group.show.coverUrl), icon: "mic.fill").frame(width: 41)
+                RemoteCover(url: store.mediaURL(group.show.coverUrl), icon: "mic.fill").frame(width: 41)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(group.show.title).font(.callout.weight(.semibold)).lineLimit(2)
-                    Text(catalogCount(group.show.episodes.count, "episódio", "episódios"))
+                    Text(countText(group.show.episodes.count, "episódio", "episódios"))
                         .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 1)
@@ -135,14 +126,11 @@ struct PodcastLibrary: View {
         .buttonStyle(DiscotecaPressStyle())
         .disabled(!term.isEmpty && group.episodes.isEmpty)
         .accessibilityLabel(group.show.title)
-        .accessibilityValue(catalogCount(group.show.episodes.count, "episódio", "episódios"))
+        .accessibilityValue(countText(group.show.episodes.count, "episódio", "episódios"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func episodes(_ group: EpisodeGroup) -> some View {
-        let lastPage = max(1, (group.episodes.count + pageSize - 1) / pageSize)
-        let current = min(page, lastPage)
-        let offset = (current - 1) * pageSize
         let size = group.episodes.count == group.show.episodes.count ? downloadSizeText(group.show.sizeBytes, estimated: group.show.sizeEstimated == true,
                                     partial: group.show.sizedCount.map { $0 < group.show.episodes.count } ?? false)
             : nil
@@ -150,7 +138,7 @@ struct PodcastLibrary: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(group.show.title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
-                    let count = catalogCount(group.episodes.count, "episódio", "episódios")
+                    let count = countText(group.episodes.count, "episódio", "episódios")
                     Text([count, size].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -166,17 +154,13 @@ struct PodcastLibrary: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 5) {
-                        ForEach(group.episodes.dropFirst(offset).prefix(pageSize)) { episode in
+                        ForEach(group.episodes) { episode in
                             episodeRow(episode, in: group.show)
                         }
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .id("\(group.id)/\(current)")
-                CatalogPaging(page: current, totalPages: lastPage,
-                              status: "\(offset + 1)–\(min(offset + pageSize, group.episodes.count)) de \(group.episodes.count.formatted(.number.locale(Locale(identifier: "pt_BR"))))") {
-                    page = current + $0
-                }
+                .id(group.id)
             }
         }
         .padding(13).discotecaPanel(palette)
@@ -220,7 +204,7 @@ struct PodcastLibrary: View {
                     if current { library.togglePlayback() }
                     else { library.playPodcast(track, url: url, cover: store.mediaURL(show.coverUrl)) }
                 }
-                .buttonStyle(CatalogActionStyle(prominent: true))
+                .buttonStyle(PillActionStyle(prominent: true))
                 .help("Reproduzir \(episode.title)")
             } else {
                 episodeAction(episode, trackID: track.id, in: show)
@@ -243,7 +227,7 @@ struct PodcastLibrary: View {
             Button(episode.status == .error ? "Tentar de novo" : "Baixar", systemImage: "arrow.down.to.line") {
                 Task { await store.requestDownload(episode, in: show) }
             }
-            .buttonStyle(CatalogActionStyle())
+            .buttonStyle(PillActionStyle())
             .help("Salvar \(episode.title) no homelab")
             .accessibilityLabel("\(episode.status == .error ? "Repetir download de" : "Baixar no homelab") \(episode.title)")
         }

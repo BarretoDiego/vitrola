@@ -73,7 +73,7 @@ struct AppearanceSettingsView: View {
             }
         }
         .padding(22)
-        .frame(width: 656)
+        .frame(width: 600)
         .background {
             LinearGradient(colors: [palette.canvas, palette.surface], startPoint: .topLeading, endPoint: .bottomTrailing)
                 .ignoresSafeArea()

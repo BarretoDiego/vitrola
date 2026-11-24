@@ -2,13 +2,14 @@ import AppKit
 import AVFoundation
 import DiscotecaCore
 import Foundation
+import ImageIO
 import Observation
 
 @MainActor
 @Observable
 final class LibraryStore {
     private(set) var connection: LibraryConnection?
-    private(set) var tracks: [Song] = []
+    private(set) var downloadedTracks: [Song] = []
     private(set) var localFiles: [String: URL] = [:]
     private(set) var downloading: Set<String> = []
     private(set) var isLoading = false
@@ -23,25 +24,38 @@ final class LibraryStore {
     private(set) var duration = 0.0
     private(set) var isPlaying = false
     private(set) var isBuffering = false
+    /// Verdadeiro entre o clique em tocar e a faixa começar a carregar (ex.: buscando as faixas de um álbum).
+    private(set) var isPreparing = false
 
     var volume: Double = 0.8 {
         didSet { player.volume = Float(volume) }
     }
 
-    var downloadedTracks: [Song] { tracks.filter { localFiles[$0.id] != nil } }
+    var api: SubsonicClient? { client }
     var hasPrevious: Bool { (queueIndex ?? 0) > 0 }
     var hasNext: Bool { queueIndex.map { $0 + 1 < queue.count } ?? false }
     var isPodcast: Bool { podcastPlayback != nil }
+    /// Faixa atual e o que vem depois dela, para o painel "A seguir".
+    var upNext: [QueueItem] { queueIndex.map { Array(queue.dropFirst($0 + 1)) } ?? [] }
 
     @ObservationIgnored private let player = AVPlayer()
     @ObservationIgnored private let offline = OfflineLibrary()
     @ObservationIgnored private let coverCache = {
         let cache = NSCache<NSString, NSImage>()
-        cache.countLimit = 96
+        cache.countLimit = 400
         return cache
     }()
+    @ObservationIgnored private let coverDisk = CoverDisk()
+    @ObservationIgnored private var coverRequests: [String: Task<DecodedCover?, Never>] = [:]
+    @ObservationIgnored private var coverMisses: Set<String> = []
+    @ObservationIgnored private var scrobbledID: String?
     @ObservationIgnored private var client: SubsonicClient?
-    private var queue: [Song] = []
+    struct QueueItem: Identifiable {
+        let id = UUID()
+        let song: Song
+    }
+
+    private var queue: [QueueItem] = []
     private var queueIndex: Int?
     private var podcastPlayback: PodcastPlayback?
     @ObservationIgnored private var timeObserver: Any?
@@ -61,11 +75,15 @@ final class LibraryStore {
 
     func restore() async {
         guard client == nil, !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
         do {
-            guard let saved = try Keychain.read() else { return }
-            client = SubsonicClient(connection: saved)
+            // O Keychain pode esperar a resposta do diálogo do macOS: nunca na thread principal.
+            guard let saved = try await Task.detached(operation: { try Keychain.read() }).value else { return }
+            let next = SubsonicClient(connection: saved)
+            client = next
             connection = saved
-            await reload()
+            await load(next)
         } catch {
             statusMessage = "Não foi possível abrir a conexão salva. Conecte a biblioteca novamente."
         }
@@ -80,12 +98,12 @@ final class LibraryStore {
             let credentials = try LibraryConnection(server: server, username: username, password: password, paired: paired ? true : nil)
             let next = SubsonicClient(connection: credentials)
             try await next.ping()
-            try Keychain.save(credentials)
+            try await Task.detached(operation: { try Keychain.save(credentials) }).value
             stopPlayer()
             client = next
             connection = credentials
             isOnline = true
-            tracks.removeAll()
+            downloadedTracks.removeAll()
             localFiles.removeAll()
             downloading.removeAll()
             await load(next)
@@ -98,6 +116,7 @@ final class LibraryStore {
 
     func reload() async {
         guard let client, !isLoading else { return }
+        coverMisses.removeAll()
         isLoading = true
         defer { isLoading = false }
         await load(client)
@@ -107,23 +126,17 @@ final class LibraryStore {
         statusMessage = nil
         let saved = await offline.items(identity: client.connection.identity)
         localFiles = Dictionary(saved.map { ($0.song.id, $0.audio) }, uniquingKeysWith: { value, _ in value })
+        downloadedTracks = orderedDownloads(saved.map(\.song))
         do {
-            let remote = try await client.songs()
-            var updated = Dictionary(remote.map { ($0.id, $0) }, uniquingKeysWith: { value, _ in value })
-            for item in saved where updated[item.song.id] == nil { updated[item.song.id] = item.song }
-            tracks = ordered(Array(updated.values))
+            try await client.ping()
             isOnline = true
         } catch {
-            let cached = tracks.filter { localFiles[$0.id] != nil }
-            var available = Dictionary(cached.map { ($0.id, $0) }, uniquingKeysWith: { value, _ in value })
-            for item in saved { available[item.song.id] = item.song }
-            tracks = ordered(Array(available.values))
             isOnline = false
-            statusMessage = "Biblioteca indisponível. Downloads continuam disponíveis neste Mac."
+            statusMessage = "Biblioteca indisponível. Os downloads continuam disponíveis neste Mac."
         }
     }
 
-    private func ordered(_ songs: [Song]) -> [Song] {
+    private func orderedDownloads(_ songs: [Song]) -> [Song] {
         songs.sorted {
             let here = "\($0.artist ?? "")\u{001F}\($0.album ?? "")"
             let there = "\($1.artist ?? "")\u{001F}\($1.album ?? "")"
@@ -143,7 +156,7 @@ final class LibraryStore {
             client = nil
             connection = nil
             isOnline = false
-            tracks.removeAll()
+            downloadedTracks.removeAll()
             localFiles.removeAll()
             downloading.removeAll()
             statusMessage = nil
@@ -151,20 +164,62 @@ final class LibraryStore {
     }
 
     func play(_ song: Song, in songs: [Song]) {
-        guard localFiles[song.id] != nil || isOnline else {
-            playerMessage = "Baixe a faixa ou reconecte a biblioteca para ouvir."
-            return
-        }
+        guard canPlay(song) else { return }
         if let index = songs.firstIndex(where: { $0.id == song.id }) {
             podcastPlayback = nil
-            queue = songs
+            queue = songs.map { QueueItem(song: $0) }
             play(at: index)
         }
     }
 
+    /// Toca uma lista a partir do início (ou embaralhada).
+    func play(_ songs: [Song], shuffled: Bool = false) {
+        let list = shuffled ? songs.shuffled() : songs
+        guard let first = list.first, canPlay(first) else { return }
+        podcastPlayback = nil
+        queue = list.map { QueueItem(song: $0) }
+        play(at: 0)
+    }
+
+    func playNext(_ songs: [Song]) {
+        guard !songs.isEmpty, !isPodcast else { return }
+        guard let index = queueIndex else { return play(songs) }
+        queue.insert(contentsOf: songs.map { QueueItem(song: $0) }, at: index + 1)
+    }
+
+    func enqueue(_ songs: [Song]) {
+        guard !songs.isEmpty, !isPodcast else { return }
+        guard queueIndex != nil else { return play(songs) }
+        queue.append(contentsOf: songs.map { QueueItem(song: $0) })
+    }
+
+    func jump(to item: QueueItem) {
+        guard let index = queue.firstIndex(where: { $0.id == item.id }) else { return }
+        play(at: index)
+    }
+
+    func removeFromQueue(_ items: [QueueItem]) {
+        let ids = Set(items.map(\.id))
+        guard let index = queueIndex else { return }
+        let current = queue[index].id
+        guard !ids.contains(current) else { return }
+        queue.removeAll { ids.contains($0.id) }
+        queueIndex = queue.firstIndex { $0.id == current }
+    }
+
+    private func canPlay(_ song: Song) -> Bool {
+        guard localFiles[song.id] != nil || isOnline else {
+            playerMessage = "Baixe a faixa ou reconecte a biblioteca para ouvir."
+            return false
+        }
+        return true
+    }
+
+    func setPreparing(_ value: Bool) { isPreparing = value }
+
     func playPodcast(_ episode: Song, url: URL, cover: URL?) {
         podcastPlayback = PodcastPlayback(audio: url, cover: cover)
-        queue = [episode]
+        queue = [QueueItem(song: episode)]
         play(at: 0)
     }
 
@@ -227,7 +282,11 @@ final class LibraryStore {
             async let storedLyrics = try? client.lyrics(song.id)
             let temporary = try await client.download(song.id)
             let saved = try await offline.save(song, from: temporary, lyrics: await storedLyrics, identity: identity)
-            if connection?.identity == identity { localFiles[song.id] = saved }
+            if connection?.identity == identity {
+                localFiles[song.id] = saved
+                let stored = (try? saved.resourceValues(forKeys: [.fileSizeKey]).fileSize).map { song.withFileSize(Int64($0)) } ?? song
+                downloadedTracks = orderedDownloads(downloadedTracks.filter { $0.id != song.id } + [stored])
+            }
         } catch {
             if connection?.identity == identity { statusMessage = "Não foi possível baixar esta faixa. Tente novamente." }
         }
@@ -239,7 +298,7 @@ final class LibraryStore {
             try await offline.remove(song, identity: identity)
             guard connection?.identity == identity else { return }
             localFiles[song.id] = nil
-            if !isOnline { tracks.removeAll { $0.id == song.id } }
+            downloadedTracks.removeAll { $0.id == song.id }
         } catch {
             if connection?.identity == identity { statusMessage = "Não foi possível remover este download." }
         }
@@ -247,8 +306,8 @@ final class LibraryStore {
 
     private func play(at index: Int) {
         guard queue.indices.contains(index) else { return }
-        let song = queue[index]
-        guard let url = podcastPlayback?.audio ?? localFiles[song.id] ?? (isOnline ? client?.stream(song.id) : nil) else {
+        let song = queue[index].song
+        guard let url = (song.id.hasPrefix("podcast/") ? podcastPlayback?.audio : nil) ?? localFiles[song.id] ?? (isOnline ? client?.stream(song.id) : nil) else {
             playerMessage = "Baixe a faixa ou reconecte a biblioteca para ouvir."
             return
         }
@@ -269,6 +328,18 @@ final class LibraryStore {
         player.play()
         loadLyrics(song)
         loadArtwork(song)
+        scrobbledID = nil
+        if !song.id.hasPrefix("podcast/"), isOnline, let client {
+            Task { await client.scrobble(song.id, submission: false) }
+        }
+    }
+
+    private func scrobbleIfListened(_ elapsed: Double) {
+        guard let song = current, scrobbledID != song.id, !isPodcast, isOnline, let client else { return }
+        let length = duration > 0 ? duration : (song.duration ?? 0)
+        guard length >= 30, elapsed >= min(length / 2, 240) else { return }
+        scrobbledID = song.id
+        Task { await client.scrobble(song.id, submission: true) }
     }
 
     private func installPlayerObservers(for item: AVPlayerItem) {
@@ -292,7 +363,10 @@ final class LibraryStore {
         timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 4), queue: .main) { [weak self] time in
             MainActor.assumeIsolated {
                 guard let self, let item = self.player.currentItem else { return }
-                if time.seconds.isFinite { self.elapsed = max(0, time.seconds) }
+                if time.seconds.isFinite {
+                    self.elapsed = max(0, time.seconds)
+                    self.scrobbleIfListened(self.elapsed)
+                }
                 if item.duration.seconds.isFinite { self.duration = item.duration.seconds }
             }
         }
@@ -386,14 +460,50 @@ final class LibraryStore {
     }
 
     func cover(for song: Song) async -> NSImage? {
-        guard let client, let coverArt = song.coverArt else { return nil }
+        guard let coverArt = song.coverArt else { return nil }
+        return await image(coverArt, pixels: 256)
+    }
+
+    /// Capa já em memória, sem rede nem disco: permite desenhar na hora ao voltar para uma tela.
+    func cachedImage(_ coverArt: String, pixels: Int) -> NSImage? {
+        guard let identity = connection?.identity else { return nil }
+        return coverCache.object(forKey: "\(identity)/\(coverArt)@\(pixels)" as NSString)
+    }
+
+    /// Capa em memória, depois em disco e só então no servidor. Pedidos iguais compartilham a mesma requisição
+    /// e a imagem é decodificada fora da thread principal, para a rolagem não travar.
+    func image(_ coverArt: String, pixels: Int) async -> NSImage? {
+        guard let client else { return nil }
         let identity = client.connection.identity
-        let key = "\(identity)/\(coverArt)" as NSString
-        if let cached = coverCache.object(forKey: key) { return cached }
-        guard isOnline, let data = await client.artwork(coverArt),
-              !Task.isCancelled, connection?.identity == identity,
-              let image = NSImage(data: data) else { return nil }
-        coverCache.setObject(image, forKey: key, cost: data.count)
+        let key = "\(identity)/\(coverArt)@\(pixels)"
+        if let cached = coverCache.object(forKey: key as NSString) { return cached }
+        if coverMisses.contains(key) { return nil }
+        let task: Task<DecodedCover?, Never>
+        if let running = coverRequests[key] {
+            task = running
+        } else {
+            let disk = coverDisk
+            let online = isOnline
+            task = Task.detached(priority: .userInitiated) {
+                var data = await disk.read(identity: identity, id: coverArt, pixels: pixels)
+                if data == nil, online, let fetched = await client.artwork(coverArt, size: pixels) {
+                    await disk.write(fetched, identity: identity, id: coverArt, pixels: pixels)
+                    data = fetched
+                }
+                guard let data else { return nil }
+                return DecodedCover(data: data, pixels: pixels)
+            }
+            coverRequests[key] = task
+        }
+        let decoded = await task.value
+        coverRequests[key] = nil
+        guard let decoded else {
+            if isOnline, !Task.isCancelled { coverMisses.insert(key) }
+            return nil
+        }
+        guard connection?.identity == identity else { return nil }
+        let image = NSImage(cgImage: decoded.image, size: NSSize(width: decoded.image.width, height: decoded.image.height))
+        coverCache.setObject(image, forKey: key as NSString, cost: decoded.image.width * decoded.image.height * 4)
         return image
     }
 
@@ -424,5 +534,22 @@ final class LibraryStore {
             guard !Task.isCancelled, current?.id == song.id else { return }
             artwork = image
         }
+    }
+}
+
+/// Capa decodificada em tamanho reduzido (ImageIO), pronta para virar `NSImage` na thread principal.
+private struct DecodedCover: @unchecked Sendable {
+    let image: CGImage
+
+    init?(data: Data, pixels: Int) {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: max(pixels, 64),
+        ]
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        self.image = image
     }
 }

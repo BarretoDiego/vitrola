@@ -1,316 +1,183 @@
+import AppKit
 import DiscotecaCore
 import SwiftUI
 
 struct ContentView: View {
-    private enum Destination: String, CaseIterable {
-        case overview = "Visão geral"
-        case library = "Biblioteca"
-        case podcasts = "Podcasts"
-        case downloads = "Downloads"
-        case server = "Servidor local"
-
-        var icon: String {
-            switch self {
-            case .overview: "waveform"
-            case .library: "music.note.list"
-            case .podcasts: "mic"
-            case .downloads: "arrow.down"
-            case .server: "externaldrive.connected.to.line.below"
-            }
-        }
-
-        var shortcut: KeyEquivalent {
-            switch self {
-            case .overview: "1"
-            case .library: "2"
-            case .podcasts: "3"
-            case .downloads: "4"
-            case .server: "5"
-            }
-        }
-    }
-
     let library: LibraryStore
-    let server: NavidromeHost
+    let browser: LibraryBrowser
+    @Bindable var navigator: Navigator
+    let settings: SettingsRouter
+
     @State private var podcasts = PodcastStore()
-    @State private var destination: Destination = .overview
-    @State private var showConnection = false
-    @State private var showPodcastConnection = false
     @AppStorage("podcastServerAddress") private var podcastServerAddress = ""
-    @AppStorage("discoteca.scenery") private var scenery = Scenery.horizonte
-    @State private var suggestedEndpoint: String?
-    @State private var pairingLink: URL?
-    @State private var showLyrics = false
-    @State private var search = ""
-    @State private var selectedAlbum: Song?
-    @State private var catalogSection = CatalogSection.tracks
-    @State private var refreshCatalog = 0
-    @FocusState private var searchFocused: Bool
+    @Environment(\.openSettings) private var openSettings
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var palette: DiscotecaPalette { DiscotecaPalette(scheme: scheme) }
-    private var suggestedPodcastAddress: String? { PodcastClient.companionAddress(for: library.connection?.server) }
-    private var podcastAddress: String? { podcastServerAddress.isEmpty ? suggestedPodcastAddress : podcastServerAddress }
-    private var searchTitle: String { destination == .podcasts ? "Buscar episódio ou programa" : "Faixa, artista ou álbum" }
-    private var isRefreshing: Bool { destination == .podcasts ? podcasts.isLoading : library.isLoading }
-    private var canRefresh: Bool {
-        switch destination {
-        case .podcasts: podcastAddress != nil
-        case .library: podcastAddress != nil || library.connection != nil
-        default: library.connection != nil
-        }
+    private var podcastAddress: String? {
+        podcastServerAddress.isEmpty ? PodcastClient.companionAddress(for: library.connection?.server) : podcastServerAddress
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            topBar
-                .padding(.horizontal, 23)
-                .padding(.top, 8)
-                .padding(.bottom, 13)
-
-            HStack(alignment: .top, spacing: 14) {
-                screen
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                if showLyrics {
-                    LyricsView(library: library, close: { showLyrics = false })
-                        .frame(width: 272)
-                        .clipShape(RoundedRectangle(cornerRadius: 21))
-                        .overlay(RoundedRectangle(cornerRadius: 21).strokeBorder(palette.border).allowsHitTesting(false))
-                        .padding(.trailing, 23)
-                        .transition(.opacity.combined(with: .offset(x: 12)))
-                }
-            }
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.23), value: showLyrics)
-
-            PlayerBar(library: library, showLyrics: $showLyrics)
-            dock
-                .padding(.horizontal, 23)
-                .padding(.bottom, 13)
-        }
-        .background {
-            ZStack {
-                palette.canvas
-                RadialGradient(colors: [palette.accentSoft, .clear], center: .topTrailing,
-                               startRadius: 25, endRadius: 720)
-                RadialGradient(colors: [palette.ambient, .clear], center: .bottomLeading,
-                               startRadius: 0, endRadius: 410)
-            }
-            .ignoresSafeArea()
-            .accessibilityHidden(true)
-        }
-        .sheet(isPresented: $showConnection, onDismiss: { suggestedEndpoint = nil; pairingLink = nil }) {
-            ConnectionView(library: library, suggestedEndpoint: suggestedEndpoint, invitedLink: pairingLink) {
-                podcastServerAddress = $0
-            }
-        }
-        .onOpenURL { url in
-            guard (try? PairInvite(url.absoluteString)) != nil else { return }
-            pairingLink = url
-            showConnection = true
-        }
-        .sheet(isPresented: $showPodcastConnection) {
-            PodcastConnectionView(savedAddress: $podcastServerAddress, suggestedAddress: suggestedPodcastAddress)
-        }
-        .tint(palette.accent)
-        .onChange(of: library.connection?.identity) { _, _ in selectedAlbum = nil }
-        .onChange(of: library.current == nil) { _, noTrack in
-            if noTrack { showLyrics = false }
-        }
-        .onChange(of: library.isPodcast) { _, isPodcast in
-            if isPodcast { showLyrics = false }
-        }
-    }
-
-    private var topBar: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 7) {
-                DiscotecaMark(color: palette.accent)
-                Text("Discoteca").font(.system(size: 17, weight: .bold)).tracking(-0.45)
-            }
-            .accessibilityElement(children: .combine)
-            Button {
-                showConnection = true
-            } label: {
-                HStack(spacing: 7) {
-                    Circle().fill(library.isOnline ? palette.online : palette.accent.opacity(0.64))
-                        .frame(width: 6, height: 6).accessibilityHidden(true)
-                    Text(library.connection?.server.host ?? "Conectar biblioteca")
-                        .font(.callout.weight(.semibold))
-                        .lineLimit(1)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 11)
-                .frame(height: 33)
-                .background(palette.glass, in: Capsule())
-                .overlay(Capsule().strokeBorder(palette.border))
-            }
-            .buttonStyle(DiscotecaPressStyle())
-            .accessibilityLabel(library.connection == nil ? "Conectar biblioteca" : "Conexão da biblioteca")
-            .accessibilityValue(library.isOnline ? "Online" : "Offline")
-            .help(library.connection?.server.absoluteString ?? "Configurar a conexão")
-            .frame(maxWidth: 235, alignment: .leading)
-
-            Spacer(minLength: 14)
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(palette.accent)
-                TextField(searchTitle, text: $search)
-                    .textFieldStyle(.plain)
-                    .focused($searchFocused)
-                    .accessibilityLabel(searchTitle)
-                    .onChange(of: search) { _, term in
-                        if !term.isEmpty, destination != .podcasts, destination != .library {
-                            destination = .library
-                            selectedAlbum = nil
+            NavigationSplitView {
+                SidebarView(library: library, browser: browser, navigator: navigator) { openConnection() }
+                    .navigationSplitViewColumnWidth(min: 200, ideal: 224, max: 290)
+            } detail: {
+                detail
+                    .inspector(isPresented: panelPresented) {
+                        Group {
+                            switch navigator.panel {
+                            case .queue: QueueView(library: library)
+                            case .lyrics: LyricsView(library: library) { navigator.panel = nil }
+                            case nil: Color.clear
+                            }
+                        }
+                        .inspectorColumnWidth(min: 260, ideal: 310, max: 400)
+                    }
+                    .toolbar {
+                        if navigator.displayed == .albums, navigator.path(for: .albums).isEmpty {
+                            ToolbarItem(placement: .primaryAction) {
+                                Picker("Ordenar por", selection: Bindable(browser).albumSort) {
+                                    ForEach(AlbumSort.allCases) { Text($0.label).tag($0) }
+                                }
+                                .pickerStyle(.menu)
+                                .help("Ordenar álbuns")
+                            }
+                        }
+                        ToolbarItem(placement: .primaryAction) {
+                            Button { refresh() } label: {
+                                if library.isLoading { ProgressView().controlSize(.small) }
+                                else { Label("Atualizar biblioteca", systemImage: "arrow.clockwise") }
+                            }
+                            .keyboardShortcut("r", modifiers: .command)
+                            .disabled(library.connection == nil || library.isLoading)
+                            .help("Atualizar biblioteca")
                         }
                     }
-                    .onSubmit {
-                        if destination != .podcasts { destination = .library }
-                    }
-                if !search.isEmpty {
-                    Button("Limpar busca", systemImage: "xmark.circle.fill") { search = "" }
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.plain)
-                }
             }
-            .font(.callout)
-            .padding(.horizontal, 12)
-            .frame(width: 228)
-            .frame(height: 35)
-            .background(palette.glass, in: Capsule())
-            .overlay(Capsule().strokeBorder(searchFocused ? palette.accent : palette.border).allowsHitTesting(false))
-            .background(alignment: .leading) {
-                Button("Buscar") { searchFocused = true }
-                    .keyboardShortcut("f", modifiers: .command)
-                    .frame(width: 0, height: 0)
-                    .opacity(0)
-                    .accessibilityHidden(true)
+            PlayerBar(library: library, navigator: navigator)
+        }
+        .tint(palette.accent)
+        .sheet(item: $navigator.info) { InfoSheet(item: $0, browser: browser) }
+        .onOpenURL { url in
+            guard (try? PairInvite(url.absoluteString)) != nil else { return }
+            settings.pairingLink = url
+            settings.tab = .connection
+            openSettings()
+        }
+        .onChange(of: library.connection?.identity) { _, _ in
+            browser.syncConnection()
+            navigator.select(.listenNow)
+        }
+        .onChange(of: library.current == nil) { _, noTrack in
+            if noTrack, navigator.panel == .lyrics { navigator.panel = nil }
+        }
+        .onChange(of: library.isPodcast) { _, isPodcast in
+            if isPodcast, navigator.panel == .lyrics { navigator.panel = nil }
+        }
+        .task {
+            // O campo de busca não deve nascer com o foco: espaço precisa tocar/pausar logo ao abrir.
+            // A janela vira key em momentos diferentes, então tenta por alguns segundos, até a pessoa usar a busca.
+            for _ in 0..<12 {
+                try? await Task.sleep(for: .milliseconds(250))
+                if navigator.searchTouched { break }
+                NSApp.keyWindow?.makeFirstResponder(nil)
             }
-            SettingsLink {
-                Label("Ajustes de aparência", systemImage: "gearshape")
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(palette.accent)
-                    .frame(width: 35, height: 35)
-                    .background(palette.glass, in: Circle())
-                    .overlay(Circle().strokeBorder(palette.border).allowsHitTesting(false))
-            }
-            .buttonStyle(DiscotecaPressStyle())
-            .accessibilityLabel("Ajustes de aparência")
-            .help("Ajustes de aparência")
-            refreshButton
+        }
+        .task(id: "\(library.connection?.identity ?? "")/\(library.isOnline)/\(browser.epoch)") {
+            if library.connection != nil { await browser.loadPlaylists() }
         }
     }
 
-    @ViewBuilder private var screen: some View {
-        switch destination {
-        case .overview:
-            LibraryHeader(library: library, scenery: scenery, connect: { showConnection = true },
-                          browse: { navigate(.library) }, downloads: { navigate(.downloads) },
-                          podcasts: { navigate(.podcasts) },
-                          openAlbum: { song in
-                              navigate(.library)
-                              catalogSection = .tracks
-                              selectedAlbum = song
-                          })
-        case .library:
-            CatalogLibrary(library: library, address: podcastAddress, search: $search, refreshID: refreshCatalog,
-                           configure: { showPodcastConnection = true }, connectMusic: { showConnection = true },
-                           selectedLocalAlbum: $selectedAlbum, section: $catalogSection)
-        case .downloads:
-            TrackLibrary(library: library, onlyDownloads: true, connect: { showConnection = true },
-                         search: "", selectedAlbum: $selectedAlbum)
+    private var windowTitle: String {
+        switch navigator.displayed {
+        case .listenNow: return "Ouvir agora"
+        case .artists: return "Artistas"
+        case .albums: return "Álbuns"
+        case .songs: return "Músicas"
+        case .playlists: return "Playlists"
+        case .podcasts: return "Podcasts"
+        case .downloads: return "Downloads"
+        case .search: return "Resultados da busca"
+        }
+    }
+
+    private var windowSubtitle: String {
+        guard navigator.path(for: navigator.displayed).isEmpty else { return "" }
+        switch navigator.displayed {
+        case .songs:
+            return browser.songs.isEmpty ? "" : "\(browser.songs.count.formatted())\(browser.songsDone ? "" : "+") músicas"
+        case .search: return navigator.searchText
+        default: return ""
+        }
+    }
+
+    private var panelPresented: Binding<Bool> {
+        Binding(get: { navigator.panel != nil }, set: { if !$0 { navigator.panel = nil } })
+    }
+
+    private func refresh() {
+        Task {
+            await library.reload()
+            browser.refresh()
+            await podcasts.reload()
+        }
+    }
+
+    // MARK: Conteúdo
+
+    /// Uma única pilha por vez; cada seção guarda as páginas abertas e as devolve ao voltar para ela.
+    private var detail: some View {
+        let item = navigator.displayed
+        return NavigationStack(path: Binding(get: { navigator.path(for: item) }, set: { navigator.setPath($0, for: item) })) {
+            root(item)
+                .navigationTitle(windowTitle)
+                .navigationSubtitle(windowSubtitle)
+                .navigationDestination(for: Page.self) { page in destination(page) }
+        }
+        .id(item)
+    }
+
+    @ViewBuilder private func root(_ item: SidebarItem) -> some View {
+        switch item {
+        case .listenNow:
+            ListenNowView(library: library, browser: browser, navigator: navigator) { openConnection() }
+        case .artists:
+            ArtistsView(library: library, browser: browser, navigator: navigator)
+        case .albums:
+            AlbumsView(library: library, browser: browser, navigator: navigator)
+        case .songs:
+            SongsView(library: library, browser: browser, navigator: navigator)
+        case .playlists:
+            PlaylistsView(library: library, browser: browser, navigator: navigator)
         case .podcasts:
-            PodcastLibrary(store: podcasts, library: library, address: podcastAddress, search: search,
-                           configure: { showPodcastConnection = true })
-                .padding(.leading, 23)
-                .padding(.trailing, showLyrics ? 0 : 23)
-        case .server:
-            ServerView(host: server, connection: library.connection) { localURL in
-                suggestedEndpoint = localURL.absoluteString
-                showConnection = true
+            PodcastLibrary(store: podcasts, library: library, address: podcastAddress, search: "") {
+                settings.tab = .server
+                openSettings()
             }
+            .padding(.horizontal, 24)
+            .discotecaScreen()
+        case .downloads:
+            DownloadsView(library: library, browser: browser, navigator: navigator)
+        case .search:
+            SearchView(library: library, browser: browser, navigator: navigator, query: navigator.searchText)
         }
     }
 
-    private var dock: some View {
-        HStack(spacing: 4) {
-            ForEach(Destination.allCases, id: \.self) { item in
-                let selected = item == destination
-                Button { navigate(item) } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: item.icon)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(selected ? palette.accentInk : palette.accent)
-                            .frame(width: 31, height: 31)
-                            .background {
-                                if selected {
-                                    Circle().fill(LinearGradient(colors: palette.control, startPoint: .top, endPoint: .bottom))
-                                }
-                            }
-                        Text(item.rawValue)
-                            .font(.caption.weight(selected ? .bold : .medium))
-                            .foregroundStyle(selected ? .primary : .secondary)
-                            .lineLimit(1)
-                    }
-                    .padding(.leading, 3).padding(.trailing, 11)
-                    .frame(height: 36)
-                    .background(selected ? palette.accentSoft : .clear, in: Capsule())
-                }
-                .buttonStyle(DiscotecaPressStyle())
-                .keyboardShortcut(item.shortcut, modifiers: .command)
-                .accessibilityLabel(item.rawValue)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-                .help(item.rawValue)
-            }
+    @ViewBuilder private func destination(_ page: Page) -> some View {
+        switch page {
+        case let .album(album):
+            AlbumPage(library: library, browser: browser, navigator: navigator, album: album).navigationTitle(album.name)
+        case let .artist(artist):
+            ArtistPage(library: library, browser: browser, navigator: navigator, artist: artist).navigationTitle(artist.name)
+        case let .playlist(playlist):
+            PlaylistPage(library: library, browser: browser, navigator: navigator, playlist: playlist).navigationTitle(playlist.name)
         }
-        .padding(4)
-        .background {
-            Capsule().fill(palette.surface)
-            SceneryArt(scene: scenery, fill: true)
-                .frame(width: 170)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .opacity(0.25)
-                .clipShape(Capsule())
-        }
-        .overlay(Capsule().strokeBorder(palette.border).allowsHitTesting(false))
-        .frame(maxWidth: .infinity)
     }
 
-    private var refreshButton: some View {
-        Button {
-            Task {
-                if destination == .podcasts { await podcasts.reload() }
-                else {
-                    if destination == .library { refreshCatalog += 1 }
-                    await library.reload()
-                }
-            }
-        } label: {
-            Group {
-                if isRefreshing {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Image(systemName: "arrow.clockwise").font(.system(size: 13, weight: .semibold))
-                }
-            }
-            .foregroundStyle(palette.accent)
-            .frame(width: 35, height: 35)
-            .background(palette.glass, in: Circle())
-            .overlay(Circle().strokeBorder(palette.border).allowsHitTesting(false))
-        }
-        .buttonStyle(DiscotecaPressStyle())
-        .accessibilityLabel(destination == .podcasts ? "Atualizar podcasts" : "Atualizar biblioteca")
-        .help(destination == .podcasts ? "Atualizar podcasts" : "Atualizar biblioteca")
-        .disabled(!canRefresh || isRefreshing)
-        .opacity(canRefresh ? 1 : 0.48)
-    }
-
-    private func navigate(_ next: Destination) {
-        guard next != destination else { return }
-        search = ""
-        selectedAlbum = nil
-        searchFocused = false
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { destination = next }
+    private func openConnection() {
+        settings.tab = .connection
+        openSettings()
     }
 }

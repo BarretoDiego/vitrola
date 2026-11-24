@@ -21,7 +21,8 @@ struct LyricsView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     if let song = library.current {
-                        LibraryCover(library: library, song: song, size: 40)
+                        ArtworkView(library: library, coverArt: song.coverArt, pixels: 128, corner: 6)
+                            .frame(width: 40, height: 40)
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Letra").font(.headline).accessibilityAddTraits(.isHeader)

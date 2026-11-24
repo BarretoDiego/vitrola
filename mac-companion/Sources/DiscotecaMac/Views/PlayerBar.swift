@@ -2,7 +2,7 @@ import SwiftUI
 
 struct PlayerBar: View {
     @Bindable var library: LibraryStore
-    @Binding var showLyrics: Bool
+    let navigator: Navigator
     @AppStorage("discoteca.waveform") private var waveformMode = WaveformMode.fixed
     @State private var scrubbing = false
     @State private var stagedPosition = 0.0
@@ -12,6 +12,8 @@ struct PlayerBar: View {
     private var palette: DiscotecaPalette { DiscotecaPalette(scheme: scheme) }
     private var playingLabel: String { library.isPlaying ? "Pausar" : "Reproduzir" }
     private var seekable: Bool { library.duration > 0 && !library.isBuffering }
+    private var showLyrics: Bool { navigator.panel == .lyrics }
+    private var showQueue: Bool { navigator.panel == .queue }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -27,6 +29,7 @@ struct PlayerBar: View {
                     controls
                     timeline.layoutPriority(1)
                     lyricsButton
+                    queueButton
                     volume
                 }
                 VStack(spacing: 8) {
@@ -34,6 +37,7 @@ struct PlayerBar: View {
                         nowPlaying.frame(maxWidth: .infinity, alignment: .leading)
                         controls
                         lyricsButton
+                        queueButton
                     }
                     HStack(spacing: 12) {
                         timeline
@@ -42,34 +46,44 @@ struct PlayerBar: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 18)
         .padding(.vertical, 10)
-        .background(palette.surface, in: RoundedRectangle(cornerRadius: 19))
-        .overlay(RoundedRectangle(cornerRadius: 19).strokeBorder(palette.border).allowsHitTesting(false))
-        .padding(.horizontal, 23)
-        .padding(.vertical, 10)
+        .background(.bar)
         .onChange(of: library.current?.id) { _, _ in scrubbing = false }
         .onChange(of: waveformMode == .animated && !reduceMotion, initial: true) { _, enabled in
             library.setReactiveWaveform(enabled)
         }
         .onDisappear { library.setReactiveWaveform(false) }
+        .overlay(alignment: .top) { Divider() }
     }
 
     private var lyricsButton: some View {
-        let label = showLyrics ? "Ocultar letras" : "Mostrar letras"
-        return Button {
-            showLyrics.toggle()
-        } label: {
-            Image(systemName: showLyrics ? "quote.bubble.fill" : "quote.bubble")
-                .foregroundStyle(palette.accent)
+        panelButton(showLyrics ? "Ocultar letras" : "Mostrar letras", icon: showLyrics ? "quote.bubble.fill" : "quote.bubble",
+                    active: showLyrics, enabled: library.current != nil && !library.isPodcast) {
+            navigator.panel = showLyrics ? nil : .lyrics
+        }
+    }
+
+    private var queueButton: some View {
+        panelButton(showQueue ? "Ocultar fila" : "Mostrar fila", icon: "list.bullet", active: showQueue, enabled: true) {
+            navigator.panel = showQueue ? nil : .queue
+        }
+        .keyboardShortcut("u", modifiers: [.command, .option])
+    }
+
+    private func panelButton(_ label: String, icon: String, active: Bool, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .foregroundStyle(enabled ? palette.accent : .secondary)
                 .frame(width: 29, height: 29)
-                .background(palette.accentSoft, in: Circle())
+                .background(active ? palette.accentSoft : .clear, in: Circle())
+                .contentShape(Circle())
         }
         .buttonStyle(DiscotecaPressStyle())
         .accessibilityLabel(label)
+        .accessibilityAddTraits(active ? .isSelected : [])
         .help(label)
-        .disabled(library.current == nil || library.isPodcast)
-        .opacity(library.current == nil || library.isPodcast ? 0.45 : 1)
+        .disabled(!enabled)
     }
 
     private var volume: some View {
@@ -99,12 +113,32 @@ struct PlayerBar: View {
             .clipShape(RoundedRectangle(cornerRadius: 10))
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(library.current?.title ?? "Sem reprodução")
-                    .font(.callout.weight(.semibold)).lineLimit(1)
-                Text(library.isBuffering ? "Carregando áudio…" : library.current?.detail ?? "Escolha uma música ou episódio")
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                let song = library.current
+                Button { if let song { navigator.show(album: song) } } label: {
+                    Text(song?.title ?? "Sem reprodução").font(.callout.weight(.semibold)).lineLimit(1)
+                }
+                .buttonStyle(.plain)
+                .disabled(song?.albumId == nil)
+                .help(song?.album.map { "Ir para o álbum “\($0)”" } ?? (song?.title ?? "Sem reprodução"))
+                if library.isBuffering || library.isPreparing {
+                    Text("Carregando áudio…").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                } else if let song {
+                    HStack(spacing: 0) {
+                        Button { navigator.show(artist: song) } label: {
+                            Text(song.artist ?? "").lineLimit(1)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(song.artistId == nil)
+                        .help(song.artist.map { "Ir para o artista “\($0)”" } ?? "")
+                        if let album = song.album, !album.isEmpty, !library.isPodcast {
+                            Text(" · \(album)").lineLimit(1)
+                        }
+                    }
+                    .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text("Escolha uma música ou episódio").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
             }
-            .help(library.current?.title ?? "Sem reprodução")
         }
     }
 
@@ -115,23 +149,29 @@ struct PlayerBar: View {
             } else {
                 transport("Faixa anterior", icon: "backward.end.fill", enabled: library.hasPrevious) { library.previous() }
             }
+            let canPlay = library.current != nil
             Button {
                 library.togglePlayback()
             } label: {
                 Group {
-                    if library.isBuffering { ProgressView().controlSize(.small).tint(palette.coralInk) }
+                    if library.isBuffering || library.isPreparing { ProgressView().controlSize(.small).tint(.white) }
                     else { Image(systemName: library.isPlaying ? "pause.fill" : "play.fill") }
                 }
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(palette.coralInk)
+                .foregroundStyle(canPlay ? Color.white : Color.secondary)
                 .frame(width: 41, height: 41)
-                .background(palette.coral, in: Circle())
+                .background {
+                    if canPlay {
+                        Circle().fill(LinearGradient(colors: palette.control, startPoint: .top, endPoint: .bottom))
+                    } else {
+                        Circle().fill(.quaternary)
+                    }
+                }
             }
             .accessibilityLabel(playingLabel)
             .buttonStyle(DiscotecaPressStyle())
             .help(playingLabel)
-            .disabled(library.current == nil)
-            .opacity(library.current == nil ? 0.52 : 1)
+            .disabled(!canPlay)
             if library.isPodcast {
                 transport("Avançar 15 segundos", icon: "goforward.15", enabled: seekable) { library.seekRelative(15) }
             } else {
