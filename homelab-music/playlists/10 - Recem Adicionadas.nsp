@@ -1,0 +1,14 @@
+{
+  "name": "Recém Adicionadas",
+  "comment": "Ultimas 100 musicas adicionadas na biblioteca (sem podcasts)",
+  "all": [
+    {
+      "isNot": {
+        "genre": "Podcast"
+      }
+    }
+  ],
+  "sort": "dateAdded",
+  "order": "desc",
+  "limit": 100
+}

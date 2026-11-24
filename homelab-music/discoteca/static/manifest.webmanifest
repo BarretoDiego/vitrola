@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Discoteca",
+  "short_name": "Discoteca",
+  "description": "Música e podcasts da sua biblioteca pessoal.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#171424",
+  "theme_color": "#171424",
+  "icons": [
+    {"src": "/icons/discoteca-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/discoteca-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/discoteca-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {
+      "name": "Offline neste dispositivo",
+      "short_name": "Offline",
+      "url": "/#offline",
+      "icons": [{"src": "/icons/discoteca-192.png", "sizes": "192x192"}]
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .wrap { display: flex; flex-direction: column; gap: 12px; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 12px 14px;
+  }
+  .stat-label { color: var(--muted-foreground); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .stat-value { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat-sub { color: var(--muted-foreground); font-size: 11px; margin-top: 2px; }
+  .bar-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 12px 14px;
+  }
+  .bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+  .bar-track {
+    height: 8px;
+    background: var(--secondary);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--success, #22c55e);
+    border-radius: 999px;
+    transition: width .2s ease;
+  }
+  .bar-fill.warn { background: var(--warning, #f59e0b); }
+  .bar-fill.over { background: var(--destructive, #ef4444); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .chip.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn {
+    background: var(--secondary);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn.primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 10px 12px;
+  }
+  .row.unchecked { opacity: 0.52; }
+  .row input[type=checkbox] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    margin: 0;
+  }
+  .title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .artist { font-weight: 700; font-size: 13px; }
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+  }
+  .badge.pillar { background: var(--accent-surface, var(--secondary)); color: var(--foreground); }
+  .badge.tier-s { color: var(--success, #22c55e); border-color: var(--success, #22c55e); }
+  .badge.tier-a { color: var(--info, #38bdf8); border-color: var(--info, #38bdf8); }
+  .badge.sug { color: var(--warning, #f59e0b); border-color: var(--warning, #f59e0b); }
+  .desc { color: var(--muted-foreground); font-size: 11.5px; margin-top: 2px; }
+  .right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .gb { font-family: var(--font-mono, monospace); font-size: 11.5px; color: var(--muted-foreground); white-space: nowrap; }
+  .store-link {
+    font-size: 11px;
+    color: var(--primary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .store-link:hover { text-decoration: underline; }
+  .copy-msg { font-size: 11.5px; color: var(--success, #22c55e); }
+  @media (max-width: 520px) {
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="summary-grid">
+    <div class="stat">
+      <div class="stat-label">Selecionados</div>
+      <div class="stat-value" id="st-count">0</div>
+      <div class="stat-sub" id="st-albums">0 álbuns estimados</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Espaço FLAC 16-bit</div>
+      <div class="stat-value" id="st-gb">0.0 GB</div>
+      <div class="stat-sub">de ~115 GB livres no /</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Sugestões incluídas</div>
+      <div class="stat-value" id="st-sugs">0</div>
+      <div class="stat-sub">curadoria extra por estilo</div>
+    </div>
+  </div>
+
+  <div class="bar-box">
+    <div class="bar-head">
+      <span>Uso estimado no disco atual do SelfStream HomeLab</span>
+      <strong id="bar-pct">0%</strong>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="bar-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="controls" id="cat-tabs"></div>
+
+  <div class="actions">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn" onclick="preset('pillars')">Só 11 Pilares + Extras</button>
+      <button class="btn" onclick="preset('essential')">Pilares + Tier S (Recomendado)</button>
+      <button class="btn" onclick="preset('all')">Marcar Todos</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="copy-msg" id="copy-msg"></span>
+      <button class="btn primary" onclick="copySelected()">Copiar seleção</button>
+    </div>
+  </div>
+
+  <div class="list" id="catalog-list"></div>
+</div>
+
+<script>
+const DISK_GB = 115;
+const ITEMS = [
+  // 11 Pilares (Discografias completas)
+  {id:"mj", cat:"Pilares (11)", artist:"Michael Jackson", albums:6, gb:2.8, tier:"Pilar", sug:false, checked:true, note:"Off the Wall, Thriller, Bad, Dangerous, HIStory, Invincible", q:"Michael+Jackson"},
+  {id:"bob", cat:"Pilares (11)", artist:"Bob Marley & The Wailers", albums:11, gb:4.2, tier:"Pilar", sug:false, checked:true, note:"Catch a Fire até Confrontation + Live! e Babylon by Bus", q:"Bob+Marley+%26+The+Wailers"},
+  {id:"racionais", cat:"Pilares (11)", artist:"Racionais MC's", albums:6, gb:2.8, tier:"Pilar", sug:false, checked:true, note:"Holocausto Urbano, Raio X, Sobrevivendo no Inferno, Nada Como um Dia…, Cores & Valores", q:"Racionais+MCs"},
+  {id:"emicida", cat:"Pilares (11)", artist:"Emicida", albums:5, gb:2.3, tier:"Pilar", sug:false, checked:true, note:"Pra Quem Já Mordeu…, Emicídio, O Glorioso Retorno, Sobre Crianças…, AmarElo", q:"Emicida"},
+  {id:"rashid", cat:"Pilares (11)", artist:"Rashid", albums:7, gb:2.7, tier:"Pilar", sug:false, checked:true, note:"Dádiva e Dívida até Tão Real e Movimento Rápido dos Olhos", q:"Rashid"},
+  {id:"djonga", cat:"Pilares (11)", artist:"Djonga", albums:7, gb:2.6, tier:"Pilar", sug:false, checked:true, note:"Heresia, O Menino…, Ladrão, Histórias da Minha Área, Nu, O Dono do Lugar, Inocente", q:"Djonga"},
+  {id:"eminem", cat:"Pilares (11)", artist:"Eminem", albums:11, gb:5.6, tier:"Pilar", sug:false, checked:true, note:"Slim Shady LP, MMLP, Eminem Show até MTBMB e Death of Slim Shady", q:"Eminem"},
+  {id:"falamansa", cat:"Pilares (11)", artist:"Falamansa", albums:8, gb:3.0, tier:"Pilar", sug:false, checked:true, note:"Deixa Entrar, Essa É pra Vocês, MTV Ao Vivo, Essência, Amigo Velho, Lá da Alma", q:"Falamansa"},
+  {id:"ponto", cat:"Pilares (11)", artist:"Ponto de Equilíbrio", albums:5, gb:2.0, tier:"Pilar", sug:false, checked:true, note:"Reggae a Vida com Amor, Abre a Janela, Dia Após Dia, Juntos Somos Fortes, Essa É a Nossa Música", q:"Ponto+de+Equilibrio"},
+  {id:"criolo", cat:"Pilares (11)", artist:"Criolo", albums:5, gb:2.1, tier:"Pilar", sug:false, checked:true, note:"Ainda Há Tempo, Nó na Orelha, Convoque Seu Buda, Espiral de Ilusão, Sobre Viver", q:"Criolo"},
+  {id:"stromae", cat:"Pilares (11)", artist:"Stromae", albums:3, gb:1.3, tier:"Pilar", sug:false, checked:true, note:"Cheese, Racine Carrée, Multitude (absurdo em FLAC)", q:"Stromae"},
+
+  // Extras pedidos
+  {id:"jayz", cat:"Extras Pedidos", artist:"JAY-Z", albums:3, gb:1.4, tier:"S", sug:false, checked:true, note:"Reasonable Doubt, The Blueprint, The Black Album", q:"JAY-Z"},
+  {id:"50cent", cat:"Extras Pedidos", artist:"50 Cent", albums:2, gb:0.9, tier:"S", sug:false, checked:true, note:"Get Rich or Die Tryin', The Massacre", q:"50+Cent"},
+  {id:"maneva", cat:"Extras Pedidos", artist:"Maneva", albums:4, gb:1.6, tier:"S", sug:false, checked:true, note:"Tempo de Paz, Teu Chão, Somos Maneva, Ao Vivo em SP", q:"Maneva"},
+
+  // Rap Nacional
+  {id:"sabotage", cat:"Rap Nacional", artist:"Sabotage", albums:1, gb:0.5, tier:"S", sug:true, checked:true, note:"Rap É Compromisso! (clássico obrigatório)", q:"Sabotage+Rap+E+Compromisso"},
+  {id:"blackalien", cat:"Rap Nacional", artist:"Black Alien", albums:2, gb:0.8, tier:"S", sug:true, checked:true, note:"Babylon by Gus Vol. 1 & Abaixo de Zero: Hello Hell", q:"Black+Alien"},
+  {id:"bk", cat:"Rap Nacional", artist:"BK'", albums:2, gb:0.8, tier:"S", sug:true, checked:true, note:"Castelos & Ruínas & ICARUS", q:"BK+Castelos+e+Ruinas"},
+  {id:"baco", cat:"Rap Nacional", artist:"Baco Exu do Blues", albums:2, gb:0.8, tier:"S", sug:true, checked:true, note:"Bluesman & QVVJFA", q:"Baco+Exu+do+Blues"},
+  {id:"donl", cat:"Rap Nacional", artist:"Don L", albums:1, gb:0.4, tier:"S", sug:true, checked:true, note:"Roteiro pra Aïnouz Vol. 2", q:"Don+L"},
+  {id:"d2", cat:"Rap Nacional", artist:"Marcelo D2", albums:1, gb:0.4, tier:"A", sug:true, checked:false, note:"À Procura da Batida Perfeita", q:"Marcelo+D2"},
+  {id:"fbc", cat:"Rap Nacional", artist:"FBC & VHOOR", albums:1, gb:0.4, tier:"A", sug:true, checked:false, note:"BAILE (rap + Miami bass BH)", q:"FBC+BAILE"},
+  {id:"rincon", cat:"Rap Nacional", artist:"Rincon Sapiência", albums:1, gb:0.4, tier:"A", sug:true, checked:false, note:"Galanga Livre", q:"Rincon+Sapiencia"},
+
+  // Trap BR
+  {id:"matue", cat:"Trap BR", artist:"Matuê", albums:2, gb:0.8, tier:"S", sug:true, checked:true, note:"Máquina do Tempo & 333", q:"Matue"},
+  {id:"veigh", cat:"Trap BR", artist:"Veigh", albums:1, gb:0.5, tier:"S", sug:true, checked:true, note:"Dos Prédios Deluxe", q:"Veigh"},
+  {id:"ret", cat:"Trap BR", artist:"Filipe Ret", albums:2, gb:0.8, tier:"A", sug:true, checked:false, note:"Imaterial & LUME", q:"Filipe+Ret"},
+  {id:"yunk", cat:"Trap BR", artist:"Yunk Vino", albums:2, gb:0.8, tier:"A", sug:true, checked:false, note:"237 & Meu Amigo Diário Vol. 1", q:"Yunk+Vino"},
+  {id:"teto", cat:"Trap BR", artist:"Teto & Wiu", albums:2, gb:0.8, tier:"A", sug:true, checked:false, note:"previas.zip / Manual de Como Amar Errado", q:"Teto"},
+  {id:"recayd", cat:"Trap BR", artist:"Recayd Mob & Raffa Moreira", albums:2, gb:0.7, tier:"A", sug:true, checked:false, note:"Raiz do trap BR (2017–2019)", q:"Recayd+Mob"},
+
+  // Rap Americano
+  {id:"dre", cat:"Rap Americano", artist:"Dr. Dre", albums:2, gb:0.9, tier:"S", sug:true, checked:true, note:"The Chronic & 2001 (referência absoluta de mixagem em FLAC)", q:"Dr.+Dre"},
+  {id:"kendrick", cat:"Rap Americano", artist:"Kendrick Lamar", albums:3, gb:1.4, tier:"S", sug:true, checked:true, note:"good kid m.A.A.d city, To Pimp a Butterfly, DAMN.", q:"Kendrick+Lamar"},
+  {id:"2pac", cat:"Rap Americano", artist:"2Pac", albums:2, gb:1.1, tier:"S", sug:true, checked:true, note:"Me Against the World & All Eyez on Me", q:"2Pac"},
+  {id:"biggie", cat:"Rap Americano", artist:"The Notorious B.I.G.", albums:2, gb:1.0, tier:"S", sug:true, checked:true, note:"Ready to Die & Life After Death", q:"Notorious+B.I.G."},
+  {id:"nas", cat:"Rap Americano", artist:"Nas (+ Damian Marley)", albums:2, gb:0.9, tier:"S", sug:true, checked:true, note:"Illmatic & Distant Relatives (ponte rap + reggae!)", q:"Nas"},
+  {id:"outkast", cat:"Rap Americano", artist:"OutKast", albums:2, gb:0.9, tier:"A", sug:true, checked:false, note:"Aquemini & Stankonia", q:"OutKast"},
+  {id:"snoop", cat:"Rap Americano", artist:"Snoop Dogg & Wu-Tang Clan", albums:2, gb:0.9, tier:"A", sug:true, checked:false, note:"Doggystyle & Enter the Wu-Tang (36 Chambers)", q:"Snoop+Dogg"},
+  {id:"tyler", cat:"Rap Americano", artist:"Tyler, The Creator & J. Cole", albums:2, gb:0.8, tier:"A", sug:true, checked:false, note:"IGOR & 2014 Forest Hills Drive", q:"Tyler+The+Creator"},
+
+  // Black / R&B / Pop
+  {id:"stevie", cat:"Black & R&B", artist:"Stevie Wonder", albums:2, gb:1.0, tier:"S", sug:true, checked:true, note:"Songs in the Key of Life & Innervisions", q:"Stevie+Wonder"},
+  {id:"marvin", cat:"Black & R&B", artist:"Marvin Gaye", albums:1, gb:0.4, tier:"S", sug:true, checked:true, note:"What's Going On (clássico audiófilo)", q:"Marvin+Gaye"},
+  {id:"lauryn", cat:"Black & R&B", artist:"Lauryn Hill", albums:1, gb:0.5, tier:"S", sug:true, checked:true, note:"The Miseducation of Lauryn Hill", q:"Lauryn+Hill"},
+  {id:"dangelo", cat:"Black & R&B", artist:"D'Angelo", albums:2, gb:0.9, tier:"S", sug:true, checked:true, note:"Voodoo & Black Messiah (obra-prima em FLAC)", q:"D%27Angelo"},
+  {id:"silk", cat:"Black & R&B", artist:"Bruno Mars & Silk Sonic", albums:2, gb:0.7, tier:"S", sug:true, checked:true, note:"24K Magic & An Evening with Silk Sonic", q:"Silk+Sonic"},
+  {id:"frank", cat:"Black & R&B", artist:"Frank Ocean", albums:2, gb:0.8, tier:"S", sug:true, checked:true, note:"Channel Orange & Blonde", q:"Frank+Ocean"},
+  {id:"prince", cat:"Black & R&B", artist:"Prince, Usher & Alicia Keys", albums:3, gb:1.3, tier:"A", sug:true, checked:false, note:"Purple Rain, Confessions, Songs in A Minor", q:"Prince"},
+  {id:"weeknd", cat:"Black & R&B", artist:"The Weeknd & SZA", albums:2, gb:0.9, tier:"A", sug:true, checked:false, note:"After Hours & SOS", q:"The+Weeknd"},
+
+  // Reggae BR & Mundo
+  {id:"natiruts", cat:"Reggae BR", artist:"Natiruts", albums:3, gb:1.3, tier:"S", sug:true, checked:true, note:"Nativus, Povo Brasileiro, Acústico no Rio", q:"Natiruts"},
+  {id:"edson", cat:"Reggae BR", artist:"Edson Gomes", albums:2, gb:0.8, tier:"S", sug:true, checked:true, note:"Reggae Resistência & Acorde, Levante, Lute", q:"Edson+Gomes"},
+  {id:"damian", cat:"Reggae BR", artist:"Damian Marley", albums:1, gb:0.5, tier:"S", sug:true, checked:true, note:"Welcome to Jamrock", q:"Damian+Marley"},
+  {id:"armandinho", cat:"Reggae BR", artist:"Armandinho, Planta e Raiz & Mato Seco", albums:3, gb:1.2, tier:"A", sug:true, checked:false, note:"Essenciais do reggae nacional", q:"Armandinho"},
+  {id:"rappa", cat:"Reggae BR", artist:"O Rappa & Cidade Negra", albums:2, gb:0.9, tier:"A", sug:true, checked:false, note:"Lado B Lado A & Sobre Todas as Forças", q:"O+Rappa"},
+
+  // Forro & MPB
+  {id:"gonzaga", cat:"Forró & MPB", artist:"Luiz Gonzaga & Dominguinhos", albums:3, gb:1.2, tier:"S", sug:true, checked:true, note:"Raiz do Forró Pé de Serra", q:"Luiz+Gonzaga"},
+  {id:"alceu", cat:"Forró & MPB", artist:"Alceu Valença & Mestrinho", albums:2, gb:0.8, tier:"A", sug:true, checked:false, note:"Coração Bobo & Opinião (sanfona cristalina)", q:"Alceu+Valenca"},
+  {id:"tim", cat:"Forró & MPB", artist:"Tim Maia", albums:2, gb:0.8, tier:"S", sug:true, checked:true, note:"Tim Maia (1973) & Racional Vol. 1", q:"Tim+Maia"},
+  {id:"benjor", cat:"Forró & MPB", artist:"Jorge Ben Jor", albums:2, gb:0.8, tier:"S", sug:true, checked:true, note:"A Tábua de Esmeralda & África Brasil", q:"Jorge+Ben+Jor"},
+  {id:"clube", cat:"Forró & MPB", artist:"Clube da Esquina & Elis & Tom", albums:2, gb:0.9, tier:"S", sug:true, checked:true, note:"Referências absolutas de MPB em FLAC", q:"Clube+da+Esquina"},
+  {id:"seujorge", cat:"Forró & MPB", artist:"Seu Jorge, Djavan & Liniker", albums:3, gb:1.2, tier:"A", sug:true, checked:false, note:"Cru, Luz, CAJU", q:"Seu+Jorge"},
+
+  // Latina + Bonus Ponte
+  {id:"bvsc", cat:"Latina & Bônus", artist:"Buena Vista Social Club", albums:1, gb:0.5, tier:"S", sug:true, checked:true, note:"Clássico cubano com gravação analógica audiófila", q:"Buena+Vista+Social+Club"},
+  {id:"siembra", cat:"Latina & Bônus", artist:"Rubén Blades & Willie Colón", albums:1, gb:0.4, tier:"S", sug:true, checked:true, note:"Siembra — a obra-prima da salsa", q:"Ruben+Blades+Siembra"},
+  {id:"residente", cat:"Latina & Bônus", artist:"Calle 13 / Residente & Trueno", albums:2, gb:0.9, tier:"S", sug:true, checked:true, note:"Rap latino de altíssimo nível (casa com Racionais/Emicida)", q:"Residente"},
+  {id:"tangana", cat:"Latina & Bônus", artist:"C. Tangana & Natalia Lafourcade", albums:2, gb:0.8, tier:"S", sug:true, checked:true, note:"El Madrileño & De Todas las Flores", q:"C.+Tangana+El+Madrileno"},
+  {id:"badbunny", cat:"Latina & Bônus", artist:"Bad Bunny & Rosalía", albums:2, gb:0.9, tier:"A", sug:true, checked:false, note:"Un Verano Sin Ti & El Mal Querer", q:"Bad+Bunny"},
+  {id:"daft", cat:"Latina & Bônus", artist:"Daft Punk & Gorillaz (Bônus Ponte)", albums:2, gb:1.0, tier:"S", sug:true, checked:true, note:"Random Access Memories (teste audiófilo nº 1) & Demon Days", q:"Daft+Punk+Random+Access+Memories"},
+  {id:"nujabes", cat:"Latina & Bônus", artist:"Nujabes, Kaytranada & Burna Boy (Bônus)", albums:3, gb:1.2, tier:"A", sug:true, checked:false, note:"Modal Soul, 99.9%, African Giant (groove + jazz-hop + afrobeats)", q:"Nujabes"},
+];
+
+const CATS = [...Array.from(new Set(ITEMS.map(i => i.cat))), "Todos"];
+let activeCat = "Pilares (11)";
+
+function renderTabs() {
+  const el = document.getElementById("cat-tabs");
+  el.innerHTML = CATS.map(c =>
+    `<button class="chip ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+  ).join("");
+}
+
+function setCat(c) {
+  activeCat = c;
+  renderTabs();
+  renderList();
+}
+
+function toggle(id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (it) it.checked = !it.checked;
+  renderStats();
+  renderList();
+}
+
+function preset(mode) {
+  for (const it of ITEMS) {
+    if (mode === "pillars") it.checked = !it.sug;
+    else if (mode === "essential") it.checked = (!it.sug || it.tier === "S");
+    else if (mode === "all") it.checked = true;
+  }
+  renderStats();
+  renderList();
+}
+
+function renderStats() {
+  const sel = ITEMS.filter(i => i.checked);
+  const albums = sel.reduce((a, b) => a + b.albums, 0);
+  const gb = sel.reduce((a, b) => a + b.gb, 0);
+  const sugs = sel.filter(i => i.sug).length;
+  const pct = Math.min(100, Math.round((gb / DISK_GB) * 100));
+
+  document.getElementById("st-count").textContent = `${sel.length}/${ITEMS.length}`;
+  document.getElementById("st-albums").textContent = `~${albums} álbuns FLAC`;
+  document.getElementById("st-gb").textContent = `${gb.toFixed(1)} GB`;
+  document.getElementById("st-sugs").textContent = `${sugs}`;
+  document.getElementById("bar-pct").textContent = `${pct}% (${gb.toFixed(1)} / ${DISK_GB} GB)`;
+  const fill = document.getElementById("bar-fill");
+  fill.style.width = `${pct}%`;
+  fill.className = "bar-fill" + (gb > DISK_GB ? " over" : gb > DISK_GB * 0.8 ? " warn" : "");
+}
+
+function renderList() {
+  const visible = activeCat === "Todos" ? ITEMS : ITEMS.filter(i => i.cat === activeCat);
+  const el = document.getElementById("catalog-list");
+  el.innerHTML = visible.map(it => {
+    const badge = it.tier === "Pilar"
+      ? `<span class="badge pillar">Discografia</span>`
+      : `<span class="badge ${it.tier === 'S' ? 'tier-s' : 'tier-a'}">Tier ${it.tier}</span>`;
+    const sug = it.sug ? `<span class="badge sug">Sugestão</span>` : "";
+    return `
+      <div class="row ${it.checked ? '' : 'unchecked'}">
+        <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="toggle('${it.id}')" />
+        <div>
+          <div class="title-line">
+            <span class="artist">${it.artist}</span>
+            ${badge}${sug}
+          </div>
+          <div class="desc">${it.note}</div>
+        </div>
+        <div class="right">
+          <span class="gb">${it.albums} álb. · ~${it.gb.toFixed(1)} GB</span>
+          <a class="store-link" href="https://www.qobuz.com/br-pt/search?q=${it.q}" target="_blank" rel="noopener">Qobuz BR ↗</a>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function copySelected() {
+  const sel = ITEMS.filter(i => i.checked);
+  const txt = sel.map(i => `- ${i.artist} (${i.albums} álbuns): ${i.note}`).join("\n");
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  const msg = document.getElementById("copy-msg");
+  msg.textContent = `${sel.length} itens copiados!`;
+  setTimeout(() => { msg.textContent = ""; }, 2500);
+}
+
+renderTabs();
+renderStats();
+renderList();
+</script>
+</body>
+</html>

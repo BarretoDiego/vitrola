@@ -1,0 +1,6 @@
+[Unit]
+Description=Baixar episódios solicitados na Discoteca
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/homelab/music/scripts/sync-podcasts.py --process-queue

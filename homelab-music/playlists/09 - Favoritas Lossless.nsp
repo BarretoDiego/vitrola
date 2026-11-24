@@ -1,0 +1,13 @@
+{
+  "name": "Favoritas Lossless",
+  "comment": "Todas as suas faixas curtidas",
+  "all": [
+    {
+      "is": {
+        "loved": true
+      }
+    }
+  ],
+  "sort": "dateLoved",
+  "order": "desc"
+}

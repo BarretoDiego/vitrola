@@ -1,0 +1,9 @@
+[Unit]
+Description=Acompanhar solicitações de episódios da Discoteca
+
+[Path]
+PathChanged=%h/homelab/music/data/discoteca/podcast-downloads
+MakeDirectory=true
+
+[Install]
+WantedBy=default.target

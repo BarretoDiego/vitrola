@@ -1,0 +1,37 @@
+{
+  "name": "Black, R&B & Pop",
+  "comment": "Michael Jackson, Stromae, R&B, Soul, Funk e Pop",
+  "any": [
+    {
+      "contains": {
+        "artist": "Michael Jackson"
+      }
+    },
+    {
+      "contains": {
+        "artist": "Stromae"
+      }
+    },
+    {
+      "contains": {
+        "genre": "R&B"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Soul"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Funk"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Pop"
+      }
+    }
+  ],
+  "sort": "random"
+}

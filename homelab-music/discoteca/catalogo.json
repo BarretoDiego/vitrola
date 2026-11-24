@@ -1,0 +1,5545 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-24T01:35:35.552389+00:00",
+  "title": "Discoteca do Homelab",
+  "items": [
+    {
+      "id": "pilar-mj",
+      "artist": "Michael Jackson",
+      "title": "Discografia Completa (Solo)",
+      "year": "1979–2001",
+      "kind": "Discografia",
+      "axis": "Black, R&B & Pop",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Pop / Funk / R&B",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 6,
+      "estGb": 2.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar",
+      "description": "Off the Wall, Thriller, Bad, Dangerous, HIStory e Invincible. Referência máxima de mixagem analógica e dinâmica em FLAC.",
+      "highlights": [
+        "Off the Wall (1979)",
+        "Thriller (1982)",
+        "Bad (1987)",
+        "Dangerous (1991)",
+        "HIStory (1995)",
+        "Invincible (2001)"
+      ],
+      "coverQuery": "Michael Jackson Thriller",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Michael+Jackson+Discografia+Completa+%28Solo%29",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Michael+Jackson+Discografia+Completa+%28Solo%29",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Michael%20Jackson",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "pilar-bob",
+      "artist": "Bob Marley & The Wailers",
+      "title": "Discografia Completa",
+      "year": "1973–1983",
+      "kind": "Discografia",
+      "axis": "Reggae BR & Roots",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Roots Reggae",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 11,
+      "estGb": 4.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar",
+      "description": "De Catch a Fire a Confrontation, incluindo Live! (1975) e Babylon by Bus. Base espiritual e rítmica do reggae mundial.",
+      "highlights": [
+        "Catch a Fire (1973)",
+        "Natty Dread (1974)",
+        "Live! (1975)",
+        "Exodus (1977)",
+        "Kaya (1978)",
+        "Survival (1979)",
+        "Uprising (1980)"
+      ],
+      "coverQuery": "Bob Marley Exodus",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Bob+Marley+%26+The+Wailers",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Bob+Marley+%26+The+Wailers",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Bob%20Marley%20%26%20The%20Wailers",
+          "kind": "store"
+        },
+        {
+          "label": "Internet Archive (FLAC)",
+          "url": "https://archive.org/search?query=Bob+Marley+%26+The+Wailers+AND+mediatype%3Aaudio+AND+format%3AFlac",
+          "kind": "archive"
+        }
+      ]
+    },
+    {
+      "id": "pilar-racionais",
+      "artist": "Racionais MC's",
+      "title": "Discografia Completa",
+      "year": "1990–2014",
+      "kind": "Discografia",
+      "axis": "Rap Nacional",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Rap Nacional / Boom Bap",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 6,
+      "estGb": 2.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar · KL Jay",
+      "description": "A espinha dorsal do rap brasileiro. Sobrevivendo no Inferno e Nada Como um Dia Após o Outro Dia são indispensáveis em lossless.",
+      "highlights": [
+        "Holocausto Urbano (1990)",
+        "Raio X Brasil (1993)",
+        "Sobrevivendo no Inferno (1997)",
+        "Nada Como um Dia Após o Outro Dia (2002)",
+        "Cores & Valores (2014)"
+      ],
+      "coverQuery": "Racionais MCs Sobrevivendo no Inferno",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Racionais+MC%27s",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Racionais+MC%27s",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Racionais+MC%27s&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "pilar-emicida",
+      "artist": "Emicida",
+      "title": "Discografia Completa",
+      "year": "2009–2020",
+      "kind": "Discografia",
+      "axis": "Rap Nacional",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Rap Nacional / MPB",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 6,
+      "estGb": 2.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar",
+      "description": "Das mixtapes históricas ao AmarElo (com arranjos de cordas, samba e soul que ganham outra vida em FLAC).",
+      "highlights": [
+        "Pra Quem Já Mordeu... (2009)",
+        "Emicídio (2010)",
+        "O Glorioso Retorno... (2013)",
+        "Sobre Crianças, Quadris... (2015)",
+        "AmarElo (2019)"
+      ],
+      "coverQuery": "Emicida AmarElo",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Emicida",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Emicida",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Emicida&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "pilar-rashid",
+      "artist": "Rashid",
+      "title": "Discografia Completa",
+      "year": "2011–2024",
+      "kind": "Discografia",
+      "axis": "Rap Nacional",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Rap Nacional",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 7,
+      "estGb": 2.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar",
+      "description": "Lírica afiada, beats clássicos e transição madura do boom bap para R&B e jazz-rap.",
+      "highlights": [
+        "Dádiva e Dívida (2011)",
+        "Que Assim Seja (2012)",
+        "Confundindo Sábios (2013)",
+        "A Coragem da Luz (2016)",
+        "Crise (2018)",
+        "Tão Real (2020)",
+        "Movimento Rápido dos Olhos (2022)"
+      ],
+      "coverQuery": "Rashid A Coragem da Luz",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Rashid",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Rashid",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Rashid&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "pilar-djonga",
+      "artist": "Djonga",
+      "title": "Discografia Completa",
+      "year": "2017–2023",
+      "kind": "Discografia",
+      "axis": "Rap Nacional",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Rap Nacional",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 7,
+      "estGb": 2.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar",
+      "description": "Sequência anual histórica de BH pro Brasil: intensidade, beats pesados do Coyote Beatz e crítica afiada.",
+      "highlights": [
+        "Heresia (2017)",
+        "O Menino que Queria Ser Deus (2018)",
+        "Ladrão (2019)",
+        "Histórias da Minha Área (2020)",
+        "Nu (2021)",
+        "O Dono do Lugar (2022)",
+        "Inocente (2023)"
+      ],
+      "coverQuery": "Djonga Heresia",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Djonga",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Djonga",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Djonga&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "pilar-eminem",
+      "artist": "Eminem",
+      "title": "Discografia Completa",
+      "year": "1999–2024",
+      "kind": "Discografia",
+      "axis": "Rap Americano",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Hip-Hop / Rap",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 11,
+      "estGb": 5.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar",
+      "description": "De The Slim Shady LP e MMLP (produção cirúrgica de Dr. Dre) até Music to Be Murdered By e The Death of Slim Shady.",
+      "highlights": [
+        "The Slim Shady LP (1999)",
+        "The Marshall Mathers LP (2000)",
+        "The Eminem Show (2002)",
+        "Relapse (2009)",
+        "Recovery (2010)",
+        "MMLP2 (2013)",
+        "Kamikaze (2018)",
+        "MTBMB (2020)"
+      ],
+      "coverQuery": "Eminem The Eminem Show",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Eminem",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Eminem",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Eminem",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "pilar-falamansa",
+      "artist": "Falamansa",
+      "title": "Discografia Completa",
+      "year": "2000–2022",
+      "kind": "Discografia",
+      "axis": "Forró Pé de Serra",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Forró Pé de Serra",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 8,
+      "estGb": 3.0,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar",
+      "description": "Forró universitário e pé de serra que marcou gerações; sanfona, zabumba e triângulo limpos em FLAC.",
+      "highlights": [
+        "Deixa Entrar (2000)",
+        "Essa É pra Vocês (2001)",
+        "Um Dia Perfeito (2004)",
+        "MTV Ao Vivo (2005)",
+        "Essência (2008)",
+        "Amigo Velho (2014)",
+        "Lá da Alma (2016)"
+      ],
+      "coverQuery": "Falamansa Deixa Entrar",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Falamansa",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Falamansa",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Falamansa&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "pilar-ponto",
+      "artist": "Ponto de Equilíbrio",
+      "title": "Discografia Completa",
+      "year": "2004–2016",
+      "kind": "Discografia",
+      "axis": "Reggae BR & Roots",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Reggae Roots BR",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 5,
+      "estGb": 2.0,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar",
+      "description": "Maior referência do reggae roots brasileiro moderno, com graves encorpados, metais e dub pesado.",
+      "highlights": [
+        "Reggae a Vida com Amor (2004)",
+        "Abre a Janela (2007)",
+        "Dia Após Dia Lutando (2010)",
+        "Juntos Somos Fortes (2013)",
+        "Essa É a Nossa Música (2016)"
+      ],
+      "coverQuery": "Ponto de Equilibrio Reggae a Vida com Amor",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Ponto+de+Equil%C3%ADbrio",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Ponto+de+Equil%C3%ADbrio",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Ponto+de+Equil%C3%ADbrio&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "pilar-criolo",
+      "artist": "Criolo",
+      "title": "Discografia Completa",
+      "year": "2006–2022",
+      "kind": "Discografia",
+      "axis": "Rap Nacional",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Rap / Samba / MPB",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 5,
+      "estGb": 2.1,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar",
+      "description": "Camaleão entre rap, samba, reggae, afrobeat e MPB. Nó na Orelha e Convoque Seu Buda são espetaculares em lossless.",
+      "highlights": [
+        "Ainda Há Tempo (2006)",
+        "Nó na Orelha (2011)",
+        "Convoque Seu Buda (2014)",
+        "Espiral de Ilusão (2017)",
+        "Sobre Viver (2022)"
+      ],
+      "coverQuery": "Criolo No na Orelha",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Criolo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Criolo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Criolo&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "pilar-stromae",
+      "artist": "Stromae",
+      "title": "Discografia Completa",
+      "year": "2010–2022",
+      "kind": "Discografia",
+      "axis": "Bônus Ponte",
+      "collection": "Seus 11 Pilares",
+      "subgenre": "Hip-Hop / Electronic / World",
+      "tier": "Pilar",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Pilar",
+      "description": "Hip-hop eletrônico, chanson francesa, rumba congolesa e instrumentos acústicos mundiais em Multitude.",
+      "highlights": [
+        "Cheese (2010)",
+        "Racine Carrée (2013)",
+        "Multitude (2022)"
+      ],
+      "coverQuery": "Stromae Racine Carree",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Stromae",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Stromae",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Stromae",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "extra-charlie-brown-jr",
+      "artist": "Charlie Brown Jr.",
+      "title": "Clássicos de estúdio & Acústico MTV",
+      "year": "1997–2009",
+      "kind": "Seleção",
+      "axis": "Rock Brasileiro",
+      "collection": "Extras Selecionados",
+      "subgenre": "Skate Punk / Rap Rock / Reggae",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 7,
+      "estGb": 2.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "Do primeiro disco a Camisa 10. O rock de Santos mistura skate punk, rap e reggae, com o Acústico MTV no meio do caminho.",
+      "highlights": [
+        "Transpiração Contínua Prolongada (1997)",
+        "Preço Curto... Prazo Longo (1999)",
+        "Nadando com os Tubarões (2000)",
+        "Bocas Ordinárias (2002)",
+        "Acústico MTV (2003)",
+        "Imunidade Musical (2005)",
+        "Camisa 10 Joga Bola Até na Chuva (2009)"
+      ],
+      "coverQuery": "Charlie Brown Jr Transpiração Contínua Prolongada",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Charlie+Brown+Jr.+Cl%C3%A1ssicos+de+est%C3%BAdio+%26+Ac%C3%BAstico+MTV",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Charlie+Brown+Jr.+Cl%C3%A1ssicos+de+est%C3%BAdio+%26+Ac%C3%BAstico+MTV",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Charlie%20Brown%20Jr.",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "extra-jayz",
+      "artist": "JAY-Z",
+      "title": "Trilogia Essencial + 4:44",
+      "year": "1996–2017",
+      "kind": "Seleção",
+      "axis": "Rap Americano",
+      "collection": "Extras Selecionados",
+      "subgenre": "East Coast Hip-Hop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 4,
+      "estGb": 1.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "O melhor do catálogo de Shawn Carter: soul samples de Kanye/Just Blaze no Blueprint e o clássico Reasonable Doubt.",
+      "highlights": [
+        "Reasonable Doubt (1996)",
+        "The Blueprint (2001)",
+        "The Black Album (2003)",
+        "4:44 (2017)"
+      ],
+      "coverQuery": "JAY-Z The Blueprint",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=JAY-Z+Trilogia+Essencial+%2B+4%3A44",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=JAY-Z+Trilogia+Essencial+%2B+4%3A44",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=JAY-Z",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "extra-50cent",
+      "artist": "50 Cent",
+      "title": "Get Rich or Die Tryin' & The Massacre",
+      "year": "2003–2005",
+      "kind": "Seleção",
+      "axis": "Rap Americano",
+      "collection": "Extras Selecionados",
+      "subgenre": "East Coast / Gangsta Rap",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "Produção pesada de Dr. Dre e Eminem na era de ouro da Shady/Aftermath.",
+      "highlights": [
+        "Get Rich or Die Tryin' (2003)",
+        "The Massacre (2005)"
+      ],
+      "coverQuery": "50 Cent Get Rich or Die Tryin",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=50+Cent+Get+Rich+or+Die+Tryin%27+%26+The+Massacre",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=50+Cent+Get+Rich+or+Die+Tryin%27+%26+The+Massacre",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=50%20Cent",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "extra-maneva",
+      "artist": "Maneva",
+      "title": "Essenciais de estúdio e ao vivo",
+      "year": "2006–2024",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae BR",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 8,
+      "estGb": 3.5,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "Reggae brasileiro melódico com letras marcantes e ótima captação ao vivo.",
+      "highlights": [
+        "Maneva (2006)",
+        "Tempo de Paz (2009)",
+        "Teu Chão (2012)",
+        "Somos Maneva (2015)",
+        "Ao Vivo em São Paulo (2017)",
+        "Acústico na Casa do Lago (2018)",
+        "Caleidoscópico (2021)",
+        "Origem (2024)"
+      ],
+      "coverQuery": "Maneva Somos Maneva",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Maneva+Essenciais+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Maneva+Essenciais+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Maneva&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-majorrd",
+      "artist": "Major RD",
+      "title": "Troféu & Ascensão do Cisne Negro",
+      "year": "2021–2023",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap RJ / Drill / Boom Bap",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Cena RJ",
+      "description": "Um dos maiores nomes do rap/drill/boombap contemporâneo do RJ (Rock Danger). Energia crua e beats pesados.",
+      "highlights": [
+        "Troféu (2021)",
+        "Ascensão do Cisne Negro (2023)",
+        "60K / Só Rock"
+      ],
+      "coverQuery": "Major RD Trofeu",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Major+RD+Trof%C3%A9u+%26+Ascens%C3%A3o+do+Cisne+Negro",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Major+RD+Trof%C3%A9u+%26+Ascens%C3%A3o+do+Cisne+Negro",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Major+RD&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-sidoka",
+      "artist": "Sidoka",
+      "title": "Dokaz, Sommelier & É o Doka",
+      "year": "2018–2021",
+      "kind": "Seleção",
+      "axis": "Trap BR",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Trap BR / BH",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.0,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Cena BH",
+      "description": "Estética própria inconfundível de BH, misturando trap melódico, flows quebrados e produção atmosférica.",
+      "highlights": [
+        "Dokaz (2018)",
+        "Sommelier (2019)",
+        "É o Doka (2020)",
+        "Shh.. (2021)"
+      ],
+      "coverQuery": "Sidoka Sommelier",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Sidoka+Dokaz%2C+Sommelier+%26+%C3%89+o+Doka",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Sidoka+Dokaz%2C+Sommelier+%26+%C3%89+o+Doka",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Sidoka&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-fbc",
+      "artist": "FBC",
+      "title": "S.C.A., Padrim, BAILE & O Amor, o Perdão...",
+      "year": "2018–2023",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap BH / Miami Bass / Funk",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 4,
+      "estGb": 1.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Cena BH",
+      "description": "Versatilidade rara: do boom bap cru (S.C.A., Padrim) ao marco BAILE (com VHOOR, Miami Bass/Funk BH) e o disco disco-funk de 2023.",
+      "highlights": [
+        "S.C.A. (2018)",
+        "Padrim (2019)",
+        "BAILE (com VHOOR, 2021)",
+        "O Amor, o Perdão e a Tecnologia... (2023)"
+      ],
+      "coverQuery": "FBC VHOOR BAILE",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=FBC+S.C.A.%2C+Padrim%2C+BAILE+%26+O+Amor%2C+o+Perd%C3%A3o...",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=FBC+S.C.A.%2C+Padrim%2C+BAILE+%26+O+Amor%2C+o+Perd%C3%A3o...",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=FBC&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-froid",
+      "artist": "Froid",
+      "title": "O Pior Disco do Ano & Teoria do Ciclo da Água",
+      "year": "2017–2018",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap DF / Alternativo",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Cena DF",
+      "description": "Referência de Brasília (Alaska): letras filosóficas, jazz-rap, boom bap e experimentação lírica.",
+      "highlights": [
+        "O Pior Disco do Ano (2017)",
+        "Teoria do Ciclo da Água (2018)",
+        "Oxigênio (2020)"
+      ],
+      "coverQuery": "Froid O Pior Disco do Ano",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Froid+O+Pior+Disco+do+Ano+%26+Teoria+do+Ciclo+da+%C3%81gua",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Froid+O+Pior+Disco+do+Ano+%26+Teoria+do+Ciclo+da+%C3%81gua",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Froid&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-adl",
+      "artist": "ADL (Além da Loucura)",
+      "title": "Da Favela pro Mundo & Favela Vive",
+      "year": "2015–2022",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap RJ / Consciente",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Cena RJ",
+      "description": "Dupla de Teresópolis/RJ (Lord & DK 47) criadora do projeto Favela Vive. Rap de rua visceral e consciência social.",
+      "highlights": [
+        "Da Favela pro Mundo (2015)",
+        "A Rua É Nossa (2018)",
+        "Série Favela Vive 1–5"
+      ],
+      "coverQuery": "ADL Alem da Loucura",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=ADL+%28Al%C3%A9m+da+Loucura%29+Da+Favela+pro+Mundo+%26+Favela+Vive",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=ADL+%28Al%C3%A9m+da+Loucura%29+Da+Favela+pro+Mundo+%26+Favela+Vive",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=ADL+%28Al%C3%A9m+da+Loucura%29&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-dk47",
+      "artist": "DK 47",
+      "title": "Visão de Cria & Favela Vive",
+      "year": "2019–2023",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap RJ / Boom Bap",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Cena RJ",
+      "description": "Um dos liricistas mais pesados da geração atual do RJ; punchlines, vivência e presença de microfone absurda.",
+      "highlights": [
+        "Singles & EPs solo",
+        "Participações Favela Vive",
+        "Álbum solo / parcerias ADL"
+      ],
+      "coverQuery": "DK 47",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=DK+47+Vis%C3%A3o+de+Cria+%26+Favela+Vive",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=DK+47+Vis%C3%A3o+de+Cria+%26+Favela+Vive",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=DK+47&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-sain",
+      "artist": "Sain",
+      "title": "Slow Flow & KTT Zoo",
+      "year": "2019–2023",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap RJ / Boom Bap",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Cena RJ",
+      "description": "Filho de Marcelo D2 com identidade própria: boom bap carioca sofisticado, samples quentes e estética de rua.",
+      "highlights": [
+        "Slow Flow (2019)",
+        "KTT Zoo (2023)"
+      ],
+      "coverQuery": "Sain KTT Zoo",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Sain+Slow+Flow+%26+KTT+Zoo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Sain+Slow+Flow+%26+KTT+Zoo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Sain&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-choice",
+      "artist": "Choice",
+      "title": "O Quebra-Cabeça & Clássicos",
+      "year": "2018–2023",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap RJ / Lírico",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Cena RJ",
+      "description": "Técnica de rima e métrica cirúrgica nascida nas batalhas do RJ; boom bap e trap lírico de altíssimo nível.",
+      "highlights": [
+        "O Quebra-Cabeça",
+        "A Volta do Rap",
+        "Batalhas & Singles clássicos"
+      ],
+      "coverQuery": "Choice rap",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Choice+O+Quebra-Cabe%C3%A7a+%26+Cl%C3%A1ssicos",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Choice+O+Quebra-Cabe%C3%A7a+%26+Cl%C3%A1ssicos",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Choice&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-ajuliacosta",
+      "artist": "Ajuliacosta",
+      "title": "Brutas Amam, Choram e Sentem Raiva",
+      "year": "2023–2024",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap SP / Boom Bap",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Nova Geração SP",
+      "description": "Um dos discos mais fortes do rap nacional recente (Mogi das Cruzes/SP): flow cortante, beats pesados e postura clássica.",
+      "highlights": [
+        "Brutas Amam, Choram e Sentem Raiva (2023)",
+        "Ajuliacosta EP / Novo Testamento"
+      ],
+      "coverQuery": "Ajuliacosta Brutas Amam",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Ajuliacosta+Brutas+Amam%2C+Choram+e+Sentem+Raiva",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Ajuliacosta+Brutas+Amam%2C+Choram+e+Sentem+Raiva",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Ajuliacosta&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-sabotage",
+      "artist": "Sabotage",
+      "title": "Álbuns, demos e singles",
+      "year": "2001–2024",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Rap Nacional Clássico",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 5,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Clássico Essencial · KL Jay",
+      "description": "Do disco de estreia ao álbum póstumo, com Mun Rá, as demos resgatadas em 2022 e o projeto Sabotage 50.",
+      "highlights": [
+        "Rap É Compromisso! (2001)",
+        "Sabotage (Póstumo, 2016)",
+        "Mun Rá (2002)",
+        "Originals Demo (2002) (2022)",
+        "Sabotage 50 (2024)"
+      ],
+      "coverQuery": "Sabotage Rap e Compromisso",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Sabotage+%C3%81lbuns%2C+demos+e+singles",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Sabotage+%C3%81lbuns%2C+demos+e+singles",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Sabotage&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-realidade-cruel",
+      "artist": "Realidade Cruel",
+      "title": "Álbuns de estúdio e ao vivo",
+      "year": "1999–2022",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Rap de rua / Interior paulista",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 7,
+      "estGb": 2.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Rap de rua",
+      "description": "Rap de Hortolândia, de Dia de Visita e Só Sangue Bom à fase dupla de Dos Barracos de Madeirite.",
+      "highlights": [
+        "Só Sangue Bom (1999)",
+        "Entre o Inferno e o Céu (2000)",
+        "Mais Cruel do Que Nunca (2002)",
+        "Quem Vê Cara Não Vê Coração (2003)",
+        "Dos Barracos de Madeirite aos Palácios de Platina (2007)",
+        "A Resistência Permanece Resistindo (2015)",
+        "Em Meio a Tudo Isso a História Continua (Ao Vivo) (2022)"
+      ],
+      "coverQuery": "Realidade Cruel Só Sangue Bom",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Realidade+Cruel+%C3%81lbuns+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Realidade+Cruel+%C3%81lbuns+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Realidade+Cruel&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-trilha-sonora-do-gueto",
+      "artist": "Trilha Sonora do Gueto",
+      "title": "Álbuns do T$G",
+      "year": "2003–2022",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Rap de rua / Rap SP",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 6,
+      "estGb": 2.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · TSG",
+      "description": "Seleção do T$G, de Us Fracu Num Tem Veiz e Um Pião de Vida Loka ao álbum WWW.",
+      "highlights": [
+        "Us Fracu Num Tem Veiz (2003)",
+        "Aos Vivos (2006)",
+        "Purke Tudu Num Mundu É Vaidade (2008)",
+        "Sem Nome Nem Placa (2011)",
+        "Du Lixu au Luxu (2015)",
+        "WWW (2022)"
+      ],
+      "coverQuery": "Trilha Sonora do Gueto Us Fracu Num Tem Veiz",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Trilha+Sonora+do+Gueto+%C3%81lbuns+do+T%24G",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Trilha+Sonora+do+Gueto+%C3%81lbuns+do+T%24G",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Trilha+Sonora+do+Gueto&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-faccao-central",
+      "artist": "Facção Central",
+      "title": "Álbuns de estúdio e ao vivo",
+      "year": "1995–2015",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Rap de denúncia / Rap SP",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 8,
+      "estGb": 3.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Rap de rua",
+      "description": "Rap de denúncia social, com Versos Sangrentos, Direto do Campo de Extermínio e o disco duplo O Espetáculo do Circo dos Horrores.",
+      "highlights": [
+        "Juventude de Atitude (1995)",
+        "Estamos de Luto (1998)",
+        "Versos Sangrentos (1999)",
+        "A Marcha Fúnebre Prossegue (2001)",
+        "Direto do Campo de Extermínio (2003)",
+        "Ao Vivo (2005)",
+        "O Espetáculo do Circo dos Horrores (2006)",
+        "A Voz do Periférico (2015)"
+      ],
+      "coverQuery": "Facção Central Versos Sangrentos",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Fac%C3%A7%C3%A3o+Central+%C3%81lbuns+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Fac%C3%A7%C3%A3o+Central+%C3%81lbuns+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Fac%C3%A7%C3%A3o+Central&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-mc-zoio-de-gato",
+      "artist": "MC Zóio de Gato",
+      "title": "Fábrica de Bico e outros lançamentos",
+      "year": "2022–2023",
+      "kind": "Seleção",
+      "axis": "Funk Paulista",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Funk paulista / Funk consciente",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 0.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Pedido Diego · Funk paulista",
+      "description": "Seleção de edições digitais com Fábrica de Bico, Brinco de Diamante e As Melhores de 2022.",
+      "highlights": [
+        "Fábrica de Bico (2023)",
+        "Brinco de Diamante (2022)",
+        "As Melhores de 2022 (2023)"
+      ],
+      "coverQuery": "MC Zoio de Gato Fabrica de Bico",
+      "sources": [
+        {
+          "label": "Fabrica de Bico · Qobuz",
+          "url": "https://www.qobuz.com/se-en/album/fabrica-de-bico-mc-zoio-de-gato-and-tropa-da-ws/bpau6zoszl7qa",
+          "kind": "store"
+        },
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=MC+Z%C3%B3io+de+Gato+F%C3%A1brica+de+Bico+e+outros+lan%C3%A7amentos",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=MC+Z%C3%B3io+de+Gato+F%C3%A1brica+de+Bico+e+outros+lan%C3%A7amentos",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=MC+Z%C3%B3io+de+Gato&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-509-e",
+      "artist": "509-E",
+      "title": "Provérbios 13",
+      "year": "2000",
+      "kind": "Álbum",
+      "axis": "Rap Nacional",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Rap de rua / Rap SP",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 1,
+      "estGb": 0.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rap de rua",
+      "description": "Estreia de Dexter e Afro-X, com Oitavo Anjo, Triagem e Saudades Mil.",
+      "highlights": [
+        "Provérbios 13 (2000)"
+      ],
+      "coverQuery": "509-E Provérbios 13",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=509-E+Prov%C3%A9rbios+13",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=509-E+Prov%C3%A9rbios+13",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=509-E&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-detentos-do-rap",
+      "artist": "Detentos do Rap",
+      "title": "Álbuns clássicos",
+      "year": "1998–2001",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Rap de rua / Rap SP",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rap de rua",
+      "description": "Do primeiro disco às faixas Entrevista no Inferno e Baseado em Fatos Reais.",
+      "highlights": [
+        "Apologia ao Crime (1998)",
+        "O Pesadelo Continua (1999)",
+        "Quebrando as Algemas do Preconceito (2001)"
+      ],
+      "coverQuery": "Detentos do Rap Apologia ao Crime",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Detentos+do+Rap+%C3%81lbuns+cl%C3%A1ssicos",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Detentos+do+Rap+%C3%81lbuns+cl%C3%A1ssicos",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Detentos+do+Rap&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-face-da-morte",
+      "artist": "Face da Morte",
+      "title": "Álbuns clássicos",
+      "year": "1998–2004",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Rap de denúncia / Rap SP",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rap de rua",
+      "description": "A fase que vai de Quadrilha de Morte a Feito no Brasil, com O Crime do Raciocínio.",
+      "highlights": [
+        "Quadrilha de Morte (1998)",
+        "O Crime do Raciocínio (1999)",
+        "Feito no Brasil (2004)"
+      ],
+      "coverQuery": "Face da Morte Quadrilha de Morte",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Face+da+Morte+%C3%81lbuns+cl%C3%A1ssicos",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Face+da+Morte+%C3%81lbuns+cl%C3%A1ssicos",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Face+da+Morte&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-expressao-ativa",
+      "artist": "Expressão Ativa",
+      "title": "Dinastia & Na Dor de uma Lágrima",
+      "year": "2000–2002",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Rap de rua / Rap SP",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rap de rua",
+      "description": "Rap da Zona Oeste de São Paulo, com Na Dor de uma Lágrima e Último Perdão.",
+      "highlights": [
+        "Dinastia (2000)",
+        "Na Dor de uma Lágrima (2002)"
+      ],
+      "coverQuery": "Expressão Ativa Na Dor de uma Lágrima",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Express%C3%A3o+Ativa+Dinastia+%26+Na+Dor+de+uma+L%C3%A1grima",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Express%C3%A3o+Ativa+Dinastia+%26+Na+Dor+de+uma+L%C3%A1grima",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Express%C3%A3o+Ativa&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-rzo",
+      "artist": "RZO",
+      "title": "Todos São Manos & Evolução É uma Coisa",
+      "year": "1999–2003",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Rap de rua / Rap SP",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rap de rua",
+      "description": "Dois discos do grupo de Pirituba, incluindo O Trem, O Rádio e a fase de Evolução É uma Coisa.",
+      "highlights": [
+        "Todos São Manos (1999)",
+        "Evolução É uma Coisa (2003)"
+      ],
+      "coverQuery": "RZO Todos São Manos",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=RZO+Todos+S%C3%A3o+Manos+%26+Evolu%C3%A7%C3%A3o+%C3%89+uma+Coisa",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=RZO+Todos+S%C3%A3o+Manos+%26+Evolu%C3%A7%C3%A3o+%C3%89+uma+Coisa",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=RZO&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-a-familia",
+      "artist": "A Família",
+      "title": "Cantando Com a Alma",
+      "year": "2004",
+      "kind": "Álbum",
+      "axis": "Rap Nacional",
+      "collection": "Rap de Rua & Funk Paulista",
+      "subgenre": "Rap de rua / Interior paulista",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 1,
+      "estGb": 0.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rap de rua",
+      "description": "Seleção do grupo de Hortolândia, começando pelo álbum que traz Castelo de Madeira e Brinquedo Assassino.",
+      "highlights": [
+        "Cantando Com a Alma (2004)"
+      ],
+      "coverQuery": "A Família Cantando Com a Alma",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=A+Fam%C3%ADlia+Cantando+Com+a+Alma",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=A+Fam%C3%ADlia+Cantando+Com+a+Alma",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=A+Fam%C3%ADlia&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-blackalien",
+      "artist": "Black Alien",
+      "title": "Babylon by Gus Vol. 1 & Abaixo de Zero: Hello Hell",
+      "year": "2004–2019",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap Nacional / Ragga",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Clássico Essencial · Cena BR",
+      "description": "Dois marcos separados por 15 anos; Hello Hell (produção de Papatinho) tem uma das melhores sonoridades do rap BR em FLAC.",
+      "highlights": [
+        "Babylon by Gus Vol. 1 (2004)",
+        "Abaixo de Zero: Hello Hell (2019)"
+      ],
+      "coverQuery": "Black Alien Abaixo de Zero Hello Hell",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Black+Alien+Babylon+by+Gus+Vol.+1+%26+Abaixo+de+Zero%3A+Hello+Hell",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Black+Alien+Babylon+by+Gus+Vol.+1+%26+Abaixo+de+Zero%3A+Hello+Hell",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Black+Alien&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-bk",
+      "artist": "BK'",
+      "title": "Castelos & Ruínas, Gigantes & ICARUS",
+      "year": "2016–2022",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap RJ",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Cena RJ",
+      "description": "Trilogia fundamental do rap brasileiro contemporâneo (Pirâmide Perdida / Gigantes).",
+      "highlights": [
+        "Castelos & Ruínas (2016)",
+        "Gigantes (2018)",
+        "ICARUS (2022)"
+      ],
+      "coverQuery": "BK Castelos e Ruinas",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=BK%27+Castelos+%26+Ru%C3%ADnas%2C+Gigantes+%26+ICARUS",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=BK%27+Castelos+%26+Ru%C3%ADnas%2C+Gigantes+%26+ICARUS",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=BK%27&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-baco",
+      "artist": "Baco Exu do Blues",
+      "title": "Bluesman & QVVJFA",
+      "year": "2018–2022",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap / Blues / R&B",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Cena BA",
+      "description": "Blues, rap, R&B e cinema sonoro da Bahia; Bluesman venceu o Grand Prix em Cannes.",
+      "highlights": [
+        "Bluesman (2018)",
+        "Quantas Vezes Você Já Foi Amado? (2022)"
+      ],
+      "coverQuery": "Baco Exu do Blues Bluesman",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Baco+Exu+do+Blues+Bluesman+%26+QVVJFA",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Baco+Exu+do+Blues+Bluesman+%26+QVVJFA",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Baco+Exu+do+Blues&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-donl",
+      "artist": "Don L",
+      "title": "Roteiro pra Aïnouz Vol. 2 & Vol. 3",
+      "year": "2017–2021",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap Nacional",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Referência dos MCs",
+      "description": "Narrativa cinematográfica, beats orgânicos e samples brasileiros refinadíssimos — citado por quase todo MC da cena.",
+      "highlights": [
+        "Roteiro pra Aïnouz, Vol. 3 (2017)",
+        "Roteiro pra Aïnouz, Vol. 2 (2021)"
+      ],
+      "coverQuery": "Don L Roteiro pra Ainouz Vol 2",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Don+L+Roteiro+pra+A%C3%AFnouz+Vol.+2+%26+Vol.+3",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Don+L+Roteiro+pra+A%C3%AFnouz+Vol.+2+%26+Vol.+3",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Don+L&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-febem",
+      "artist": "Febem, Fleezus & CESRV",
+      "title": "BRIME! & Jovem",
+      "year": "2020–2021",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Grime BR / Rap SP",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Ponte Grime / SP",
+      "description": "BRIME! fundiu o grime londrino com o rap paulistano (ZRM). Produção eletrônica/grave insana em lossless.",
+      "highlights": [
+        "BRIME! (2020)",
+        "Jovem (Febem, 2021)"
+      ],
+      "coverQuery": "Febem Fleezus CESRV BRIME",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Febem%2C+Fleezus+%26+CESRV+BRIME%21+%26+Jovem",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Febem%2C+Fleezus+%26+CESRV+BRIME%21+%26+Jovem",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Febem%2C+Fleezus+%26+CESRV&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-tasha",
+      "artist": "Tasha & Tracie",
+      "title": "Diretoria & Yin Yang",
+      "year": "2021–2023",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap SP / R&B",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Curadoria KL Jay (A Mensagem)",
+      "description": "Gêmeas da Zona Norte de SP; presentes no projeto A Mensagem do KL Jay e referência do novo rap/R&B nacional.",
+      "highlights": [
+        "Diretoria (2021)",
+        "Yin Yang (2023)"
+      ],
+      "coverQuery": "Tasha e Tracie Diretoria",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Tasha+%26+Tracie+Diretoria+%26+Yin+Yang",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Tasha+%26+Tracie+Diretoria+%26+Yin+Yang",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Tasha+%26+Tracie&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-d2",
+      "artist": "Marcelo D2",
+      "title": "À Procura da Batida Perfeita & Acústico MTV",
+      "year": "2003–2004",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Samba-Rap",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Samba + Rap",
+      "description": "A fusão definitiva entre samba clássico e hip-hop carioca.",
+      "highlights": [
+        "À Procura da Batida Perfeita (2003)",
+        "Acústico MTV (2004)"
+      ],
+      "coverQuery": "Marcelo D2 A Procura da Batida Perfeita",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Marcelo+D2+%C3%80+Procura+da+Batida+Perfeita+%26+Ac%C3%BAstico+MTV",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Marcelo+D2+%C3%80+Procura+da+Batida+Perfeita+%26+Ac%C3%BAstico+MTV",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Marcelo+D2&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-rincon",
+      "artist": "Rincon Sapiência",
+      "title": "Galanga Livre & Mundo Manicongo",
+      "year": "2017–2019",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Afro-Rap BR",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Curadoria KL Jay (A Mensagem)",
+      "description": "Percussão africana, afrobeat, samba e rimas elétricas; excelente dinâmica instrumental em FLAC.",
+      "highlights": [
+        "Galanga Livre (2017)",
+        "Mundo Manicongo (2019)"
+      ],
+      "coverQuery": "Rincon Sapiencia Galanga Livre",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Rincon+Sapi%C3%AAncia+Galanga+Livre+%26+Mundo+Manicongo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Rincon+Sapi%C3%AAncia+Galanga+Livre+%26+Mundo+Manicongo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Rincon+Sapi%C3%AAncia&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-ogi",
+      "artist": "Rodrigo Ogi",
+      "title": "Crônicas da Cidade Cinza & RÁ!",
+      "year": "2011–2015",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap SP / Boom Bap",
+      "tier": "B",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Storytelling SP",
+      "description": "Um dos maiores contadores de histórias do rap paulistano.",
+      "highlights": [
+        "Crônicas da Cidade Cinza (2011)",
+        "RÁ! (2015)"
+      ],
+      "coverQuery": "Rodrigo Ogi RA",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Rodrigo+Ogi+Cr%C3%B4nicas+da+Cidade+Cinza+%26+R%C3%81%21",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Rodrigo+Ogi+Cr%C3%B4nicas+da+Cidade+Cinza+%26+R%C3%81%21",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Rodrigo+Ogi&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "br-snj",
+      "artist": "SNJ & MV Bill",
+      "title": "Se Tu Lutas Tu Conquistas & Declaração de Guerra",
+      "year": "2001–2002",
+      "kind": "Seleção",
+      "axis": "Rap Nacional",
+      "collection": "Cena BR & Nova Escola",
+      "subgenre": "Rap Nacional Clássico",
+      "tier": "B",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Clássicos Anos 2000",
+      "description": "Pilares do rap consciente da virada dos anos 2000 (Guarulhos & Cidade de Deus).",
+      "highlights": [
+        "Se Tu Lutas Tu Conquistas (SNJ, 2001)",
+        "Declaração de Guerra (MV Bill, 2002)"
+      ],
+      "coverQuery": "MV Bill Declaracao de Guerra",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=SNJ+%26+MV+Bill+Se+Tu+Lutas+Tu+Conquistas+%26+Declara%C3%A7%C3%A3o+de+Guerra",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=SNJ+%26+MV+Bill+Se+Tu+Lutas+Tu+Conquistas+%26+Declara%C3%A7%C3%A3o+de+Guerra",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=SNJ+%26+MV+Bill&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "trap-matue",
+      "artist": "Matuê",
+      "title": "Máquina do Tempo & 333",
+      "year": "2020–2024",
+      "kind": "Seleção",
+      "axis": "Trap BR",
+      "collection": "Trap Brasileiro",
+      "subgenre": "Trap BR",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Referência Trap BR",
+      "description": "Produção polida de estúdio (30PRAUM); 333 mistura trap, psicodelia e instrumentos orgânicos.",
+      "highlights": [
+        "Máquina do Tempo (2020)",
+        "333 (2024)"
+      ],
+      "coverQuery": "Matue Maquina do Tempo",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Matu%C3%AA+M%C3%A1quina+do+Tempo+%26+333",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Matu%C3%AA+M%C3%A1quina+do+Tempo+%26+333",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Matu%C3%AA&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "trap-veigh",
+      "artist": "Veigh",
+      "title": "Dos Prédios Deluxe",
+      "year": "2023",
+      "kind": "Álbum",
+      "axis": "Trap BR",
+      "collection": "Trap Brasileiro",
+      "subgenre": "Trap / R&B BR",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 1,
+      "estGb": 0.5,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Nova Onda Trap BR",
+      "description": "Um dos álbuns de trap/R&B mais bem produzidos do Brasil recente (Supernova).",
+      "highlights": [
+        "Dos Prédios Deluxe (2023)"
+      ],
+      "coverQuery": "Veigh Dos Predios Deluxe",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Veigh+Dos+Pr%C3%A9dios+Deluxe",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Veigh+Dos+Pr%C3%A9dios+Deluxe",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Veigh&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "trap-ret",
+      "artist": "Filipe Ret",
+      "title": "Revel, Imaterial & LUME",
+      "year": "2015–2022",
+      "kind": "Seleção",
+      "axis": "Trap BR",
+      "collection": "Trap Brasileiro",
+      "subgenre": "Rap / Trap RJ",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.1,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Ponte Rap/Trap RJ",
+      "description": "Transição do boombap filosófico carioca (Revel) para o trap de arena (Imaterial / LUME).",
+      "highlights": [
+        "Revel (2015)",
+        "Imaterial (2021)",
+        "LUME (2022)"
+      ],
+      "coverQuery": "Filipe Ret Imaterial",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Filipe+Ret+Revel%2C+Imaterial+%26+LUME",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Filipe+Ret+Revel%2C+Imaterial+%26+LUME",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Filipe+Ret&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "trap-yunk",
+      "artist": "Yunk Vino",
+      "title": "237 & Meu Amigo Diário Vol. 1",
+      "year": "2020–2023",
+      "kind": "Seleção",
+      "axis": "Trap BR",
+      "collection": "Trap Brasileiro",
+      "subgenre": "Trap BR",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Trap Atmosférico SP",
+      "description": "Graves profundos, estética sombria e melodias limpas.",
+      "highlights": [
+        "237 (2020)",
+        "Meu Amigo Diário, Vol. 1 (2023)"
+      ],
+      "coverQuery": "Yunk Vino 237",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Yunk+Vino+237+%26+Meu+Amigo+Di%C3%A1rio+Vol.+1",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Yunk+Vino+237+%26+Meu+Amigo+Di%C3%A1rio+Vol.+1",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Yunk+Vino&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "trap-teto-wiu",
+      "artist": "Teto & Wiu",
+      "title": "previas.zip & Manual de Como Amar Errado",
+      "year": "2021–2022",
+      "kind": "Seleção",
+      "axis": "Trap BR",
+      "collection": "Trap Brasileiro",
+      "subgenre": "Trap Melódico BR",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · 30PRAUM",
+      "description": "Melodias chiclete e produção moderna do Ceará.",
+      "highlights": [
+        "previas.zip (Teto, 2021)",
+        "Manual de Como Amar Errado (Wiu, 2022)"
+      ],
+      "coverQuery": "Wiu Manual de Como Amar Errado",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Teto+%26+Wiu+previas.zip+%26+Manual+de+Como+Amar+Errado",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Teto+%26+Wiu+previas.zip+%26+Manual+de+Como+Amar+Errado",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Teto+%26+Wiu&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "trap-raiz",
+      "artist": "Recayd Mob & Raffa Moreira",
+      "title": "Raiz do Trap BR (2017–2019)",
+      "year": "2017–2019",
+      "kind": "Seleção",
+      "axis": "Trap BR",
+      "collection": "Trap Brasileiro",
+      "subgenre": "Trap Raiz BR",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Trap Raiz BR",
+      "description": "A primeira onda que consolidou a estética do trap no Brasil.",
+      "highlights": [
+        "Calzone Tapes / Plaqtudum (Recayd Mob)",
+        "Bem-Vindo à 777 (Raffa Moreira)"
+      ],
+      "coverQuery": "Recayd Mob",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Recayd+Mob+%26+Raffa+Moreira+Raiz+do+Trap+BR+%282017%E2%80%932019%29",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Recayd+Mob+%26+Raffa+Moreira+Raiz+do+Trap+BR+%282017%E2%80%932019%29",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Recayd+Mob+%26+Raffa+Moreira&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "trap-kyan-kay",
+      "artist": "Kyan & KayBlack",
+      "title": "Um Quebrada Inteligente & Contradições",
+      "year": "2023",
+      "kind": "Seleção",
+      "axis": "Trap BR",
+      "collection": "Trap Brasileiro",
+      "subgenre": "Trap / Drill / Funk SP",
+      "tier": "B",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Nova Onda SP",
+      "description": "Kyan cruza trap, drill e funk da Baixada; KayBlack domina o trap/R&B melódico paulistano.",
+      "highlights": [
+        "Um Quebrada Inteligente (Kyan, 2023)",
+        "Contradições (KayBlack, 2023)"
+      ],
+      "coverQuery": "KayBlack Contradicoes",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Kyan+%26+KayBlack+Um+Quebrada+Inteligente+%26+Contradi%C3%A7%C3%B5es",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Kyan+%26+KayBlack+Um+Quebrada+Inteligente+%26+Contradi%C3%A7%C3%B5es",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Kyan+%26+KayBlack&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "klj-nabatida",
+      "artist": "KL Jay",
+      "title": "Na Batida Vol. 1 & Vol. 2 + A Mensagem",
+      "year": "2001–2023",
+      "kind": "Seleção",
+      "axis": "Curadoria KL Jay & MCs",
+      "collection": "A Discoteca do KL Jay",
+      "subgenre": "Hip-Hop / Turntablism BR",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · Obra Própria & Direção",
+      "description": "Os álbuns solo do DJ dos Racionais mais o projeto 'A Mensagem' (direção de KL Jay celebrando 50 anos do hip-hop com a nova geração BR).",
+      "highlights": [
+        "Na Batida Vol. 3 / Vol. 2 (No Quarto Sozinho)",
+        "A Mensagem (dir. KL Jay, 2023)"
+      ],
+      "coverQuery": "KL Jay Na Batida",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=KL+Jay+Na+Batida+Vol.+1+%26+Vol.+2+%2B+A+Mensagem",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=KL+Jay+Na+Batida+Vol.+1+%26+Vol.+2+%2B+A+Mensagem",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=KL+Jay&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "klj-blackrio",
+      "artist": "Banda Black Rio",
+      "title": "Maria Fumaça",
+      "year": "1977",
+      "kind": "Álbum",
+      "axis": "Curadoria KL Jay & MCs",
+      "collection": "A Discoteca do KL Jay",
+      "subgenre": "Samba-Funk / Soul BR",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 1,
+      "estGb": 0.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · A Raiz (Festival Sample)",
+      "description": "Um dos maiores discos de samba-funk instrumental da história; presença obrigatória nos sets de vinil do KL Jay.",
+      "highlights": [
+        "Maria Fumaça (1977)",
+        "Gafieira Universal (1978)"
+      ],
+      "coverQuery": "Banda Black Rio Maria Fumaca",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Banda+Black+Rio+Maria+Fuma%C3%A7a",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Banda+Black+Rio+Maria+Fuma%C3%A7a",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Banda+Black+Rio&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "klj-cassiano-hyldon",
+      "artist": "Cassiano & Hyldon",
+      "title": "Cuban Soul: 18 Kilates & Na Rua, na Chuva, na Fazenda",
+      "year": "1975–1976",
+      "kind": "Seleção",
+      "axis": "Curadoria KL Jay & MCs",
+      "collection": "A Discoteca do KL Jay",
+      "subgenre": "Soul Brasileiro",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · A Raiz (Soul Brasileiro)",
+      "description": "Trindade do soul brasileiro ao lado de Tim Maia; fonte direta de samples e groove dos bailes black de SP.",
+      "highlights": [
+        "Cuban Soul: 18 Kilates (Cassiano, 1976)",
+        "Na Rua, na Chuva, na Fazenda (Hyldon, 1975)"
+      ],
+      "coverQuery": "Cassiano Cuban Soul 18 Kilates",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Cassiano+%26+Hyldon+Cuban+Soul%3A+18+Kilates+%26+Na+Rua%2C+na+Chuva%2C+na+Fazenda",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Cassiano+%26+Hyldon+Cuban+Soul%3A+18+Kilates+%26+Na+Rua%2C+na+Chuva%2C+na+Fazenda",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Cassiano+%26+Hyldon&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "klj-james-curtis",
+      "artist": "James Brown & Curtis Mayfield",
+      "title": "The Payback & Super Fly",
+      "year": "1972–1973",
+      "kind": "Seleção",
+      "axis": "Curadoria KL Jay & MCs",
+      "collection": "A Discoteca do KL Jay",
+      "subgenre": "Funk / Soul Clássico",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · A Raiz dos Samples",
+      "description": "O DNA rítmico do hip-hop mundial. Os breaks de James Brown e o soul consciente de Curtis Mayfield moldaram o rap.",
+      "highlights": [
+        "The Payback (James Brown, 1973)",
+        "Super Fly (Curtis Mayfield, 1972)"
+      ],
+      "coverQuery": "Curtis Mayfield Super Fly",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=James+Brown+%26+Curtis+Mayfield+The+Payback+%26+Super+Fly",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=James+Brown+%26+Curtis+Mayfield+The+Payback+%26+Super+Fly",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=James%20Brown%20%26%20Curtis%20Mayfield",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "klj-roy-isaac",
+      "artist": "Roy Ayers & Isaac Hayes",
+      "title": "Everybody Loves the Sunshine & Hot Buttered Soul",
+      "year": "1969–1976",
+      "kind": "Seleção",
+      "axis": "Curadoria KL Jay & MCs",
+      "collection": "A Discoteca do KL Jay",
+      "subgenre": "Jazz-Funk / Soul",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · A Raiz (Jazz-Funk / Samples)",
+      "description": "Dois dos discos mais sampleados da história do rap (de Dr. Dre e 2Pac a Racionais e Nas). Som quente espetacular em FLAC.",
+      "highlights": [
+        "Everybody Loves the Sunshine (Roy Ayers, 1976)",
+        "Hot Buttered Soul (Isaac Hayes, 1969)"
+      ],
+      "coverQuery": "Roy Ayers Everybody Loves the Sunshine",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Roy+Ayers+%26+Isaac+Hayes+Everybody+Loves+the+Sunshine+%26+Hot+Buttered+Soul",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Roy+Ayers+%26+Isaac+Hayes+Everybody+Loves+the+Sunshine+%26+Hot+Buttered+Soul",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Roy%20Ayers%20%26%20Isaac%20Hayes",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "klj-atcq",
+      "artist": "A Tribe Called Quest",
+      "title": "The Low End Theory & Midnight Marauders",
+      "year": "1991–1993",
+      "kind": "Seleção",
+      "axis": "Curadoria KL Jay & MCs",
+      "collection": "A Discoteca do KL Jay",
+      "subgenre": "Jazz Rap / Golden Era",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · O Fruto (Golden Era)",
+      "description": "A perfeição do jazz-rap e da arte do sample. Referência constante de KL Jay, Emicida, Criolo e Rashid.",
+      "highlights": [
+        "The Low End Theory (1991)",
+        "Midnight Marauders (1993)"
+      ],
+      "coverQuery": "A Tribe Called Quest The Low End Theory",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=A+Tribe+Called+Quest+The+Low+End+Theory+%26+Midnight+Marauders",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=A+Tribe+Called+Quest+The+Low+End+Theory+%26+Midnight+Marauders",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=A%20Tribe%20Called%20Quest",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "klj-public-gangstarr",
+      "artist": "Public Enemy & Gang Starr",
+      "title": "It Takes a Nation of Millions... & Moment of Truth",
+      "year": "1988–1998",
+      "kind": "Seleção",
+      "axis": "Curadoria KL Jay & MCs",
+      "collection": "A Discoteca do KL Jay",
+      "subgenre": "Boom Bap / Rap Político",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 1.0,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · O Fruto (DJ & Mensagem)",
+      "description": "Public Enemy inspirou diretamente a postura política dos Racionais; DJ Premier + Guru (Gang Starr) são a escola máxima de DJ+MC.",
+      "highlights": [
+        "It Takes a Nation of Millions to Hold Us Back (1988)",
+        "Moment of Truth (Gang Starr, 1998)"
+      ],
+      "coverQuery": "Gang Starr Moment of Truth",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Public+Enemy+%26+Gang+Starr+It+Takes+a+Nation+of+Millions...+%26+Moment+of+Truth",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Public+Enemy+%26+Gang+Starr+It+Takes+a+Nation+of+Millions...+%26+Moment+of+Truth",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Public%20Enemy%20%26%20Gang%20Starr",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "klj-simz-gibbs",
+      "artist": "Little Simz, JID & Freddie Gibbs",
+      "title": "Linhagem Atual (Projeto Audição / Nova Escola Global)",
+      "year": "2014–2022",
+      "kind": "Seleção",
+      "axis": "Curadoria KL Jay & MCs",
+      "collection": "A Discoteca do KL Jay",
+      "subgenre": "Hip-Hop Contemporâneo",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Linhagem Atual · Boom Bap & Soul Moderno",
+      "description": "A nova geração mundial que mantém vivo o nível lírico, os samples analógicos e a musicalidade da era de ouro.",
+      "highlights": [
+        "Sometimes I Might Be Introvert (Little Simz, 2021)",
+        "Piñata (Freddie Gibbs & Madlib, 2014)",
+        "The Forever Story (JID, 2022)"
+      ],
+      "coverQuery": "Little Simz Sometimes I Might Be Introvert",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Little+Simz%2C+JID+%26+Freddie+Gibbs+Linhagem+Atual+%28Projeto+Audi%C3%A7%C3%A3o+%2F+Nova+Escola+Global%29",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Little+Simz%2C+JID+%26+Freddie+Gibbs+Linhagem+Atual+%28Projeto+Audi%C3%A7%C3%A3o+%2F+Nova+Escola+Global%29",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Little+Simz%2C+JID+%26+Freddie+Gibbs&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "us-dre",
+      "artist": "Dr. Dre",
+      "title": "The Chronic & 2001",
+      "year": "1992–1999",
+      "kind": "Seleção",
+      "axis": "Rap Americano",
+      "collection": "Rap & Hip-Hop Americano",
+      "subgenre": "West Coast / G-Funk",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Referência Audiófila FLAC",
+      "description": "2001 é considerado por engenheiros de som uma das melhores mixagens da história da música pop/hip-hop.",
+      "highlights": [
+        "The Chronic (1992)",
+        "2001 (1999)"
+      ],
+      "coverQuery": "Dr. Dre 2001",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Dr.+Dre+The+Chronic+%26+2001",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Dr.+Dre+The+Chronic+%26+2001",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Dr.%20Dre",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "us-kendrick",
+      "artist": "Kendrick Lamar",
+      "title": "good kid, m.A.A.d city, To Pimp a Butterfly & DAMN.",
+      "year": "2012–2017",
+      "kind": "Seleção",
+      "axis": "Rap Americano",
+      "collection": "Rap & Hip-Hop Americano",
+      "subgenre": "West Coast / Jazz-Rap",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Clássico Moderno · FLAC",
+      "description": "To Pimp a Butterfly reúne jazz ao vivo, funk, spoken word e rap em uma obra-prima absoluta para ouvir sem compressão.",
+      "highlights": [
+        "good kid, m.A.A.d city (2012)",
+        "To Pimp a Butterfly (2015)",
+        "DAMN. (2017)",
+        "GNX (2024)"
+      ],
+      "coverQuery": "Kendrick Lamar To Pimp a Butterfly",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Kendrick+Lamar+good+kid%2C+m.A.A.d+city%2C+To+Pimp+a+Butterfly+%26+DAMN.",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Kendrick+Lamar+good+kid%2C+m.A.A.d+city%2C+To+Pimp+a+Butterfly+%26+DAMN.",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Kendrick%20Lamar",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "us-2pac",
+      "artist": "2Pac",
+      "title": "Me Against the World & All Eyez on Me",
+      "year": "1995–1996",
+      "kind": "Seleção",
+      "axis": "Rap Americano",
+      "collection": "Rap & Hip-Hop Americano",
+      "subgenre": "West Coast Hip-Hop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 1.1,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Clássico Essencial",
+      "description": "O coração do rap americano dos anos 90 — poesia crua e hinos eternos.",
+      "highlights": [
+        "Me Against the World (1995)",
+        "All Eyez on Me (1996)"
+      ],
+      "coverQuery": "2Pac All Eyez on Me",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=2Pac+Me+Against+the+World+%26+All+Eyez+on+Me",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=2Pac+Me+Against+the+World+%26+All+Eyez+on+Me",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=2Pac",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "us-biggie",
+      "artist": "The Notorious B.I.G.",
+      "title": "Ready to Die & Life After Death",
+      "year": "1994–1997",
+      "kind": "Seleção",
+      "axis": "Rap Americano",
+      "collection": "Rap & Hip-Hop Americano",
+      "subgenre": "East Coast Hip-Hop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 1.0,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Clássico Essencial",
+      "description": "Flow insuperável de Nova York e produção icônica da Bad Boy / DJ Premier.",
+      "highlights": [
+        "Ready to Die (1994)",
+        "Life After Death (1997)"
+      ],
+      "coverQuery": "The Notorious BIG Ready to Die",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=The+Notorious+B.I.G.+Ready+to+Die+%26+Life+After+Death",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=The+Notorious+B.I.G.+Ready+to+Die+%26+Life+After+Death",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=The%20Notorious%20B.I.G.",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "us-nas",
+      "artist": "Nas (+ Damian Marley)",
+      "title": "Illmatic & Distant Relatives",
+      "year": "1994–2010",
+      "kind": "Seleção",
+      "axis": "Rap Americano",
+      "collection": "Rap & Hip-Hop Americano",
+      "subgenre": "Boom Bap / Reggae Fusion",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Ponte Rap + Reggae · KL Jay",
+      "description": "Illmatic é o disco mais cultuado do boom bap; Distant Relatives (com Damian Marley) une seus dois mundos: rap + reggae.",
+      "highlights": [
+        "Illmatic (1994)",
+        "Distant Relatives (com Damian Marley, 2010)"
+      ],
+      "coverQuery": "Nas Illmatic",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Nas+%28%2B+Damian+Marley%29+Illmatic+%26+Distant+Relatives",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Nas+%28%2B+Damian+Marley%29+Illmatic+%26+Distant+Relatives",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Nas%20%28%2B%20Damian%20Marley%29",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "us-wutang-mobb",
+      "artist": "Wu-Tang Clan & Mobb Deep",
+      "title": "36 Chambers & The Infamous",
+      "year": "1993–1995",
+      "kind": "Seleção",
+      "axis": "Rap Americano",
+      "collection": "Rap & Hip-Hop Americano",
+      "subgenre": "Hardcore Boom Bap",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Boom Bap NY",
+      "description": "Textura crua de Nova York que influenciou diretamente todo o rap nacional dos anos 90 e 2000.",
+      "highlights": [
+        "Enter the Wu-Tang (36 Chambers) (1993)",
+        "The Infamous (Mobb Deep, 1995)"
+      ],
+      "coverQuery": "Wu-Tang Clan Enter the Wu-Tang",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Wu-Tang+Clan+%26+Mobb+Deep+36+Chambers+%26+The+Infamous",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Wu-Tang+Clan+%26+Mobb+Deep+36+Chambers+%26+The+Infamous",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Wu-Tang%20Clan%20%26%20Mobb%20Deep",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "us-outkast-snoop",
+      "artist": "OutKast & Snoop Dogg",
+      "title": "Aquemini, Stankonia & Doggystyle",
+      "year": "1993–2000",
+      "kind": "Seleção",
+      "axis": "Rap Americano",
+      "collection": "Rap & Hip-Hop Americano",
+      "subgenre": "G-Funk / Southern Hip-Hop",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Groove & Criatividade",
+      "description": "O auge do funk-rap da Costa Oeste (Doggystyle) e do sul psicodélico de Atlanta (OutKast).",
+      "highlights": [
+        "Doggystyle (Snoop Dogg, 1993)",
+        "Aquemini (OutKast, 1998)",
+        "Stankonia (OutKast, 2000)"
+      ],
+      "coverQuery": "OutKast Stankonia",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=OutKast+%26+Snoop+Dogg+Aquemini%2C+Stankonia+%26+Doggystyle",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=OutKast+%26+Snoop+Dogg+Aquemini%2C+Stankonia+%26+Doggystyle",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=OutKast%20%26%20Snoop%20Dogg",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "us-tyler-jcole",
+      "artist": "Tyler, The Creator & J. Cole",
+      "title": "IGOR & 2014 Forest Hills Drive",
+      "year": "2014–2019",
+      "kind": "Seleção",
+      "axis": "Rap Americano",
+      "collection": "Rap & Hip-Hop Americano",
+      "subgenre": "Hip-Hop / Neo-Soul",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rap Contemporâneo",
+      "description": "Duas vertentes essenciais do hip-hop da última década: soul-rap confessional (J. Cole) e neo-soul experimental (Tyler).",
+      "highlights": [
+        "2014 Forest Hills Drive (J. Cole, 2014)",
+        "IGOR (Tyler, The Creator, 2019)"
+      ],
+      "coverQuery": "Tyler the Creator IGOR",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Tyler%2C+The+Creator+%26+J.+Cole+IGOR+%26+2014+Forest+Hills+Drive",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Tyler%2C+The+Creator+%26+J.+Cole+IGOR+%26+2014+Forest+Hills+Drive",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Tyler%2C%20The%20Creator%20%26%20J.%20Cole",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "blk-stevie",
+      "artist": "Stevie Wonder",
+      "title": "Innervisions & Songs in the Key of Life",
+      "year": "1973–1976",
+      "kind": "Seleção",
+      "axis": "Black, R&B & Pop",
+      "collection": "Black Music, R&B & Soul",
+      "subgenre": "Soul / Funk",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 1.0,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · Clássico Audiófilo",
+      "description": "O auge criativo da música negra americana. Riqueza harmônica e timbres analógicos sublimes em FLAC.",
+      "highlights": [
+        "Innervisions (1973)",
+        "Songs in the Key of Life (1976)"
+      ],
+      "coverQuery": "Stevie Wonder Songs in the Key of Life",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Stevie+Wonder+Innervisions+%26+Songs+in+the+Key+of+Life",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Stevie+Wonder+Innervisions+%26+Songs+in+the+Key+of+Life",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Stevie%20Wonder",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "blk-marvin",
+      "artist": "Marvin Gaye",
+      "title": "What's Going On",
+      "year": "1971",
+      "kind": "Álbum",
+      "axis": "Black, R&B & Pop",
+      "collection": "Black Music, R&B & Soul",
+      "subgenre": "Soul Clássico",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 1,
+      "estGb": 0.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · Clássico Audiófilo",
+      "description": "Obra-prima conceitual do soul — arranjos de cordas, percussão e voz inigualáveis em alta resolução.",
+      "highlights": [
+        "What's Going On (1971)"
+      ],
+      "coverQuery": "Marvin Gaye Whats Going On",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Marvin+Gaye+What%27s+Going+On",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Marvin+Gaye+What%27s+Going+On",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Marvin%20Gaye",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "blk-lauryn",
+      "artist": "Ms. Lauryn Hill",
+      "title": "The Miseducation of Lauryn Hill",
+      "year": "1998",
+      "kind": "Álbum",
+      "axis": "Black, R&B & Pop",
+      "collection": "Black Music, R&B & Soul",
+      "subgenre": "Neo-Soul / Hip-Hop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 1,
+      "estGb": 0.5,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · Ponte R&B / Rap / Reggae",
+      "description": "Mistura perfeita de hip-hop, R&B, soul e reggae. Um dos álbuns mais importantes da história.",
+      "highlights": [
+        "The Miseducation of Lauryn Hill (1998)"
+      ],
+      "coverQuery": "Lauryn Hill The Miseducation of Lauryn Hill",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Ms.+Lauryn+Hill+The+Miseducation+of+Lauryn+Hill",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Ms.+Lauryn+Hill+The+Miseducation+of+Lauryn+Hill",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Ms.%20Lauryn%20Hill",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "blk-dangelo",
+      "artist": "D'Angelo",
+      "title": "Voodoo & Black Messiah",
+      "year": "2000–2014",
+      "kind": "Seleção",
+      "axis": "Black, R&B & Pop",
+      "collection": "Black Music, R&B & Soul",
+      "subgenre": "Neo-Soul / Funk",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Referência Audiófila · Neo-Soul",
+      "description": "Gravado em fita analógica no Electric Lady Studios com Questlove e J Dilla. Referência absoluta de groove em FLAC.",
+      "highlights": [
+        "Voodoo (2000)",
+        "Black Messiah (2014)"
+      ],
+      "coverQuery": "DAngelo Voodoo",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=D%27Angelo+Voodoo+%26+Black+Messiah",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=D%27Angelo+Voodoo+%26+Black+Messiah",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=D%27Angelo",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "blk-silksonic",
+      "artist": "Bruno Mars & Silk Sonic",
+      "title": "24K Magic & An Evening with Silk Sonic",
+      "year": "2016–2021",
+      "kind": "Seleção",
+      "axis": "Black, R&B & Pop",
+      "collection": "Black Music, R&B & Soul",
+      "subgenre": "Funk / R&B / Pop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Sucessor Espiritual MJ",
+      "description": "Pop-funk, R&B anos 70/80 e produção cristalina — conversa diretamente com Michael Jackson e Anderson .Paak.",
+      "highlights": [
+        "24K Magic (2016)",
+        "An Evening with Silk Sonic (2021)"
+      ],
+      "coverQuery": "Silk Sonic An Evening with Silk Sonic",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Bruno+Mars+%26+Silk+Sonic+24K+Magic+%26+An+Evening+with+Silk+Sonic",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Bruno+Mars+%26+Silk+Sonic+24K+Magic+%26+An+Evening+with+Silk+Sonic",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Bruno%20Mars%20%26%20Silk%20Sonic",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "blk-frank",
+      "artist": "Frank Ocean",
+      "title": "channel ORANGE & Blonde",
+      "year": "2012–2016",
+      "kind": "Seleção",
+      "axis": "Black, R&B & Pop",
+      "collection": "Black Music, R&B & Soul",
+      "subgenre": "Alternative R&B",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · R&B Moderno",
+      "description": "Dois marcos do R&B alternativo do século XXI.",
+      "highlights": [
+        "channel ORANGE (2012)",
+        "Blonde (2016)"
+      ],
+      "coverQuery": "Frank Ocean Channel Orange",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Frank+Ocean+channel+ORANGE+%26+Blonde",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Frank+Ocean+channel+ORANGE+%26+Blonde",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Frank%20Ocean",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "blk-erykah",
+      "artist": "Erykah Badu",
+      "title": "Baduizm & Mama's Gun",
+      "year": "1997–2000",
+      "kind": "Seleção",
+      "axis": "Black, R&B & Pop",
+      "collection": "Black Music, R&B & Soul",
+      "subgenre": "Neo-Soul",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · Neo-Soul Essencial",
+      "description": "A rainha do neo-soul; graves macios e baterias orgânicas perfeitas para fones bons.",
+      "highlights": [
+        "Baduizm (1997)",
+        "Mama's Gun (2000)"
+      ],
+      "coverQuery": "Erykah Badu Mamas Gun",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Erykah+Badu+Baduizm+%26+Mama%27s+Gun",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Erykah+Badu+Baduizm+%26+Mama%27s+Gun",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Erykah%20Badu",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "blk-prince-usher",
+      "artist": "Prince, Usher & Alicia Keys",
+      "title": "Purple Rain, Confessions & Songs in A Minor",
+      "year": "1984–2004",
+      "kind": "Seleção",
+      "axis": "Black, R&B & Pop",
+      "collection": "Black Music, R&B & Soul",
+      "subgenre": "Pop / R&B",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Clássicos Black Pop / R&B",
+      "description": "Três pilares de épocas distintas do pop negro e R&B americano.",
+      "highlights": [
+        "Purple Rain (Prince, 1984)",
+        "Songs in A Minor (Alicia Keys, 2001)",
+        "Confessions (Usher, 2004)"
+      ],
+      "coverQuery": "Prince Purple Rain",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Prince%2C+Usher+%26+Alicia+Keys+Purple+Rain%2C+Confessions+%26+Songs+in+A+Minor",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Prince%2C+Usher+%26+Alicia+Keys+Purple+Rain%2C+Confessions+%26+Songs+in+A+Minor",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Prince%2C%20Usher%20%26%20Alicia%20Keys",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "blk-weeknd-sza",
+      "artist": "The Weeknd & SZA",
+      "title": "After Hours & SOS",
+      "year": "2020–2022",
+      "kind": "Seleção",
+      "axis": "Black, R&B & Pop",
+      "collection": "Black Music, R&B & Soul",
+      "subgenre": "Pop / R&B Contemporâneo",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Pop / R&B Atual",
+      "description": "Produção moderna de altíssimo impacto no carro e em fones lossless.",
+      "highlights": [
+        "After Hours (The Weeknd, 2020)",
+        "SOS (SZA, 2022)"
+      ],
+      "coverQuery": "The Weeknd After Hours",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=The+Weeknd+%26+SZA+After+Hours+%26+SOS",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=The+Weeknd+%26+SZA+After+Hours+%26+SOS",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=The%20Weeknd%20%26%20SZA",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-matisyahu",
+      "artist": "Matisyahu",
+      "title": "Primeira fase",
+      "year": "2004–2009",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae / Dub / Hip-Hop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 4,
+      "estGb": 1.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Fase antiga",
+      "description": "Reggae, dub e beatbox do primeiro disco a Light. Live at Stubb's traz a versão ao vivo de King Without a Crown.",
+      "highlights": [
+        "Shake Off the Dust... Arise (2004)",
+        "Live at Stubb's (2005)",
+        "Youth (2006)",
+        "Light (2009)"
+      ],
+      "coverQuery": "Matisyahu Shake Off the Dust Arise",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Matisyahu+Primeira+fase",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Matisyahu+Primeira+fase",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Matisyahu",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-natiruts",
+      "artist": "Natiruts",
+      "title": "Discografia de estúdio e ao vivo",
+      "year": "1997–2024",
+      "kind": "Discografia",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae BR",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 17,
+      "estGb": 7.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "Da edição independente Nativus, relançada como Natiruts, aos discos de estúdio e registros ao vivo, incluindo o acústico no Rio, o Luna Park e a despedida.",
+      "highlights": [
+        "Nativus (1997)",
+        "Povo Brasileiro (1999)",
+        "Verbalize (2001)",
+        "Qu4tro (2002)",
+        "Luau MTV (2003)",
+        "Nossa Missão (2005)",
+        "Reggae Power (Ao Vivo) (2006)",
+        "Raçaman (2009)",
+        "Natiruts Acústico no Rio de Janeiro (2012)",
+        "#NOFILTER (Ao Vivo) (2014)",
+        "Natiruts Reggae Brasil (Ao Vivo) (2015)",
+        "Índigo Cristal (2017)",
+        "I Love (2018)",
+        "Natibaby (2018)",
+        "Good Vibration (2021)",
+        "En Vivo En Argentina (2023)",
+        "Natiruts - Show de Despedida (Ao Vivo) (2024)"
+      ],
+      "coverQuery": "Natiruts Acustico no Rio de Janeiro",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Natiruts+Discografia+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Natiruts+Discografia+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Natiruts&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-planta-raiz",
+      "artist": "Planta & Raiz",
+      "title": "Essenciais de estúdio e ao vivo",
+      "year": "2000–2017",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae BR / Dub",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 6,
+      "estGb": 2.1,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "O início independente com Com Certeza, a fase de De Cara pro Mundo, o show Gueto do Universo e a releitura dub com Buguinha.",
+      "highlights": [
+        "Que Brota da Terra (2000)",
+        "Esse é o Remédio (2002)",
+        "De Cara pro Mundo (2004)",
+        "Ao Vivo (2005)",
+        "Planta aDUBada (2011)",
+        "Exército Delirante (2017)"
+      ],
+      "coverQuery": "Planta & Raiz De Cara pro Mundo",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Planta+%26+Raiz+Essenciais+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Planta+%26+Raiz+Essenciais+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Planta+%26+Raiz&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-chimarruts",
+      "artist": "Chimarruts",
+      "title": "Essenciais de estúdio e ao vivo",
+      "year": "2002–2016",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae BR",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 6,
+      "estGb": 2.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "O reggae de Porto Alegre em seis discos, de Cabelo e Saber Voar a Versos Simples, Do Lado de Cá e Sinto a Liberdade.",
+      "highlights": [
+        "Chimarruts (2002)",
+        "Todos Somos Um (2003)",
+        "Livre para Viajar (2005)",
+        "Chimarruts Ao Vivo (2007)",
+        "Só Pra Brilhar (2010)",
+        "A Diferença (2016)"
+      ],
+      "coverQuery": "Chimarruts Só Pra Brilhar",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Chimarruts+Essenciais+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Chimarruts+Essenciais+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Chimarruts&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-edu-ribeiro",
+      "artist": "Edu Ribeiro",
+      "title": "Raízes, Luau e A Casa da Praia",
+      "year": "2005–2025",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae BR",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.1,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "O disco de Me Namora, Luau com a participação de Chorão em Você por Perto e a volta às composições praianas em A Casa da Praia.",
+      "highlights": [
+        "Roots Reggae Classics, Vol. 1 (E Outras Canções) (2005)",
+        "Luau (2007)",
+        "A Casa da Praia (2025)"
+      ],
+      "coverQuery": "Edu Ribeiro Roots Reggae Classics",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Edu+Ribeiro+Ra%C3%ADzes%2C+Luau+e+A+Casa+da+Praia",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Edu+Ribeiro+Ra%C3%ADzes%2C+Luau+e+A+Casa+da+Praia",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Edu+Ribeiro&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-cleiton-rasta",
+      "artist": "Cleiton Rasta",
+      "title": "Cabeça de Gelo",
+      "year": "2025",
+      "kind": "Single",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae BR / Discotecagem",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 1,
+      "estGb": 0.03,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "Single creditado a DJ Antony Achkar e Cleiton Rasta. A música de Shalon Israel ganhou projeção nos sets do DJ alagoano.",
+      "highlights": [
+        "Cabeça de Gelo (DJ Antony Achkar & Cleiton Rasta, 2025)"
+      ],
+      "coverQuery": "DJ Antony Achkar Cleiton Rasta Cabeça de Gelo",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Cleiton+Rasta+Cabe%C3%A7a+de+Gelo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Cleiton+Rasta+Cabe%C3%A7a+de+Gelo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Cleiton+Rasta&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-edson",
+      "artist": "Edson Gomes",
+      "title": "Reggae Resistência & Acorde, Levante, Lute",
+      "year": "1988–1992",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae Roots BA",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Raiz do Reggae BR",
+      "description": "O maior nome do reggae roots baiano e brasileiro — poesia de resistência pura.",
+      "highlights": [
+        "Reggae Resistência (1988)",
+        "Acorde, Levante, Lute (1992)"
+      ],
+      "coverQuery": "Edson Gomes Reggae Resistencia",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Edson+Gomes+Reggae+Resist%C3%AAncia+%26+Acorde%2C+Levante%2C+Lute",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Edson+Gomes+Reggae+Resist%C3%AAncia+%26+Acorde%2C+Levante%2C+Lute",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Edson+Gomes&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-damian",
+      "artist": "Damian Marley",
+      "title": "Essenciais de estúdio",
+      "year": "2001–2017",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae / Dancehall / Hip-Hop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Família Marley",
+      "description": "Três fases do Jr. Gong, do dancehall de Halfway Tree ao cruzamento de roots e hip-hop de Welcome to Jamrock e Stony Hill.",
+      "highlights": [
+        "Welcome to Jamrock (2005)",
+        "Halfway Tree (2001)",
+        "Stony Hill (2017)"
+      ],
+      "coverQuery": "Damian Marley Welcome to Jamrock",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Damian+Marley+Essenciais+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Damian+Marley+Essenciais+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Damian%20Marley",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-ziggy-marley",
+      "artist": "Ziggy Marley",
+      "title": "Essenciais solo",
+      "year": "2003–2014",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Roots Reggae",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Família Marley",
+      "description": "Do primeiro álbum solo ao reggae de Love Is My Religion e à produção roots de Fly Rasta.",
+      "highlights": [
+        "Dragonfly (2003)",
+        "Love Is My Religion (2006)",
+        "Fly Rasta (2014)"
+      ],
+      "coverQuery": "Ziggy Marley Dragonfly",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Ziggy+Marley+Essenciais+solo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Ziggy+Marley+Essenciais+solo",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Ziggy%20Marley",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-melody-makers",
+      "artist": "Ziggy Marley & The Melody Makers",
+      "title": "Clássicos dos Melody Makers",
+      "year": "1988–1997",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae / Pop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Família Marley",
+      "description": "Discos do grupo de Ziggy, Stephen, Cedella e Sharon, incluindo Conscious Party, com Tomorrow People.",
+      "highlights": [
+        "Conscious Party (1988)",
+        "One Bright Day (1989)",
+        "Fallen Is Babylon (1997)"
+      ],
+      "coverQuery": "Ziggy Marley Melody Makers Conscious Party",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Ziggy+Marley+%26+The+Melody+Makers+Cl%C3%A1ssicos+dos+Melody+Makers",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Ziggy+Marley+%26+The+Melody+Makers+Cl%C3%A1ssicos+dos+Melody+Makers",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Ziggy%20Marley%20%26%20The%20Melody%20Makers",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-stephen-marley",
+      "artist": "Stephen Marley",
+      "title": "Essenciais de estúdio",
+      "year": "2007–2016",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Roots Reggae / Hip-Hop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Família Marley",
+      "description": "Mind Control e os dois volumes de Revelation, que passam pelo roots, pelo dancehall e pelo hip-hop.",
+      "highlights": [
+        "Mind Control (2007)",
+        "Revelation Pt. 1: The Root of Life (2011)",
+        "Revelation Pt. 2: The Fruit of Life (2016)"
+      ],
+      "coverQuery": "Stephen Marley Mind Control",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Stephen+Marley+Essenciais+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Stephen+Marley+Essenciais+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Stephen%20Marley",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-julian-marley",
+      "artist": "Julian Marley",
+      "title": "Roots e Colors of Royal",
+      "year": "1996–2023",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Roots Reggae / Dancehall",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.0,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Família Marley",
+      "description": "Lion in the Morning e Awake para o roots, mais Colors of Royal, o projeto em parceria com Antaeus.",
+      "highlights": [
+        "Lion in the Morning (1996)",
+        "Awake (2009)",
+        "Colors of Royal (Antaeus & Julian Marley, 2023)"
+      ],
+      "coverQuery": "Julian Marley Awake",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Julian+Marley+Roots+e+Colors+of+Royal",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Julian+Marley+Roots+e+Colors+of+Royal",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Julian%20Marley",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-kymani-marley",
+      "artist": "Ky-Mani Marley",
+      "title": "Roots, dancehall e hip-hop",
+      "year": "1999–2007",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae / Dancehall / Hip-Hop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.1,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Família Marley",
+      "description": "The Journey, com Dear Dad, o roots de Many More Roads e a mistura com hip-hop de Radio.",
+      "highlights": [
+        "The Journey (1999)",
+        "Many More Roads (2001)",
+        "Radio (2007)"
+      ],
+      "coverQuery": "Ky-Mani Marley The Journey",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Ky-Mani+Marley+Roots%2C+dancehall+e+hip-hop",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Ky-Mani+Marley+Roots%2C+dancehall+e+hip-hop",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Ky-Mani%20Marley",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-rappa",
+      "artist": "O Rappa",
+      "title": "Lado B Lado A & O Silêncio Q Precede o Esporro",
+      "year": "1999–2003",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae / Dub / Rock BR",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Dub / Reggae / Rap BR",
+      "description": "Fusão brasileira incomparável de dub, reggae, rap e rock pesado.",
+      "highlights": [
+        "Lado B Lado A (1999)",
+        "O Silêncio Q Precede o Esporro (2003)"
+      ],
+      "coverQuery": "O Rappa Lado B Lado A",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=O+Rappa+Lado+B+Lado+A+%26+O+Sil%C3%AAncio+Q+Precede+o+Esporro",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=O+Rappa+Lado+B+Lado+A+%26+O+Sil%C3%AAncio+Q+Precede+o+Esporro",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=O+Rappa&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-armandinho",
+      "artist": "Armandinho",
+      "title": "Essenciais de estúdio e ao vivo",
+      "year": "2002–2006",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae BR",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Reggae BR",
+      "description": "A fase de Ursinho de Dormir e Desenho de Deus, mais o registro ao vivo de Camboriú.",
+      "highlights": [
+        "Armandinho (2002)",
+        "Casinha (2004)",
+        "Armandinho Ao Vivo (2006)"
+      ],
+      "coverQuery": "Armandinho Casinha",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Armandinho+Essenciais+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Armandinho+Essenciais+de+est%C3%BAdio+e+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Armandinho&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-mato-seco",
+      "artist": "Mato Seco",
+      "title": "Álbuns de estúdio",
+      "year": "2006–2013",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Roots Reggae BR",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Reggae BR",
+      "description": "Roots do ABC paulista, da estreia ao disco produzido por Errol Flabba Holt, com Max Romeo e Harrison Stafford.",
+      "highlights": [
+        "Mato Seco (2006)",
+        "Seco Mas Não Morto (2009)",
+        "Seco e Ainda Vivo (2013)"
+      ],
+      "coverQuery": "Mato Seco Seco e Ainda Vivo",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Mato+Seco+%C3%81lbuns+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Mato+Seco+%C3%81lbuns+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Mato+Seco&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-cidade-negra",
+      "artist": "Cidade Negra",
+      "title": "Da fase roots ao acústico",
+      "year": "1991–2002",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae BR / Pop",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 4,
+      "estGb": 1.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Reggae BR",
+      "description": "A formação com Ras Bernardo em Lute para Viver, os discos da fase Toni Garrido e o Acústico MTV.",
+      "highlights": [
+        "Lute para Viver (1991)",
+        "Sobre Todas as Forças (1994)",
+        "O Erê (1996)",
+        "Acústico MTV (2002)"
+      ],
+      "coverQuery": "Cidade Negra Sobre Todas as Forças",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Cidade+Negra+Da+fase+roots+ao+ac%C3%BAstico",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Cidade+Negra+Da+fase+roots+ao+ac%C3%BAstico",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Cidade+Negra&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-tribo-de-jah",
+      "artist": "Tribo de Jah",
+      "title": "Roots do Maranhão",
+      "year": "1998–2023",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Roots Reggae do Maranhão",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Reggae BR",
+      "description": "Reggae Na Estrada e Revolvendo as Raízes, que revisita Ruínas da Babilônia com Mato Seco.",
+      "highlights": [
+        "Reggae Na Estrada (1998)",
+        "Revolvendo as Raízes (2023)"
+      ],
+      "coverQuery": "Tribo de Jah Reggae Na Estrada",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Tribo+de+Jah+Roots+do+Maranh%C3%A3o",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Tribo+de+Jah+Roots+do+Maranh%C3%A3o",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Tribo+de+Jah&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-maskavo",
+      "artist": "Maskavo",
+      "title": "Já, Asas e Transe Acústico",
+      "year": "2000–2006",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Reggae BR / Pop",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.1,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Reggae BR",
+      "description": "A fase de Um Anjo do Céu e Asas, mais o acústico gravado no Theatro São Pedro, em Porto Alegre.",
+      "highlights": [
+        "Já (2000)",
+        "Asas (2002)",
+        "Transe Acústico (2006)"
+      ],
+      "coverQuery": "Maskavo Já",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Maskavo+J%C3%A1%2C+Asas+e+Transe+Ac%C3%BAstico",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Maskavo+J%C3%A1%2C+Asas+e+Transe+Ac%C3%BAstico",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Maskavo&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-adao-negro",
+      "artist": "Adão Negro",
+      "title": "Roots da Bahia",
+      "year": "1999–2000",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Roots Reggae BA",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Reggae BR",
+      "description": "O ao vivo Só Diretoria e o álbum homônimo que apresentou a banda baiana em estúdio.",
+      "highlights": [
+        "Só Diretoria (1999)",
+        "Adão Negro (2000)"
+      ],
+      "coverQuery": "Adão Negro Adão Negro",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Ad%C3%A3o+Negro+Roots+da+Bahia",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Ad%C3%A3o+Negro+Roots+da+Bahia",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Ad%C3%A3o+Negro&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "reg-tosh-chronixx",
+      "artist": "Peter Tosh & Chronixx",
+      "title": "Legalize It & Chronology",
+      "year": "1976–2017",
+      "kind": "Seleção",
+      "axis": "Reggae BR & Roots",
+      "collection": "Reggae Brasileiro & Mundial",
+      "subgenre": "Roots Reggae Jamaica",
+      "tier": "B",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Jamaica Clássico & Novo",
+      "description": "O companheiro de Bob Marley nos Wailers (Peter Tosh) + o melhor do reggae roots jamaicano moderno (Chronixx).",
+      "highlights": [
+        "Legalize It (Peter Tosh, 1976)",
+        "Chronology (Chronixx, 2017)"
+      ],
+      "coverQuery": "Peter Tosh Legalize It",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Peter+Tosh+%26+Chronixx+Legalize+It+%26+Chronology",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Peter+Tosh+%26+Chronixx+Legalize+It+%26+Chronology",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Peter%20Tosh%20%26%20Chronixx",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "forro-gonzaga-dom",
+      "artist": "Luiz Gonzaga & Dominguinhos",
+      "title": "Raiz do Forró Pé de Serra",
+      "year": "1970–2001",
+      "kind": "Seleção",
+      "axis": "Forró Pé de Serra",
+      "collection": "Forró & MPB",
+      "subgenre": "Forró Pé de Serra / Baião",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Essencial · Raiz Nordestina",
+      "description": "Os dois maiores mestres da sanfona e do baião brasileiro.",
+      "highlights": [
+        "Danado de Bom (Luiz Gonzaga, 1984)",
+        "Isso Aqui Tá Bom Demais (Dominguinhos, 1985)",
+        "Lado B (Dominguinhos, 2001)"
+      ],
+      "coverQuery": "Dominguinhos Isso Aqui Ta Bom Demais",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Luiz+Gonzaga+%26+Dominguinhos+Raiz+do+Forr%C3%B3+P%C3%A9+de+Serra",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Luiz+Gonzaga+%26+Dominguinhos+Raiz+do+Forr%C3%B3+P%C3%A9+de+Serra",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Luiz+Gonzaga+%26+Dominguinhos&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "forro-alceu-mestrinho",
+      "artist": "Alceu Valença, Mestrinho & Trio Virgulino",
+      "title": "Forró Cristalino",
+      "year": "1980–2017",
+      "kind": "Seleção",
+      "axis": "Forró Pé de Serra",
+      "collection": "Forró & MPB",
+      "subgenre": "Forró Pé de Serra",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.1,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Forró Pé de Serra",
+      "description": "Da psicodelia nordestina de Alceu à sanfona audiófila do Mestrinho e o xote clássico do Trio Virgulino.",
+      "highlights": [
+        "Coração Bobo (Alceu Valença, 1980)",
+        "Opinião (Mestrinho, 2014)",
+        "Forró e Paixão (Trio Virgulino)"
+      ],
+      "coverQuery": "Alceu Valenca Coracao Bobo",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Alceu+Valen%C3%A7a%2C+Mestrinho+%26+Trio+Virgulino+Forr%C3%B3+Cristalino",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Alceu+Valen%C3%A7a%2C+Mestrinho+%26+Trio+Virgulino+Forr%C3%B3+Cristalino",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Alceu+Valen%C3%A7a%2C+Mestrinho+%26+Trio+Virgulino&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "mpb-tim",
+      "artist": "Tim Maia",
+      "title": "Tim Maia (1973) & Racional Vol. 1",
+      "year": "1973–1975",
+      "kind": "Seleção",
+      "axis": "MPB & Samba-Rock",
+      "collection": "Forró & MPB",
+      "subgenre": "Soul / Funk / MPB",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · Marco Zero do Soul BR",
+      "description": "O disco que mudou a vida do KL Jay nos toca-discos. Groove e voz incomparáveis em FLAC.",
+      "highlights": [
+        "Tim Maia (1973)",
+        "Tim Maia Racional Vol. 1 (1975)"
+      ],
+      "coverQuery": "Tim Maia Racional Vol 1",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Tim+Maia+Tim+Maia+%281973%29+%26+Racional+Vol.+1",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Tim+Maia+Tim+Maia+%281973%29+%26+Racional+Vol.+1",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Tim+Maia&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "mpb-benjor",
+      "artist": "Jorge Ben Jor",
+      "title": "A Tábua de Esmeralda & África Brasil",
+      "year": "1974–1976",
+      "kind": "Seleção",
+      "axis": "MPB & Samba-Rock",
+      "collection": "Forró & MPB",
+      "subgenre": "Samba-Rock / MPB",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "KL Jay · Samba-Rock & Groove",
+      "description": "Samba-rock, funk e violão percussivo que definiram o suingue brasileiro.",
+      "highlights": [
+        "A Tábua de Esmeralda (1974)",
+        "África Brasil (1976)"
+      ],
+      "coverQuery": "Jorge Ben A Tabua de Esmeralda",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Jorge+Ben+Jor+A+T%C3%A1bua+de+Esmeralda+%26+%C3%81frica+Brasil",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Jorge+Ben+Jor+A+T%C3%A1bua+de+Esmeralda+%26+%C3%81frica+Brasil",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Jorge+Ben+Jor&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "mpb-clube-elis",
+      "artist": "Clube da Esquina & Elis & Tom",
+      "title": "Obras-Primas da MPB em FLAC",
+      "year": "1972–1974",
+      "kind": "Seleção",
+      "axis": "MPB & Samba-Rock",
+      "collection": "Forró & MPB",
+      "subgenre": "MPB / Bossa Nova",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Referência Audiófila BR",
+      "description": "Dois dos discos mais bem gravados da música brasileira — ganham profundidade impressionante em lossless.",
+      "highlights": [
+        "Clube da Esquina (Milton Nascimento & Lô Borges, 1972)",
+        "Elis & Tom (Elis Regina & Tom Jobim, 1974)"
+      ],
+      "coverQuery": "Milton Nascimento Clube da Esquina",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Clube+da+Esquina+%26+Elis+%26+Tom+Obras-Primas+da+MPB+em+FLAC",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Clube+da+Esquina+%26+Elis+%26+Tom+Obras-Primas+da+MPB+em+FLAC",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Clube+da+Esquina+%26+Elis+%26+Tom&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "mpb-seujorge-liniker",
+      "artist": "Seu Jorge, Djavan & Liniker",
+      "title": "MPB, Samba-Soul & Nova Geração",
+      "year": "1982–2024",
+      "kind": "Seleção",
+      "axis": "MPB & Samba-Rock",
+      "collection": "Forró & MPB",
+      "subgenre": "MPB / Soul BR",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · MPB & Groove",
+      "description": "Ponte contemporânea entre MPB, soul brasileiro e samba-rock.",
+      "highlights": [
+        "Luz (Djavan, 1982)",
+        "Cru (Seu Jorge, 2004)",
+        "CAJU (Liniker, 2024)"
+      ],
+      "coverQuery": "Liniker CAJU",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Seu+Jorge%2C+Djavan+%26+Liniker+MPB%2C+Samba-Soul+%26+Nova+Gera%C3%A7%C3%A3o",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Seu+Jorge%2C+Djavan+%26+Liniker+MPB%2C+Samba-Soul+%26+Nova+Gera%C3%A7%C3%A3o",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Seu+Jorge%2C+Djavan+%26+Liniker&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-manu-chao",
+      "artist": "Manu Chao",
+      "title": "Seleção solo & ao vivo",
+      "year": "1998–2024",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Reggae / Ska / Rumba",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 7,
+      "estGb": 2.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Reggae, ska e música latina",
+      "description": "Do Clandestino a Viva Tu, com reggae, ska e rumba. Radio Bemba Sound System e Baïonarena registram a energia dos shows.",
+      "highlights": [
+        "Clandestino (1998)",
+        "Próxima Estación: Esperanza (2001)",
+        "Radio Bemba Sound System (2002)",
+        "Sibérie m'était contéee (2004)",
+        "La Radiolina (2007)",
+        "Baïonarena (2009)",
+        "Viva Tu (2024)"
+      ],
+      "coverQuery": "Manu Chao Clandestino",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Manu+Chao+Sele%C3%A7%C3%A3o+solo+%26+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Manu+Chao+Sele%C3%A7%C3%A3o+solo+%26+ao+vivo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Manu+Chao&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-canserbero",
+      "artist": "Canserbero",
+      "title": "Vida & Muerte (+ Apa y Can)",
+      "year": "2010–2013",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Rap Latino / Boom Bap",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Essencial · Rap Latino (Venezuela)",
+      "description": "Considerado o maior liricista da história do rap em espanhol. Boom bap sombrio, filosófico e visceral — conversa direto com Racionais e Djonga.",
+      "highlights": [
+        "Vida (2010)",
+        "Muerte (2012)",
+        "Apa y Can (com Apache, 2013)"
+      ],
+      "coverQuery": "Canserbero Muerte",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Canserbero+Vida+%26+Muerte+%28%2B+Apa+y+Can%29",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Canserbero+Vida+%26+Muerte+%28%2B+Apa+y+Can%29",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Canserbero&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-cultura",
+      "artist": "Cultura Profética",
+      "title": "Canción de Alerta, La Dulzura & Sobrevolando",
+      "year": "1998–2019",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Reggae Roots Latino",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Essencial · Reggae Latino (Porto Rico)",
+      "description": "O maior grupo de reggae roots da América Latina. Gravou no Tuff Gong da Jamaica; arranjos de jazz, dub e groove impecáveis em FLAC.",
+      "highlights": [
+        "Canción de Alerta (1998)",
+        "La Dulzura (2010)",
+        "Sobrevolando (2019)"
+      ],
+      "coverQuery": "Cultura Profetica La Dulzura",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Cultura+Prof%C3%A9tica+Canci%C3%B3n+de+Alerta%2C+La+Dulzura+%26+Sobrevolando",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Cultura+Prof%C3%A9tica+Canci%C3%B3n+de+Alerta%2C+La+Dulzura+%26+Sobrevolando",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Cultura+Prof%C3%A9tica&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-orishas",
+      "artist": "Orishas",
+      "title": "A Lo Cubano & Emigrante",
+      "year": "1999–2002",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Hip-Hop Afrolatino",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Essencial · Hip-Hop Afrocubano",
+      "description": "Mistura clássica de rap boom bap com son cubano, rumba e percussão de rua.",
+      "highlights": [
+        "A Lo Cubano (1999)",
+        "Emigrante (2002)"
+      ],
+      "coverQuery": "Orishas A Lo Cubano",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Orishas+A+Lo+Cubano+%26+Emigrante",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Orishas+A+Lo+Cubano+%26+Emigrante",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Orishas&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-residente",
+      "artist": "Calle 13 / Residente",
+      "title": "Entren Los Que Quieran & Residente",
+      "year": "2010–2017",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Rap / Urbano Latino",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Essencial · Rap & Urbano Latino",
+      "description": "Rap político, cumbia, reggaeton de raiz e percussão latino-americana pesada (conversa direto com Emicida e Criolo).",
+      "highlights": [
+        "Entren Los Que Quieran (Calle 13, 2010)",
+        "Residente (2017)",
+        "Las Letras Ya No Importan (2024)"
+      ],
+      "coverQuery": "Calle 13 Entren Los Que Quieran",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Calle+13+%2F+Residente+Entren+Los+Que+Quieran+%26+Residente",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Calle+13+%2F+Residente+Entren+Los+Que+Quieran+%26+Residente",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Calle+13+%2F+Residente&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-kaseo",
+      "artist": "Kase.O / Violadores del Verso",
+      "title": "Jazz Magnetism, El Círculo & Vivir para Contarla",
+      "year": "2006–2016",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Jazz-Rap / Boom Bap",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Essencial · Jazz-Rap & Boom Bap",
+      "description": "Referência máxima de métrica em espanhol; Jazz Magnetism (com banda de jazz ao vivo) é deslumbrante em FLAC.",
+      "highlights": [
+        "Vivir para Contarla (Violadores del Verso, 2006)",
+        "Kase.O Jazz Magnetism (2011)",
+        "El Círculo (2016)"
+      ],
+      "coverQuery": "Kase O El Circulo",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Kase.O+%2F+Violadores+del+Verso+Jazz+Magnetism%2C+El+C%C3%ADrculo+%26+Vivir+para+Contarla",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Kase.O+%2F+Violadores+del+Verso+Jazz+Magnetism%2C+El+C%C3%ADrculo+%26+Vivir+para+Contarla",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Kase.O+%2F+Violadores+del+Verso&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-trueno-wos",
+      "artist": "Trueno & WOS",
+      "title": "Bien o Mal, El Último Baile & Oscuro Éxtasis",
+      "year": "2021–2024",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Rap / Urbano Argentino",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 3,
+      "estGb": 1.1,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Nova Escola · Rap Argentino",
+      "description": "Os dois gigantes da nova geração argentina (nascidos das batalhas de rima, assim como Choice/Major RD): boom bap, funk, rock-rap e urbano.",
+      "highlights": [
+        "Bien o Mal (Trueno, 2022)",
+        "El Último Baile (Trueno, 2024)",
+        "Oscuro Éxtasis (WOS, 2021)"
+      ],
+      "coverQuery": "Trueno Bien o Mal",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Trueno+%26+WOS+Bien+o+Mal%2C+El+%C3%9Altimo+Baile+%26+Oscuro+%C3%89xtasis",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Trueno+%26+WOS+Bien+o+Mal%2C+El+%C3%9Altimo+Baile+%26+Oscuro+%C3%89xtasis",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Trueno+%26+WOS&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-anatijoux",
+      "artist": "Ana Tijoux",
+      "title": "1977 & Vengo",
+      "year": "2009–2014",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Rap Latino / Andino",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rap Consciente (Chile)",
+      "description": "Hip-hop elegante com instrumentos andinos, funk e soul — clássico absoluto do rap latino.",
+      "highlights": [
+        "1977 (2009)",
+        "Vengo (2014)"
+      ],
+      "coverQuery": "Ana Tijoux 1977",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Ana+Tijoux+1977+%26+Vengo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Ana+Tijoux+1977+%26+Vengo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Ana+Tijoux&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-reggae-sul",
+      "artist": "Los Cafres, Gondwana & Zona Ganjah",
+      "title": "Clássicos do Reggae Sul-Americano",
+      "year": "2002–2012",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Reggae Roots Latino",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Reggae Roots Latino",
+      "description": "A trinca de ouro do reggae roots de Argentina e Chile — irmã direta de Ponto de Equilíbrio e Natiruts.",
+      "highlights": [
+        "Quién da Más? (Los Cafres)",
+        "Alabanza (Gondwana)",
+        "Poder (Zona Ganjah)"
+      ],
+      "coverQuery": "Los Cafres Quien da Mas",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Los+Cafres%2C+Gondwana+%26+Zona+Ganjah+Cl%C3%A1ssicos+do+Reggae+Sul-Americano",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Los+Cafres%2C+Gondwana+%26+Zona+Ganjah+Cl%C3%A1ssicos+do+Reggae+Sul-Americano",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Los+Cafres%2C+Gondwana+%26+Zona+Ganjah&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-cypress-control",
+      "artist": "Cypress Hill & Control Machete",
+      "title": "Black Sunday / Los Grandes Éxitos & Mucho Barato...",
+      "year": "1993–1999",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Rap Latino / West Coast",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Raiz Rap Chicano & Mexicano",
+      "description": "Beats sombrios de DJ Muggs e o marco zero do rap mexicano de Monterrey (Control Machete).",
+      "highlights": [
+        "Los Grandes Éxitos en Español (Cypress Hill, 1999)",
+        "Mucho Barato... (Control Machete, 1996)"
+      ],
+      "coverQuery": "Control Machete Mucho Barato",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Cypress+Hill+%26+Control+Machete+Black+Sunday+%2F+Los+Grandes+%C3%89xitos+%26+Mucho+Barato...",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Cypress+Hill+%26+Control+Machete+Black+Sunday+%2F+Los+Grandes+%C3%89xitos+%26+Mucho+Barato...",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Cypress%20Hill%20%26%20Control%20Machete",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "lat-tangana-badbunny",
+      "artist": "C. Tangana, Bad Bunny & ChocQuibTown",
+      "title": "Urbano Latino Contemporâneo",
+      "year": "2010–2025",
+      "kind": "Seleção",
+      "axis": "Latina Urbana (Rap & Reggae)",
+      "collection": "Latina Urbana",
+      "subgenre": "Urbano Latino / Afro-Hip-Hop",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 1.2,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Ritmos Urbanos Latinos",
+      "description": "El Madrileño (produção acústica/urbana absurda), DeBÍ TiRAR MáS FOToS (salsa + urbano de Porto Rico) e o hip-hop afrocolombiano do ChocQuibTown.",
+      "highlights": [
+        "El Madrileño (C. Tangana, 2021)",
+        "DeBÍ TiRAR MáS FOToS (Bad Bunny, 2025)",
+        "Somos Pacífico (ChocQuibTown)"
+      ],
+      "coverQuery": "C Tangana El Madrileno",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=C.+Tangana%2C+Bad+Bunny+%26+ChocQuibTown+Urbano+Latino+Contempor%C3%A2neo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=C.+Tangana%2C+Bad+Bunny+%26+ChocQuibTown+Urbano+Latino+Contempor%C3%A2neo",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=C.+Tangana%2C+Bad+Bunny+%26+ChocQuibTown&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "bon-skrillex",
+      "artist": "Skrillex",
+      "title": "Primeira fase do dubstep",
+      "year": "2010–2014",
+      "kind": "Seleção",
+      "axis": "Eletrônica",
+      "collection": "Bônus Ponte",
+      "subgenre": "Dubstep / Electro House",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 4,
+      "estGb": 1.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "Os EPs do início da década, com Scary Monsters and Nice Sprites, First of the Year e Bangarang, até o álbum Recess.",
+      "highlights": [
+        "Scary Monsters and Nice Sprites (2010)",
+        "More Monsters and Sprites (2011)",
+        "Bangarang (2011)",
+        "Recess (2014)"
+      ],
+      "coverQuery": "Skrillex Scary Monsters and Nice Sprites",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Skrillex+Primeira+fase+do+dubstep",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Skrillex+Primeira+fase+do+dubstep",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Skrillex",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "bon-daft",
+      "artist": "Daft Punk",
+      "title": "Random Access Memories",
+      "year": "2013",
+      "kind": "Álbum",
+      "axis": "Bônus Ponte",
+      "collection": "Bônus Ponte",
+      "subgenre": "Funk / Electronic",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 1,
+      "estGb": 0.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Referência Nº 1 de Áudio Lossless",
+      "description": "Funk, disco, eletrônica e músicos de estúdio ao vivo (Nile Rodgers, Pharrell). O álbum definitivo para testar seu sistema FLAC.",
+      "highlights": [
+        "Random Access Memories (2013)"
+      ],
+      "coverQuery": "Daft Punk Random Access Memories",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Daft+Punk+Random+Access+Memories",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Daft+Punk+Random+Access+Memories",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Daft%20Punk",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "bon-gorillaz",
+      "artist": "Gorillaz",
+      "title": "Demon Days & Plastic Beach",
+      "year": "2005–2010",
+      "kind": "Seleção",
+      "axis": "Bônus Ponte",
+      "collection": "Bônus Ponte",
+      "subgenre": "Alternative Hip-Hop / Dub / Pop",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Ponte Pop + Hip-Hop + Dub",
+      "description": "Conecta diretamente Stromae, hip-hop clássico (MF DOOM, De La Soul, Snoop Dogg) e dub.",
+      "highlights": [
+        "Demon Days (2005)",
+        "Plastic Beach (2010)"
+      ],
+      "coverQuery": "Gorillaz Demon Days",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Gorillaz+Demon+Days+%26+Plastic+Beach",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Gorillaz+Demon+Days+%26+Plastic+Beach",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Gorillaz",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "bon-nujabes",
+      "artist": "Nujabes",
+      "title": "Modal Soul & Metaphorical Music",
+      "year": "2003–2005",
+      "kind": "Seleção",
+      "axis": "Bônus Ponte",
+      "collection": "Bônus Ponte",
+      "subgenre": "Jazz-Hop / Instrumental",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Jazz-Hop Instrumental",
+      "description": "O mestre japonês do jazz-hop — ideal para programar, dirigir e relaxar com som cristalino.",
+      "highlights": [
+        "Metaphorical Music (2003)",
+        "Modal Soul (2005)"
+      ],
+      "coverQuery": "Nujabes Modal Soul",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Nujabes+Modal+Soul+%26+Metaphorical+Music",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Nujabes+Modal+Soul+%26+Metaphorical+Music",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Nujabes&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "bon-kaytranada",
+      "artist": "Kaytranada & Anderson .Paak",
+      "title": "99.9% & Malibu",
+      "year": "2016",
+      "kind": "Seleção",
+      "axis": "Bônus Ponte",
+      "collection": "Bônus Ponte",
+      "subgenre": "Hip-Hop / R&B / Groove",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Groove Moderno",
+      "description": "Batidas quebradas, R&B, funk e hip-hop com assinatura sonora inconfundível.",
+      "highlights": [
+        "99.9% (Kaytranada, 2016)",
+        "Malibu (Anderson .Paak, 2016)"
+      ],
+      "coverQuery": "Anderson Paak Malibu",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Kaytranada+%26+Anderson+.Paak+99.9%25+%26+Malibu",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Kaytranada+%26+Anderson+.Paak+99.9%25+%26+Malibu",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Kaytranada+%26+Anderson+.Paak&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "bon-burna",
+      "artist": "Burna Boy",
+      "title": "African Giant & Love, Damini",
+      "year": "2019–2022",
+      "kind": "Seleção",
+      "axis": "Bônus Ponte",
+      "collection": "Bônus Ponte",
+      "subgenre": "Afrobeats / Afro-Fusion",
+      "tier": "B",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Afrobeats (Ponte Reggae/Pop/Rap)",
+      "description": "Afrobeats moderno com raiz no Afrobeat de Fela Kuti, dancehall e rap — encaixa como luva entre Bob Marley, Stromae e hip-hop.",
+      "highlights": [
+        "African Giant (2019)",
+        "Love, Damini (2022)"
+      ],
+      "coverQuery": "Burna Boy African Giant",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Burna+Boy+African+Giant+%26+Love%2C+Damini",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Burna+Boy+African+Giant+%26+Love%2C+Damini",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Burna%20Boy",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "rock-ventania",
+      "artist": "Ventania",
+      "title": "Só para Loucos & Ladrão da Lua",
+      "year": "2001–2013",
+      "kind": "Seleção",
+      "axis": "Rock Brasileiro",
+      "collection": "Rock Brasileiro & Psicodelia",
+      "subgenre": "Folk / Reggae / Psicodelia",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "Viola, reggae e psicodelia de São Thomé das Letras. Duas portas de entrada para o repertório acústico de Ventania.",
+      "highlights": [
+        "Só para Loucos (2001)",
+        "Ladrão da Lua (2013)"
+      ],
+      "coverQuery": "Ventania Só para Loucos",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Ventania+S%C3%B3+para+Loucos+%26+Ladr%C3%A3o+da+Lua",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Ventania+S%C3%B3+para+Loucos+%26+Ladr%C3%A3o+da+Lua",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Ventania",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "rock-raul-seixas",
+      "artist": "Raul Seixas",
+      "title": "Primeira fase solo",
+      "year": "1973–1977",
+      "kind": "Seleção",
+      "axis": "Rock Brasileiro",
+      "collection": "Rock Brasileiro & Psicodelia",
+      "subgenre": "Rock / Baião / Psicodelia",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 5,
+      "estGb": 1.5,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "Cinco discos que passam do rock com baião de Mosca na Sopa à Sociedade Alternativa, Novo Aeon e Maluco Beleza.",
+      "highlights": [
+        "Krig-ha, Bandolo! (1973)",
+        "Gita (1974)",
+        "Novo Aeon (1975)",
+        "Há 10 Mil Anos Atrás (1976)",
+        "O Dia em Que a Terra Parou (1977)"
+      ],
+      "coverQuery": "Raul Seixas Krig-Ha Bandolo",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Raul+Seixas+Primeira+fase+solo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Raul+Seixas+Primeira+fase+solo",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Raul%20Seixas",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "rock-sergio-sampaio",
+      "artist": "Sérgio Sampaio",
+      "title": "Eu Quero É Botar Meu Bloco na Rua & Tem Que Acontecer",
+      "year": "1973–1976",
+      "kind": "Seleção",
+      "axis": "Rock Brasileiro",
+      "collection": "Rock Brasileiro & Psicodelia",
+      "subgenre": "Samba / Rock / MPB",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Contracultura brasileira",
+      "description": "Parceiro de Raul na Sociedade da Grã-Ordem Cavernista. Mistura samba, rock e crônica em dois discos de estúdio.",
+      "highlights": [
+        "Eu Quero É Botar Meu Bloco na Rua (1973)",
+        "Tem Que Acontecer (1976)"
+      ],
+      "coverQuery": "Sérgio Sampaio Eu Quero É Botar Meu Bloco na Rua",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=S%C3%A9rgio+Sampaio+Eu+Quero+%C3%89+Botar+Meu+Bloco+na+Rua+%26+Tem+Que+Acontecer",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=S%C3%A9rgio+Sampaio+Eu+Quero+%C3%89+Botar+Meu+Bloco+na+Rua+%26+Tem+Que+Acontecer",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=S%C3%A9rgio%20Sampaio",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "rock-sa-rodrix-guarabyra",
+      "artist": "Sá, Rodrix & Guarabyra",
+      "title": "Passado Presente Futuro & Terra",
+      "year": "1972–1973",
+      "kind": "Seleção",
+      "axis": "Rock Brasileiro",
+      "collection": "Rock Brasileiro & Psicodelia",
+      "subgenre": "Rock Rural / Folk",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.5,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rock rural",
+      "description": "Violões folk, harmonias vocais e rock rural. Uma ponte para o lado acústico de Ventania.",
+      "highlights": [
+        "Passado Presente Futuro (1972)",
+        "Terra (1973)"
+      ],
+      "coverQuery": "Sá Rodrix Guarabyra Passado Presente Futuro",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=S%C3%A1%2C+Rodrix+%26+Guarabyra+Passado+Presente+Futuro+%26+Terra",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=S%C3%A1%2C+Rodrix+%26+Guarabyra+Passado+Presente+Futuro+%26+Terra",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=S%C3%A1%2C%20Rodrix%20%26%20Guarabyra",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "rock-ze-ramalho",
+      "artist": "Zé Ramalho",
+      "title": "A Peleja do Diabo com o Dono do Céu",
+      "year": "1979",
+      "kind": "Álbum",
+      "axis": "Rock Brasileiro",
+      "collection": "Rock Brasileiro & Psicodelia",
+      "subgenre": "MPB / Folk / Psicodelia",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 1,
+      "estGb": 0.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Psicodelia nordestina",
+      "description": "Viola, cordel e arranjos psicodélicos. Um encontro entre o imaginário de Ventania e o rock com raízes nordestinas de Raul.",
+      "highlights": [
+        "A Peleja do Diabo com o Dono do Céu (1979)"
+      ],
+      "coverQuery": "Zé Ramalho A Peleja do Diabo com o Dono do Céu",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Z%C3%A9+Ramalho+A+Peleja+do+Diabo+com+o+Dono+do+C%C3%A9u",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Z%C3%A9+Ramalho+A+Peleja+do+Diabo+com+o+Dono+do+C%C3%A9u",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Z%C3%A9%20Ramalho",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "fr-romeo-elvis",
+      "artist": "Roméo Elvis",
+      "title": "Morale e os discos solo",
+      "year": "2016–2022",
+      "kind": "Seleção",
+      "axis": "Rap Francófono",
+      "collection": "Rap Francófono & Batidas",
+      "subgenre": "Rap Belga / Hip-Hop Alternativo",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 4,
+      "estGb": 1.3,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "O rap de Bruxelas nos projetos Morale com Le Motel e em dois momentos da carreira solo, Chocolat e TOUT PEUT ARRIVER.",
+      "highlights": [
+        "Chocolat (2019)",
+        "TOUT PEUT ARRIVER (2022)",
+        "Morale (Roméo Elvis & Le Motel, 2016)",
+        "Morale 2 (Roméo Elvis & Le Motel, 2017)"
+      ],
+      "coverQuery": "Roméo Elvis Chocolat",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Rom%C3%A9o+Elvis+Morale+e+os+discos+solo",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Rom%C3%A9o+Elvis+Morale+e+os+discos+solo",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Rom%C3%A9o%20Elvis",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "fr-le-motel",
+      "artist": "Le Motel",
+      "title": "Oka & Sueños",
+      "year": "2015–2022",
+      "kind": "Seleção",
+      "axis": "Eletrônica",
+      "collection": "Rap Francófono & Batidas",
+      "subgenre": "Bass / Eletrônica Percussiva",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 2,
+      "estGb": 0.5,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego",
+      "description": "Produção instrumental de Bruxelas. Oka combina gravações de campo e eletrônica, e Sueños avança pela percussão de pista.",
+      "highlights": [
+        "Oka (2015)",
+        "Sueños (2022)"
+      ],
+      "coverQuery": "Le Motel Oka",
+      "sources": [
+        {
+          "label": "Oka · Bandcamp (FLAC)",
+          "url": "https://cosmic-compositions.bandcamp.com/album/oka",
+          "kind": "store",
+          "album": "Oka"
+        },
+        {
+          "label": "Sueños · Bandcamp (FLAC)",
+          "url": "https://lemotel.bandcamp.com/album/sue-os",
+          "kind": "store",
+          "album": "Sueños"
+        },
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Le+Motel+Oka+%26+Sue%C3%B1os",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Le+Motel+Oka+%26+Sue%C3%B1os",
+          "kind": "store"
+        },
+        {
+          "label": "Bandcamp",
+          "url": "https://bandcamp.com/search?q=Le+Motel&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "fr-lor-du-commun",
+      "artist": "L'Or du Commun",
+      "title": "De Zeppelin a Avant La Nuit",
+      "year": "2017–2021",
+      "kind": "Seleção",
+      "axis": "Rap Francófono",
+      "collection": "Rap Francófono & Batidas",
+      "subgenre": "Rap Belga",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 3,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rap de Bruxelas",
+      "description": "Rap de grupo com a mesma cena de Roméo Elvis. Banane reúne Roméo, Caballero & JeanJass e Zwangere Guy.",
+      "highlights": [
+        "Sapiens (2018)",
+        "Zeppelin (2017)",
+        "Avant La Nuit (2021)"
+      ],
+      "coverQuery": "L'Or du Commun Sapiens",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=L%27Or+du+Commun+De+Zeppelin+a+Avant+La+Nuit",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=L%27Or+du+Commun+De+Zeppelin+a+Avant+La+Nuit",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=L%27Or%20du%20Commun",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "fr-caballero-jeanjass",
+      "artist": "Caballero & JeanJass",
+      "title": "Double Hélice 2 & 3",
+      "year": "2017–2018",
+      "kind": "Seleção",
+      "axis": "Rap Francófono",
+      "collection": "Rap Francófono & Batidas",
+      "subgenre": "Rap Belga / Boom Bap",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · Rap de Bruxelas",
+      "description": "O duo belga de rimas descontraídas e batidas entre boom bap e trap. Roméo Elvis participa de Vrai ou faux.",
+      "highlights": [
+        "Double Hélice 2 (2017)",
+        "Double Hélice 3 (2018)"
+      ],
+      "coverQuery": "Caballero JeanJass Double Hélice 2",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Caballero+%26+JeanJass+Double+H%C3%A9lice+2+%26+3",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Caballero+%26+JeanJass+Double+H%C3%A9lice+2+%26+3",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Caballero%20%26%20JeanJass",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "fr-lomepal",
+      "artist": "Lomepal",
+      "title": "FLIP & Jeannine",
+      "year": "2017–2018",
+      "kind": "Seleção",
+      "axis": "Rap Francófono",
+      "collection": "Rap Francófono & Batidas",
+      "subgenre": "Rap Francês / Rap Melódico",
+      "tier": "A",
+      "defaultSelected": false,
+      "albumsCount": 2,
+      "estGb": 0.9,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Sugestão · França e Bélgica",
+      "description": "Rap melódico e introspectivo. Jeannine traz 1000°C com Roméo Elvis.",
+      "highlights": [
+        "FLIP (Deluxe) (2017)",
+        "Jeannine (2018)"
+      ],
+      "coverQuery": "Lomepal FLIP",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Lomepal+FLIP+%26+Jeannine",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Lomepal+FLIP+%26+Jeannine",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Lomepal",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "metal-linkin-park",
+      "artist": "Linkin Park",
+      "title": "Discografia de estúdio",
+      "year": "2000–2024",
+      "kind": "Discografia",
+      "axis": "Metal / Rock Alternativo",
+      "collection": "Metal & Rock Alternativo",
+      "subgenre": "Nu Metal / Rock Alternativo",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 8,
+      "estGb": 2.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Warner Records",
+      "description": "Os oito álbuns de estúdio, de Hybrid Theory a From Zero.",
+      "highlights": [
+        "Hybrid Theory (2000)",
+        "Meteora (2003)",
+        "Minutes to Midnight (2007)",
+        "A Thousand Suns (2010)",
+        "Living Things (2012)",
+        "The Hunting Party (2014)",
+        "One More Light (2017)",
+        "From Zero (2024)"
+      ],
+      "coverQuery": "Linkin Park Hybrid Theory",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Linkin+Park+Discografia+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Linkin+Park+Discografia+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Linkin%20Park",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "metal-linkin-park-extras",
+      "artist": "Linkin Park",
+      "title": "Ao vivo, remixes e coletâneas",
+      "year": "2002–2026",
+      "kind": "Seleção",
+      "axis": "Metal / Rock Alternativo",
+      "collection": "Metal & Rock Alternativo",
+      "subgenre": "Nu Metal / Rock Alternativo",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 12,
+      "estGb": 5.7,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Warner Records",
+      "description": "Remixes, discos ao vivo, colaboração com JAY-Z, demos, a coletânea Papercuts e as edições expandidas de Hybrid Theory, Meteora e From Zero.",
+      "highlights": [
+        "Reanimation (2002)",
+        "Live in Texas (2003)",
+        "Collision Course (JAY-Z & Linkin Park, 2004)",
+        "Road to Revolution: Live at Milton Keynes (2008)",
+        "Recharged (2013)",
+        "One More Light Live (2017)",
+        "Hybrid Theory (20th Anniversary Edition) (2020)",
+        "Meteora (20th Anniversary Edition) (2023)",
+        "Lost Demos (2023)",
+        "Papercuts (2024)",
+        "From Zero (Deluxe Edition) (2025)",
+        "UNSHATTER Film Soundtrack (Live in São Paulo) (2026)"
+      ],
+      "coverQuery": "Linkin Park Reanimation",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Linkin+Park+Ao+vivo%2C+remixes+e+colet%C3%A2neas",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Linkin+Park+Ao+vivo%2C+remixes+e+colet%C3%A2neas",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Linkin%20Park",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "metal-system-of-a-down",
+      "artist": "System of a Down",
+      "title": "Discografia de estúdio",
+      "year": "1998–2005",
+      "kind": "Discografia",
+      "axis": "Metal / Rock Alternativo",
+      "collection": "Metal & Rock Alternativo",
+      "subgenre": "Metal Alternativo / Nu Metal",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 5,
+      "estGb": 1.6,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · American Recordings",
+      "description": "Os cinco álbuns de estúdio, incluindo o par Mezmerize e Hypnotize.",
+      "highlights": [
+        "System of a Down (1998)",
+        "Toxicity (2001)",
+        "Steal This Album! (2002)",
+        "Mezmerize (2005)",
+        "Hypnotize (2005)"
+      ],
+      "coverQuery": "System of a Down Toxicity",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=System+of+a+Down+Discografia+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=System+of+a+Down+Discografia+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=System%20of%20a%20Down",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "metal-system-of-a-down-single",
+      "artist": "System of a Down",
+      "title": "Protect the Land / Genocidal Humanoidz",
+      "year": "2020",
+      "kind": "Single",
+      "axis": "Metal / Rock Alternativo",
+      "collection": "Metal & Rock Alternativo",
+      "subgenre": "Metal Alternativo",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 1,
+      "estGb": 0.06,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · American Recordings",
+      "description": "Single oficial de duas faixas lançado em 2020.",
+      "highlights": [
+        "Protect the Land / Genocidal Humanoidz (2020)"
+      ],
+      "coverQuery": "System of a Down Protect the Land / Genocidal Humanoidz",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=System+of+a+Down+Protect+the+Land+%2F+Genocidal+Humanoidz",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=System+of+a+Down+Protect+the+Land+%2F+Genocidal+Humanoidz",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=System%20of%20a%20Down",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "metal-slipknot",
+      "artist": "Slipknot",
+      "title": "Discografia de estúdio",
+      "year": "1999–2022",
+      "kind": "Discografia",
+      "axis": "Metal / Rock Alternativo",
+      "collection": "Metal & Rock Alternativo",
+      "subgenre": "Nu Metal / Metal Alternativo",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 7,
+      "estGb": 3.4,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Roadrunner Records",
+      "description": "Os sete álbuns de estúdio, do homônimo de 1999 a The End, So Far.",
+      "highlights": [
+        "Slipknot (1999)",
+        "Iowa (2001)",
+        "Vol. 3: (The Subliminal Verses) (2004)",
+        "All Hope Is Gone (2008)",
+        ".5: The Gray Chapter (2014)",
+        "We Are Not Your Kind (2019)",
+        "The End, So Far (2022)"
+      ],
+      "coverQuery": "Slipknot Slipknot",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Slipknot+Discografia+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Slipknot+Discografia+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Slipknot",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "metal-slipknot-extras",
+      "artist": "Slipknot",
+      "title": "Demos, ao vivo e coletâneas",
+      "year": "1996–2026",
+      "kind": "Seleção",
+      "axis": "Metal / Rock Alternativo",
+      "collection": "Metal & Rock Alternativo",
+      "subgenre": "Nu Metal / Metal Alternativo",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 7,
+      "estGb": 3.5,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Discografia complementar",
+      "description": "O demo independente de 1996, registros ao vivo, Antennas to Hell, o EP Adderall e o single Arsenal.",
+      "highlights": [
+        "Mate. Feed. Kill. Repeat. (1996)",
+        "9.0: Live (2005)",
+        "Antennas to Hell (2012)",
+        "Day of the Gusano (2017)",
+        "Adderall (2023)",
+        "Slipknot (25th Anniversary Edition) (2025)",
+        "Arsenal (2026)"
+      ],
+      "coverQuery": "Slipknot 9.0 Live",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Slipknot+Demos%2C+ao+vivo+e+colet%C3%A2neas",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Slipknot+Demos%2C+ao+vivo+e+colet%C3%A2neas",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Slipknot",
+          "kind": "store"
+        }
+      ]
+    }
+  ]
+}

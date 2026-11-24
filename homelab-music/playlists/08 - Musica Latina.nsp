@@ -1,0 +1,32 @@
+{
+  "name": "Música Latina",
+  "comment": "Salsa, Bachata, Cumbia, Latin Jazz, Reggaeton e Pop Latino",
+  "any": [
+    {
+      "contains": {
+        "genre": "Latin"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Salsa"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Bachata"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Cumbia"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Reggaeton"
+      }
+    }
+  ],
+  "sort": "random"
+}

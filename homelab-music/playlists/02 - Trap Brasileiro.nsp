@@ -1,0 +1,18 @@
+{
+  "name": "Trap Brasileiro",
+  "comment": "Trap BR (antigas e novas)",
+  "any": [
+    {
+      "contains": {
+        "genre": "Trap"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Brazilian Trap"
+      }
+    }
+  ],
+  "sort": "dateAdded",
+  "order": "desc"
+}

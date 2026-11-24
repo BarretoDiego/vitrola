@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Discoteca</title>
+  <meta name="application-name" content="Discoteca" />
+  <meta name="apple-mobile-web-app-title" content="Discoteca" />
+  <meta name="theme-color" content="#171424" />
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+  <link rel="icon" href="/favicon.ico?v=1" sizes="any" />
+  <link rel="icon" href="/icons/discoteca-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/icons/discoteca-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    {
+      let preference;
+      try {
+        preference = localStorage.getItem("discoteca_color_preference");
+      } catch {}
+      const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = preference === "light" || preference === "dark"
+        ? preference
+        : dark ? "dark" : "light";
+    }
+  </script>
+  <link rel="stylesheet" href="/styles.css?v=pwa-14" />
+</head>
+<body>
+  <div class="workspace">
+    <!-- LEFT NAVIGATION RAIL -->
+    <aside class="left-rail" id="left-rail" aria-label="Navegação">
+      <div class="rail-scroll">
+        <div class="brand-lockup">
+          <div class="brand-wave" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div>
+            <div class="brand-name">Discoteca</div>
+            <div class="brand-tag">Música &amp; Áudio Lossless</div>
+          </div>
+          <button class="circle-btn mobile-only rail-close" id="btn-close-menu" aria-label="Fechar navegação">×</button>
+        </div>
+
+        <nav class="primary-nav" aria-label="Discoteca">
+          <button class="nav-link active" data-mode="crate" data-preset="all" aria-pressed="true" onclick="openNavMode('crate','all',this)">
+            <span class="ico" aria-hidden="true">⌂</span><span>Início</span>
+          </button>
+          <button class="nav-link" data-mode="crate" data-preset="discographies" onclick="openNavMode('crate','discographies',this)">
+            <span class="ico">◎</span><span>Discografias</span><span class="cnt" id="nav-cnt-discographies">—</span>
+          </button>
+          <button class="nav-link" id="nav-albums" data-mode="crate" onclick="openCatalog('grid', this)">
+            <span class="ico" aria-hidden="true">◉</span><span>Álbuns</span>
+          </button>
+          <button class="nav-link" id="nav-artists" data-mode="crate" onclick="openCatalog('list', this)">
+            <span class="ico" aria-hidden="true">♙</span><span>Artistas</span>
+          </button>
+          <button class="nav-link" data-mode="tracks" onclick="openNavMode('tracks',null,this)">
+            <span class="ico" aria-hidden="true">♫</span><span>Músicas</span>
+          </button>
+          <button class="nav-link" data-mode="radios" onclick="openNavMode('radios',null,this)">
+            <span class="ico">◉</span><span>Rádios</span><span class="cnt" id="badge-radios">—</span>
+          </button>
+          <button class="nav-link" data-mode="podcasts" onclick="openNavMode('podcasts',null,this)">
+            <span class="ico">♫</span><span>Podcasts</span><span class="cnt" id="badge-podcasts">—</span>
+          </button>
+          <button class="nav-link" id="nav-offline" type="button" data-mode="offline" onclick="openNavMode('offline',null,this)" aria-pressed="false">
+            <span class="ico" aria-hidden="true">↓</span><span>Offline</span><span class="cnt" id="badge-offline" hidden></span>
+          </button>
+          <div class="nav-collection" role="group" aria-label="Minha coleção">
+            <div class="rail-title">Minha coleção</div>
+            <button class="nav-link" data-mode="crate" data-preset="selected" onclick="openNavMode('crate','selected',this)">
+              <span class="ico" aria-hidden="true">♥</span><span>Minha Lista</span><span class="cnt" id="nav-cnt-sel">—</span>
+            </button>
+            <button class="nav-link" data-mode="playlists" onclick="openNavMode('playlists',null,this)">
+              <span class="ico" aria-hidden="true">≡</span><span>Playlists</span>
+            </button>
+            <button class="nav-link" data-mode="crate" data-preset="saved" onclick="openNavMode('crate','saved',this)">
+              <span class="ico" aria-hidden="true">↓</span><span>Salvos</span><span class="cnt" id="nav-cnt-saved">—</span>
+            </button>
+          </div>
+          <button class="nav-link" id="nav-settings" data-mode="settings" type="button" onclick="openSettings()">
+            <span class="ico" aria-hidden="true">⚙</span><span>Ajustes</span>
+          </button>
+        </nav>
+
+        <div class="rail-section">
+          <div class="rail-title">Coleções do catálogo</div>
+          <div class="rail-items" id="filter-collection"></div>
+        </div>
+
+        <div class="rail-section">
+          <div class="rail-title">Status no Servidor</div>
+          <div class="rail-items" id="filter-status"></div>
+        </div>
+
+        <div class="rail-bottom">
+          <div class="rail-title">Homelab</div>
+          <div class="eco-links">
+            <a href="https://homelab.sua-tailnet.ts.net:8470" target="_blank">▶ Navidrome</a>
+            <a href="https://homelab.sua-tailnet.ts.net:8471" target="_blank">📀 Lidarr</a>
+            <a href="https://homelab.sua-tailnet.ts.net:8474" target="_blank">⬇ Importer</a>
+            <a href="https://homelab.sua-tailnet.ts.net:8473" target="_blank">📁 Arquivos</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE -->
+    <div class="center-col">
+      <!-- Top Search & Theme Header -->
+      <header class="top-bar">
+        <div class="top-left">
+          <button class="circle-btn mobile-only" id="btn-menu" aria-label="Abrir navegação" aria-controls="left-rail" aria-expanded="false">☰</button>
+          <div class="search-pill">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input type="search" id="search-input" aria-label="Buscar artista, álbum ou estilo" aria-keyshortcuts="Meta+K Control+K" placeholder="Buscar" />
+            <kbd id="search-shortcut" aria-hidden="true">⌘K</kbd>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <button class="soft-btn btn-catalog-filters" type="button" aria-controls="catalog-filters" onclick="openCatalog()">Filtros</button>
+          <button class="circle-btn mobile-inspector-btn" id="btn-open-inspector" aria-label="Abrir resumo da biblioteca" aria-controls="right-panel" aria-expanded="false">ⓘ</button>
+          <button class="circle-btn" id="settings" type="button" aria-label="Ajustes da Discoteca" title="Ajustes da Discoteca">⚙</button>
+        </div>
+      </header>
+
+      <main class="main-scroll">
+        <!-- CRATE / DISCOGRAPHY VIEW -->
+        <div id="view-crate">
+          <div class="home-dashboard" id="home-dashboard" hidden>
+            <div class="home-header">
+              <div class="home-intro">
+                <h1>Sua Discoteca</h1>
+                <p>Músicas, rádios e podcasts da sua biblioteca.</p>
+              </div>
+              <div class="home-metrics" id="home-metrics"></div>
+            </div>
+            <div class="home-feature-grid">
+              <!-- Featured Spotlight Banner (Carousel) -->
+              <section class="spotlight" id="spotlight" aria-label="Destaques da biblioteca">
+                <div class="spotlight-bg" id="spot-bg"></div>
+
+                <div class="spotlight-inner">
+                  <div class="spot-copy">
+                    <span class="spot-badge" id="spot-badge">Em destaque</span>
+                    <h2 id="spot-title" aria-live="polite">Discoteca</h2>
+                    <p class="spot-meta" id="spot-meta"></p>
+                    <p class="spot-desc" id="spot-desc"></p>
+                    <div class="spot-actions">
+                      <button class="spot-play-btn" id="spot-play" disabled>▶ Ouvir prévia</button>
+                      <button class="spot-ghost-btn" id="spot-focus" disabled>Ver discografia</button>
+                      <button class="spot-icon-btn" id="spot-like" aria-label="Na minha lista" aria-pressed="false" disabled>♡</button>
+                    </div>
+                  </div>
+
+                  <div class="spot-art-wrap" aria-hidden="true">
+                    <div class="spot-cover" id="spot-cover"></div>
+                  </div>
+                  <div class="spot-controls" role="group" aria-label="Navegação dos destaques" hidden>
+                    <div class="spot-dots" id="spot-dots"></div>
+                    <div class="spot-arrows">
+                      <button class="spot-arrow left" type="button" onclick="stepSpotlight(-1)" aria-label="Anterior"></button>
+                      <button class="spot-arrow right" type="button" onclick="stepSpotlight(1)" aria-label="Próximo"></button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="home-panel home-listening" aria-labelledby="home-listening-title">
+                <h2 id="home-listening-title">Continue ouvindo</h2>
+                <div id="home-resume"></div>
+                <div class="home-next-block">
+                  <h3>Próximas audições</h3>
+                  <div id="home-next"></div>
+                </div>
+              </section>
+            </div>
+
+            <section class="home-discover" data-reveal aria-labelledby="home-discover-title">
+              <div class="home-section-head">
+                <h2 id="home-discover-title">Descobrir na biblioteca</h2>
+                <div class="home-discover-nav" role="group" aria-label="Explorar catálogo">
+                  <button class="soft-btn" type="button" onclick="openCatalog('discog')">Discografias</button>
+                  <button class="soft-btn" type="button" onclick="openCatalog('grid')">Álbuns</button>
+                  <button class="soft-btn" type="button" onclick="openCatalog('list')">Artistas</button>
+                </div>
+              </div>
+              <div class="home-shelf-grid">
+                <section class="home-panel home-artists">
+                  <div class="home-panel-head">
+                    <h3>Artistas em destaque</h3>
+                    <button class="home-link" type="button" onclick="openCatalog('list')">Ver artistas <span aria-hidden="true">→</span></button>
+                  </div>
+                  <div class="home-shelf" id="home-artists"></div>
+                </section>
+                <section class="home-panel home-albums">
+                  <div class="home-panel-head">
+                    <h3>Álbuns da curadoria</h3>
+                    <button class="home-link" type="button" onclick="openCatalog('grid')">Ver álbuns <span aria-hidden="true">→</span></button>
+                  </div>
+                  <div class="home-shelf" id="home-albums"></div>
+                </section>
+              </div>
+            </section>
+            <div class="home-shortcuts" id="home-shortcuts" data-reveal></div>
+          </div>
+
+          <div class="section-head catalog-head collection-page-head" id="catalog-heading">
+            <div>
+              <h2 id="section-title" tabindex="-1">Discoteca</h2>
+              <span class="section-sub" id="section-sub" aria-live="polite">Carregando…</span>
+            </div>
+            <div class="view-controls">
+              <select id="sort-select" aria-label="Ordenar">
+                <option value="order">Curadoria</option>
+                <option value="artist">Artista A–Z</option>
+                <option value="status">Salvos primeiro</option>
+                <option value="size">Tamanho GB</option>
+              </select>
+              <div class="seg-toggle" id="catalog-view-controls" role="group" aria-label="Visualização do catálogo">
+                <button class="seg-btn active" id="btn-view-discog" onclick="setLayout('discog')" title="Por Artista → Álbuns">Discografias</button>
+                <button class="seg-btn" id="btn-view-grid" onclick="setLayout('grid')" title="Grade de Álbuns">Álbuns</button>
+                <button class="seg-btn" id="btn-view-list" onclick="setLayout('list')" title="Lista">Lista</button>
+              </div>
+              <div class="seg-toggle" id="artist-view-controls" role="group" aria-label="Visualização de artistas" hidden>
+                <button type="button" class="seg-btn" data-artist-view="grid" aria-pressed="false">Grade</button>
+                <button type="button" class="seg-btn active" data-artist-view="list" aria-pressed="true">Lista</button>
+              </div>
+            </div>
+          </div>
+          <details class="catalog-filters" id="catalog-filters" open hidden>
+            <summary class="catalog-filter-toggle">
+              Filtros da biblioteca <span id="catalog-filter-count" hidden></span>
+            </summary>
+            <div class="filter-strip">
+              <div class="genre-pills" id="genre-pills" role="group" aria-label="Estilos"></div>
+              <div class="quick-filter-pills" id="seg-selection" role="group" aria-label="Minha lista">
+                <button class="qf active" data-sel="all" aria-pressed="true" onclick="setSelection('all')">Todos</button>
+                <button class="qf" data-sel="selected" aria-pressed="false" onclick="setSelection('selected')">Na lista</button>
+                <button class="qf" data-sel="unselected" aria-pressed="false" onclick="setSelection('unselected')">Sugestões</button>
+              </div>
+              <button class="soft-btn" id="btn-clear-filters" type="button" hidden>Limpar filtros</button>
+            </div>
+          </details>
+
+          <div class="view-state" id="catalog-error" hidden>
+            <p role="status">Não foi possível carregar a biblioteca do homelab.</p>
+            <button class="soft-btn" id="btn-retry-catalog" type="button">Tentar novamente</button>
+          </div>
+
+          <section id="catalog-container"></section>
+        </div>
+
+        <section id="view-offline" class="hidden" aria-labelledby="offline-heading">
+          <div class="section-head collection-page-head">
+            <div>
+              <h2 id="offline-heading" tabindex="-1">Offline neste dispositivo</h2>
+              <p class="section-sub" id="offline-summary"></p>
+            </div>
+            <label class="soft-btn offline-file-picker">
+              Importar arquivos
+              <input id="offline-import" type="file" accept="audio/*,.flac,.alac,.m4a,.m4b,.wav,.mp3,.ogg,.opus,.aac,.aiff" multiple aria-label="Importar arquivos de áudio para uso offline" />
+            </label>
+          </div>
+          <p id="offline-message" class="section-sub" role="status" hidden></p>
+          <div class="view-state" id="offline-empty" hidden>
+            <p>Salve uma faixa ou episódio para ouvir aqui sem conexão.</p>
+            <button class="soft-btn" type="button" onclick="openCollection('podcasts')">Explorar podcasts</button>
+          </div>
+          <ul class="offline-tracks" id="offline-tracks"></ul>
+        </section>
+
+        <section id="view-tracks" class="hidden" aria-labelledby="tracks-heading">
+          <div class="section-head collection-page-head track-heading">
+            <div>
+              <h2 id="tracks-heading" tabindex="-1">Músicas</h2>
+              <p class="section-sub" id="tracks-summary" role="status"></p>
+            </div>
+            <div class="seg-toggle" role="group" aria-label="Origem das faixas">
+              <button type="button" class="seg-btn active" data-track-source="catalog" aria-pressed="true">Catálogo</button>
+              <button type="button" class="seg-btn" data-track-source="library" aria-pressed="false">No Homelab</button>
+            </div>
+          </div>
+          <div class="track-toolbar">
+            <p id="track-album-filter" hidden>
+              <span id="track-album-name"></span>
+              <button type="button" class="soft-btn" id="track-album-clear">Ver todas</button>
+            </p>
+            <label class="track-sort">
+              <span>Ordenar</span>
+              <select id="track-sort">
+                <option value="artist">Artista</option>
+                <option value="title">Faixa</option>
+                <option value="album">Álbum</option>
+                <option value="year">Ano</option>
+              </select>
+            </label>
+          </div>
+          <div class="view-state" id="tracks-notice" hidden>
+            <p></p>
+            <button type="button" class="soft-btn" id="tracks-retry" hidden>Tentar novamente</button>
+          </div>
+          <div class="track-sheet" id="track-sheet" hidden>
+            <table class="track-table">
+              <thead>
+                <tr><th scope="col">Faixa</th><th scope="col">Artista</th><th scope="col">Álbum</th><th scope="col">Ano</th><th scope="col">Duração</th><th scope="col">Tamanho</th></tr>
+              </thead>
+              <tbody id="track-rows"></tbody>
+            </table>
+          </div>
+          <nav class="track-pages" id="track-pages" aria-label="Páginas de músicas" hidden>
+            <button class="soft-btn" type="button" id="tracks-prev">Anterior</button>
+            <span id="tracks-page"></span>
+            <button class="soft-btn" type="button" id="tracks-next">Próxima</button>
+          </nav>
+        </section>
+
+        <section id="view-playlists" class="hidden" aria-labelledby="playlists-heading">
+          <div class="section-head collection-page-head">
+            <div>
+              <h2 id="playlists-heading">Playlists</h2>
+              <p class="section-sub playlists-status" id="playlists-status" role="status"></p>
+            </div>
+            <button class="soft-btn accent" id="playlist-create" type="button">Nova playlist</button>
+          </div>
+          <button class="soft-btn" id="playlists-retry" type="button" hidden>Tentar novamente</button>
+          <div class="playlist-grid" id="playlist-grid" role="group" aria-label="Suas playlists"></div>
+          <section class="playlist-selected" id="playlist-selected" aria-labelledby="playlist-name" hidden>
+            <div class="playlist-selected-head">
+              <div>
+                <h3 id="playlist-name" tabindex="-1"></h3>
+                <p id="playlist-description"></p>
+              </div>
+              <div class="playlist-actions">
+                <button class="soft-btn" id="playlist-edit" type="button">Editar</button>
+                <button class="soft-btn accent" id="playlist-find" type="button">Adicionar faixas</button>
+              </div>
+            </div>
+            <p class="playlist-metadata" id="playlist-metadata"></p>
+            <ol class="playlist-tracks" id="playlist-tracks"></ol>
+          </section>
+        </section>
+
+        <!-- RADIOS VIEW -->
+        <div id="view-radios" class="hidden">
+          <div class="section-head collection-page-head">
+            <div>
+              <h2>Rádios ao vivo</h2>
+              <span class="section-sub" id="radios-summary" role="status"></span>
+            </div>
+            <button class="soft-btn" id="btn-refresh-radios" type="button" onclick="loadRadios()">Atualizar estações</button>
+          </div>
+          <div id="radios-grid" class="radio-grid"></div>
+        </div>
+
+        <!-- PODCASTS VIEW -->
+        <div id="view-podcasts" class="hidden">
+          <div class="section-head collection-page-head">
+            <div>
+              <h2 tabindex="-1">Podcasts</h2>
+              <span class="section-sub" id="podcasts-summary"></span>
+            </div>
+            <a class="soft-btn" href="https://homelab.sua-tailnet.ts.net:8470" target="_blank" rel="noopener noreferrer">Ouvir no Navidrome <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="view-state" id="podcasts-notice" hidden>
+            <p role="status"></p>
+            <button class="soft-btn" type="button" onclick="loadPodcasts()" hidden>Tentar novamente</button>
+          </div>
+          <div id="podcasts-grid" class="podcast-grid" role="group" aria-label="Programas"></div>
+          <section class="podcast-card podcast-episodes" id="podcast-episodes" aria-labelledby="podcast-episodes-heading" hidden>
+            <div class="podcast-episodes-head">
+              <div>
+                <h3 id="podcast-episodes-heading">Episódios</h3>
+                <p id="podcast-program-name"></p>
+              </div>
+              <input id="podcast-search" type="search" aria-label="Buscar episódios neste programa" placeholder="Buscar título ou número" />
+            </div>
+            <p class="podcast-feedback" id="podcast-feedback" role="status" hidden></p>
+            <div id="podcast-episodes-body"></div>
+            <nav class="podcast-pagination" aria-label="Páginas de episódios" hidden>
+              <button type="button" class="soft-btn" id="podcast-prev">Anterior</button>
+              <span id="podcast-page-label" aria-live="polite"></span>
+              <button type="button" class="soft-btn" id="podcast-next">Próxima</button>
+            </nav>
+          </section>
+        </div>
+
+        <section class="settings-page hidden" id="view-settings" aria-labelledby="settings-heading">
+          <header class="settings-hero">
+            <button class="settings-back" id="settings-back" type="button"><span aria-hidden="true">‹</span> Voltar</button>
+            <h1 id="settings-heading" tabindex="-1">Ajustes</h1>
+            <p>Aparência, reprodução e instalação da Discoteca.</p>
+          </header>
+
+          <section class="home-panel settings-card" aria-labelledby="settings-appearance">
+            <div class="settings-row">
+              <div class="settings-copy">
+                <h2 id="settings-appearance">Aparência</h2>
+                <p id="settings-color-label">Modo de cor</p>
+              </div>
+              <div class="theme-switcher" role="group" aria-labelledby="settings-color-label">
+                <button class="theme-btn active" type="button" data-t="auto" aria-pressed="true" onclick="setTheme('auto')">Automático</button>
+                <button class="theme-btn" type="button" data-t="light" aria-pressed="false" onclick="setTheme('light')">Claro</button>
+                <button class="theme-btn" type="button" data-t="dark" aria-pressed="false" onclick="setTheme('dark')">Escuro</button>
+              </div>
+            </div>
+            <div class="settings-scenes">
+              <h3 id="settings-art">Arte decorativa</h3>
+              <div class="settings-scene-grid" role="group" aria-labelledby="settings-art">
+                <button class="settings-choice settings-scene" type="button" data-scene="horizonte" aria-pressed="true">
+                  <img src="/scenery/horizonte.svg?v=2" alt="" width="408" height="102" loading="lazy" decoding="async" />
+                  <span class="settings-choice-title">Horizonte Rosa</span>
+                </button>
+                <button class="settings-choice settings-scene" type="button" data-scene="aurora" aria-pressed="false">
+                  <img src="/scenery/aurora.svg?v=2" alt="" width="408" height="102" loading="lazy" decoding="async" />
+                  <span class="settings-choice-title">Aurora Polar</span>
+                </button>
+                <button class="settings-choice settings-scene" type="button" data-scene="atlantico" aria-pressed="false">
+                  <img src="/scenery/atlantico.svg?v=2" alt="" width="408" height="102" loading="lazy" decoding="async" />
+                  <span class="settings-choice-title">Atlântico</span>
+                </button>
+                <button class="settings-choice settings-scene" type="button" data-scene="metropole" aria-pressed="false">
+                  <img src="/scenery/metropole.svg?v=2" alt="" width="408" height="102" loading="lazy" decoding="async" />
+                  <span class="settings-choice-title">Metrópole</span>
+                </button>
+                <button class="settings-choice settings-scene" type="button" data-scene="jardim" aria-pressed="false">
+                  <img src="/scenery/jardim.svg?v=2" alt="" width="408" height="102" loading="lazy" decoding="async" />
+                  <span class="settings-choice-title">Jardim Lunar</span>
+                </button>
+                <button class="settings-choice settings-scene" type="button" data-scene="cobre" aria-pressed="false">
+                  <img src="/scenery/cobre.svg?v=2" alt="" width="408" height="102" loading="lazy" decoding="async" />
+                  <span class="settings-choice-title">Deserto de Cobre</span>
+                </button>
+                <button class="settings-choice settings-scene" type="button" data-scene="sintonia" aria-pressed="false">
+                  <img src="/scenery/sintonia.svg?v=2" alt="" width="408" height="102" loading="lazy" decoding="async" />
+                  <span class="settings-choice-title">Sintonia FM</span>
+                </button>
+                <button class="settings-choice settings-scene" type="button" data-scene="orbita" aria-pressed="false">
+                  <img src="/scenery/orbita.svg?v=2" alt="" width="408" height="102" loading="lazy" decoding="async" />
+                  <span class="settings-choice-title">Órbita</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="home-panel settings-card" aria-labelledby="settings-playback">
+            <div class="settings-copy">
+              <h2 id="settings-playback">Reprodução</h2>
+              <p id="settings-waveform-label">Forma de onda do player</p>
+            </div>
+            <div class="settings-waveforms" id="waveform-mode" role="group" aria-labelledby="settings-waveform-label">
+              <button class="settings-choice" type="button" data-waveform-mode="fixed" aria-pressed="true">
+                <span class="settings-wave-sample" aria-hidden="true"><svg viewBox="0 0 104 26" fill="none"><path d="M4 10v6m8-10v14m8-11v8m8-14v20m8-16v12m8-16v20m8-19v18m8-14v10m8-8v6m8-9v12m8-14v16m8-12v8m8-6v4"/></svg></span>
+                <span class="settings-choice-title">Fixa</span><span>Mostra o progresso e permite escolher um trecho.</span>
+              </button>
+              <button class="settings-choice" type="button" data-waveform-mode="animated" aria-pressed="false">
+                <span class="settings-wave-sample" aria-hidden="true"><svg viewBox="0 0 104 26" fill="none"><path d="M4 12v2m8-5v8m8-12v16m8-20v24m8-18v12m8-9v6m8-10v14m8-18v22m8-17v12m8-9v6m8-4v2m8-5v8m8-7v6"/></svg></span>
+                <span class="settings-choice-title">Animada</span><span>Reage ao som que está tocando, quando disponível.</span>
+              </button>
+            </div>
+            <p id="waveform-source-status" class="settings-feedback" role="status" hidden></p>
+          </section>
+
+          <section class="home-panel settings-card" id="settings-install-card" aria-labelledby="settings-install-title" hidden>
+            <div class="settings-row">
+              <div class="settings-copy">
+                <h2 id="settings-install-title">Aplicativo</h2>
+                <p>Abra a Discoteca pelo Dock ou pela tela inicial do aparelho.</p>
+              </div>
+              <button class="soft-btn accent" id="pwa-install" type="button" aria-haspopup="dialog" hidden>Instalar Discoteca</button>
+              <span class="settings-installed" id="settings-installed" hidden>Instalado</span>
+            </div>
+          </section>
+
+          <details class="home-panel settings-card settings-advanced" id="settings-advanced">
+            <summary><span>Avançado</span><span class="settings-chevron" aria-hidden="true"></span></summary>
+            <div class="settings-advanced-body">
+              <div class="settings-row">
+                <div class="settings-copy"><h3>Arquivos da biblioteca</h3><p>Confira os arquivos disponíveis no homelab.</p></div>
+                <button class="soft-btn" id="btn-scan" type="button" aria-describedby="scan-status">Conferir arquivos</button>
+              </div>
+              <p class="settings-feedback" id="scan-status" role="status"></p>
+              <div class="settings-row">
+                <div class="settings-copy"><h3>Lidarr</h3><p>Envie as discografias selecionadas para o Lidarr.</p></div>
+                <button class="soft-btn" id="btn-lidarr" type="button" aria-describedby="lidarr-status">Sincronizar com Lidarr</button>
+              </div>
+              <p class="settings-feedback" id="lidarr-status" role="status"></p>
+              <div class="settings-row">
+                <div class="settings-copy"><h3>Pareamento de aparelhos</h3><p>Gere o QR no terminal do homelab e aprove o código mostrado no aparelho.</p></div>
+                <button class="soft-btn" id="settings-copy-pair" type="button" aria-describedby="settings-pair-status">Copiar comando</button>
+              </div>
+              <code class="settings-command" id="settings-pair-command">cd ~/homelab/music &amp;&amp; python3 scripts/discoteca-companion.py server-pair</code>
+              <p class="settings-feedback" id="settings-pair-status" role="status"></p>
+            </div>
+          </details>
+        </section>
+      </main>
+    </div>
+
+    <!-- RIGHT PERSISTENT INSPECTOR COLUMN -->
+    <aside class="right-panel" id="right-panel" data-inspector-view="library" aria-label="Detalhes e biblioteca">
+      <div class="inspector-toolbar">
+        <button class="close-inspector" id="btn-close-inspector" type="button">
+          <span aria-hidden="true">×</span> Fechar painel
+        </button>
+      </div>
+
+      <!-- Focused Album / Artist Card -->
+      <section class="panel-card inspector-card" id="inspector-card" hidden>
+        <div class="panel-card-head">
+          <button class="inspector-back" id="inspector-back" type="button"><span aria-hidden="true">‹</span> Biblioteca</button>
+          <div class="insp-tabs" role="group" aria-label="Detalhes do registro">
+            <button class="it-btn active" type="button" data-tab="info" aria-pressed="true" aria-controls="insp-tab-info" onclick="setInspectorTab('info')">Sobre</button>
+            <button class="it-btn" type="button" data-tab="files" aria-pressed="false" aria-controls="insp-tab-files" onclick="setInspectorTab('files')">Arquivos</button>
+            <button class="it-btn" type="button" data-tab="activity" aria-pressed="false" aria-controls="insp-tab-activity" onclick="setInspectorTab('activity')">Fila <span class="tiny-dot hidden" id="jobs-dot"></span></button>
+          </div>
+        </div>
+
+        <!-- TAB: INFO -->
+        <div id="insp-tab-info" class="insp-body">
+          <div class="insp-hero">
+            <div class="insp-cover" id="d-cover"></div>
+            <div class="insp-head-meta">
+              <span class="insp-kicker" id="d-eyebrow"></span>
+              <h3 id="d-title">Selecione um disco</h3>
+              <p id="d-artist"></p>
+              <div class="insp-quick-btns">
+                <button class="mini-play" id="btn-d-preview">▶ Prévia</button>
+                <button class="mini-inc-pill" id="btn-d-selected">✓ Na lista</button>
+                <button class="soft-btn" id="btn-d-tracks" type="button" hidden>Ver faixas</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="insp-status-row">
+            <label for="d-status">Status</label>
+            <select id="d-status">
+              <option value="a_baixar">A baixar</option>
+              <option value="baixando">Baixando</option>
+              <option value="salvo">Salvo no Homelab</option>
+              <option value="ouvindo">Ouvindo</option>
+              <option value="completo">Completo / Verificado</option>
+            </select>
+          </div>
+
+          <section class="album-lookup" aria-labelledby="d-lookup-title" hidden>
+            <h4 id="d-lookup-title">Onde buscar</h4>
+            <div class="insp-stores" id="d-search-links"></div>
+            <p>RuTracker e 1337x via Google.</p>
+          </section>
+
+          <div class="insp-subhead" id="d-discography-context" hidden>Sobre a discografia</div>
+          <p class="insp-desc" id="d-desc"></p>
+
+          <dl class="insp-specs" id="d-meta-grid"></dl>
+
+          <div class="insp-subhead">Lojas de música</div>
+          <div class="insp-stores" id="d-sources"></div>
+
+          <details class="insp-notes">
+            <summary>Notas pessoais</summary>
+            <textarea id="d-notes" rows="2" aria-label="Notas pessoais" placeholder="Edição preferida, faixas favoritas…"></textarea>
+            <div class="insp-notes-foot">
+              <span class="save-ok" id="d-notes-msg"></span>
+              <button class="soft-btn small" id="btn-save-notes">Salvar notas</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- TAB: FILES & UPLOAD -->
+        <div id="insp-tab-files" class="insp-body hidden">
+          <div class="insp-subhead">Arquivos do artista no homelab</div>
+          <div id="d-local-files"></div>
+
+          <div class="insp-subhead">Enviar FLAC / ZIP para este registro</div>
+          <div class="upload-zone">
+            <input type="file" id="d-upload-file" multiple accept=".flac,.alac,.wav,.mp3,.m4a,.ogg,.opus,.zip" />
+            <button class="soft-btn accent full" id="btn-d-upload">⬆ Subir para Beets + Navidrome</button>
+            <div class="or-sep">ou link direto da compra</div>
+            <div class="url-row">
+              <input type="url" id="d-direct-url" placeholder="https://... (.zip / .flac)" />
+              <button class="soft-btn" id="btn-d-direct">⬇</button>
+            </div>
+            <div class="save-ok" id="d-upload-msg"></div>
+          </div>
+        </div>
+
+        <!-- TAB: ACTIVITY / BEETS -->
+        <div id="insp-tab-activity" class="insp-body hidden">
+          <div class="act-top">
+            <button class="soft-btn small" id="btn-enrich">✦ Auditar capas</button>
+            <button class="soft-btn small" id="btn-trigger-import">⚡ Importar Inbox</button>
+          </div>
+          <div id="jobs-list" class="jobs-list"></div>
+          <pre id="import-log" class="beets-log"></pre>
+        </div>
+      </section>
+
+      <div class="library-overview" id="library-overview">
+        <section class="panel-card stats-card" id="library-summary" aria-labelledby="library-summary-title">
+          <h2 class="panel-title" id="library-summary-title" tabindex="-1">Minha biblioteca</h2>
+          <div class="library-actions">
+            <button class="library-action" type="button" data-library-view="selected">
+              <span>Minha lista</span><strong id="kpi-selected">—</strong><span aria-hidden="true">›</span>
+            </button>
+            <button class="library-action" type="button" data-library-view="saved">
+              <span>Salvos</span><strong id="kpi-saved">—</strong><span aria-hidden="true">›</span>
+            </button>
+          </div>
+          <p class="library-context" id="kpi-albums"></p>
+        </section>
+
+        <section class="panel-card storage-card" id="disk-meter" aria-labelledby="storage-title">
+          <h2 class="panel-title" id="storage-title">Armazenamento</h2>
+          <div class="storage-summary">
+            <div class="storage-ring">
+              <strong id="kpi-disk-used">—</strong>
+              <span>ocupado</span>
+            </div>
+            <div class="storage-details">
+              <p id="kpi-disk-tracks">Consultando faixas…</p>
+              <p id="kpi-disk-free">Consultando espaço livre…</p>
+              <p id="kpi-disk-status" role="status" hidden>Atualização indisponível</p>
+            </div>
+          </div>
+        </section>
+        <section class="panel-card activity-card" aria-labelledby="home-activity-title">
+          <h2 class="panel-title" id="home-activity-title">Sua atividade</h2>
+          <div id="home-activity"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+  <button class="drawer-backdrop" id="drawer-backdrop" aria-label="Fechar painel" tabindex="-1" hidden></button>
+
+  <!-- STICKY WAVEFORM AUDIO DECK -->
+  <footer class="player-bar">
+    <div class="pb-left">
+      <button class="deck-expand" id="deck-expand" type="button" aria-controls="player-view" aria-expanded="false" aria-haspopup="dialog" aria-label="Abrir player" title="Abrir player">
+        <span class="deck-expand-icon" aria-hidden="true"></span>
+      </button>
+      <div class="pb-art" id="deck-art" aria-hidden="true">
+        <span class="vinyl-disc" id="deck-disc"><span class="vinyl-label">♪</span></span>
+      </div>
+      <div class="pb-meta">
+        <div class="pb-title" id="deck-title" aria-live="polite">Sem reprodução</div>
+        <div class="pb-sub" id="deck-sub">Escolha uma faixa</div>
+      </div>
+      <button class="pb-heart hidden" id="deck-include-btn" title="Incluir / remover da lista">♥</button>
+    </div>
+
+    <div class="pb-transport">
+      <div class="pb-buttons" role="group" aria-label="Controles de reprodução">
+        <button class="pb-skip" id="deck-skip-back" type="button" aria-label="Retroceder 5 segundos" title="Retroceder 5 segundos" disabled>−5</button>
+        <button class="pb-play" id="deck-play-btn" onclick="toggleDeckPlay()" aria-label="Reproduzir" disabled>▶</button>
+        <button class="pb-skip" id="deck-skip-forward" type="button" aria-label="Avançar 5 segundos" title="Avançar 5 segundos" disabled>+5</button>
+      </div>
+      <div class="pb-progress">
+        <span class="pb-time" id="deck-cur">0:00</span>
+        <div class="waveform">
+          <canvas class="waveform-bars" id="waveform" aria-hidden="true"></canvas>
+          <span class="waveform-time" aria-hidden="true" hidden></span>
+          <input type="range" id="deck-seek" min="0" max="0" step="1" value="0" aria-label="Posição da reprodução" disabled />
+        </div>
+        <span class="pb-time" id="deck-dur">0:00</span>
+      </div>
+    </div>
+
+    <div class="pb-right">
+      <span class="pb-mode" id="deck-tag" hidden></span>
+      <div class="pb-vol">
+        <span aria-hidden="true">◖</span>
+        <input type="range" id="deck-vol" min="0" max="1" step="0.02" value="0.85" aria-label="Volume" />
+      </div>
+    </div>
+    <audio id="audio-el" preload="none"></audio>
+  </footer>
+
+  <aside class="pwa-invite" id="pwa-invite" aria-labelledby="pwa-invite-title" hidden>
+    <img class="pwa-install-icon" src="/icons/discoteca-192.png" alt="" width="48" height="48" />
+    <div class="pwa-install-copy">
+      <h2 id="pwa-invite-title">Instale a Discoteca</h2>
+      <p>Abra pelo ícone do dispositivo e ouça seus downloads offline.</p>
+    </div>
+    <div class="pwa-install-actions">
+      <button class="soft-btn" id="pwa-later" type="button">Agora não</button>
+      <button class="soft-btn pwa-install-primary" id="pwa-install-now" type="button" aria-haspopup="dialog">Instalar</button>
+    </div>
+  </aside>
+
+  <dialog class="pwa-install-help" id="pwa-install-help" aria-labelledby="pwa-install-title" aria-describedby="pwa-install-guide">
+    <img class="pwa-install-icon" src="/icons/discoteca-192.png" alt="" width="48" height="48" />
+    <h2 id="pwa-install-title">Instalar Discoteca</h2>
+    <p id="pwa-install-guide"></p>
+    <form class="pwa-install-actions" method="dialog">
+      <button class="soft-btn pwa-install-primary" type="submit" autofocus>Entendi</button>
+    </form>
+  </dialog>
+
+  <dialog class="player-view" id="player-view" data-layout="sidebar" aria-labelledby="player-view-heading">
+    <div class="player-view-surface" id="player-view-surface">
+      <header class="player-view-header">
+        <div class="player-view-heading">
+          <div class="player-lyric-disc" aria-hidden="true">
+            <span class="vinyl-disc"><span class="vinyl-label">♪</span></span>
+          </div>
+          <div class="player-view-heading-copy">
+            <h2 id="player-view-heading">Player</h2>
+            <p id="player-view-lyric-track" hidden></p>
+          </div>
+        </div>
+        <div class="player-view-window-actions">
+          <button class="player-view-window-button" id="player-view-maximize" type="button" aria-pressed="false">Maximizar</button>
+          <button class="player-view-window-button player-view-window-icon" id="player-view-close" type="button" aria-label="Minimizar player" title="Minimizar player">
+            <span aria-hidden="true">−</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="player-view-tabs" role="tablist" aria-label="Conteúdo do player">
+        <button class="player-view-tab" id="player-view-tab-playing" type="button" role="tab" data-player-tab="playing" aria-controls="player-view-playing-panel" aria-selected="true">Reprodução</button>
+        <button class="player-view-tab" id="player-view-tab-lyrics" type="button" role="tab" data-player-tab="lyrics" aria-controls="player-view-lyrics-panel" aria-selected="false" tabindex="-1">Letra</button>
+      </div>
+
+      <div class="player-view-body">
+        <section class="player-view-panel player-view-playing" id="player-view-playing-panel" role="tabpanel" aria-labelledby="player-view-tab-playing">
+          <div class="player-view-art" id="player-view-art" aria-hidden="true">
+            <div class="turntable">
+              <div class="turntable-platter"><span class="vinyl-disc"><span class="vinyl-label">♪</span></span></div>
+              <span class="turntable-rest"></span>
+              <span class="turntable-bearing"><span class="turntable-arm"></span></span>
+              <span class="turntable-switch"></span>
+            </div>
+          </div>
+
+          <div class="player-view-copy">
+            <span class="player-view-mode" id="player-view-mode" hidden></span>
+            <h3 id="player-view-title">Sem reprodução</h3>
+            <p id="player-view-sub">Escolha uma prévia, uma estação de rádio ou um arquivo de áudio.</p>
+          </div>
+
+          <div class="player-view-transport" role="group" aria-label="Controles de reprodução">
+            <button class="player-view-skip" id="player-view-back" type="button" aria-label="Retroceder 5 segundos" disabled>−5</button>
+            <button class="player-view-play" id="player-view-play" type="button" aria-label="Reproduzir" disabled>▶</button>
+            <button class="player-view-skip" id="player-view-forward" type="button" aria-label="Avançar 5 segundos" disabled>+5</button>
+          </div>
+
+          <div class="player-view-progress">
+            <div class="waveform player-view-waveform">
+              <canvas class="waveform-bars" aria-hidden="true"></canvas>
+              <span class="waveform-time" aria-hidden="true" hidden></span>
+              <input id="player-view-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Posição da reprodução" disabled />
+            </div>
+            <div class="player-view-times">
+              <span id="player-view-time">0:00</span>
+              <span id="player-view-duration">0:00</span>
+            </div>
+          </div>
+
+          <div class="player-view-file-tools">
+            <label class="player-view-file-picker">
+              <span>Abrir arquivo</span>
+              <input class="player-view-file-input" id="player-view-file" type="file" accept="audio/*,.flac,.alac,.m4a,.wav,.mp3,.ogg,.opus,.aac,.aiff" />
+            </label>
+            <p class="player-view-file-status" id="player-view-file-status" role="status"></p>
+          </div>
+        </section>
+
+        <section class="player-view-panel player-view-lyric-panel" id="player-view-lyrics-panel" role="tabpanel" aria-labelledby="player-view-tab-lyrics" hidden>
+          <div class="player-view-lyric-header">
+            <h3 id="player-view-lyrics-heading">Letra</h3>
+            <div class="player-view-lyric-actions">
+              <button class="player-view-window-button player-view-follow" id="player-view-follow" type="button" aria-pressed="true" hidden>Acompanhar</button>
+              <label class="player-view-file-picker" id="player-view-lrc-tools" hidden>
+                <span>Carregar .lrc</span>
+                <input class="player-view-file-input" id="player-view-lrc" type="file" accept=".lrc,text/plain" />
+              </label>
+            </div>
+          </div>
+          <p class="player-view-lyrics-source" id="player-view-lyrics-source" hidden></p>
+          <p class="player-view-lyrics-status" id="player-view-lyrics-status" role="status">Abra uma faixa para ver a letra, quando disponível.</p>
+          <div class="player-view-lyrics-scroll" id="player-view-lyrics-scroll" role="region" tabindex="0" aria-labelledby="player-view-lyrics-heading" hidden>
+            <div class="player-view-lyrics" id="player-view-lyrics"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="track-details" id="track-details" aria-labelledby="track-detail-title">
+    <div class="track-details-head">
+      <h2 id="track-detail-title"></h2>
+      <form method="dialog"><button class="soft-btn" type="submit" autofocus>Fechar</button></form>
+    </div>
+    <dl id="track-detail-data"></dl>
+    <div class="offline-actions">
+      <button class="soft-btn" id="track-detail-play" type="button" hidden>Ouvir</button>
+      <button class="soft-btn" id="track-detail-offline" type="button" hidden>Salvar offline</button>
+      <a class="soft-btn" id="track-detail-source" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+    <p class="section-sub" id="track-detail-feedback" role="status" hidden></p>
+    <form id="track-playlist-form" class="track-playlist-form" hidden>
+      <label for="track-playlist-choice">Playlist</label>
+      <div>
+        <select id="track-playlist-choice" required></select>
+        <button class="soft-btn" type="submit" disabled>Adicionar</button>
+      </div>
+      <p id="track-playlist-status" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog class="track-details" id="playlist-editor" aria-labelledby="playlist-editor-title">
+    <h2 id="playlist-editor-title"></h2>
+    <form id="playlist-editor-form" class="playlist-editor-form">
+      <label for="playlist-editor-name">Nome</label>
+      <input id="playlist-editor-name" maxlength="80" required autofocus />
+      <label for="playlist-editor-description">Descrição <span>(opcional)</span></label>
+      <textarea id="playlist-editor-description" maxlength="240" rows="3"></textarea>
+      <p id="playlist-editor-status" role="status"></p>
+      <div class="playlist-actions">
+        <button class="soft-btn" id="playlist-editor-cancel" type="button">Cancelar</button>
+        <button class="soft-btn accent" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/offline.js?v=pwa-14"></script>
+  <script src="/app.js?v=pwa-14"></script>
+</body>
+</html>

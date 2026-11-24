@@ -1,0 +1,32 @@
+{
+  "name": "Reggae & Reggae Brasil",
+  "comment": "Bob Marley, Ponto de Equilibrio, Maneva e Reggae",
+  "any": [
+    {
+      "contains": {
+        "artist": "Bob Marley"
+      }
+    },
+    {
+      "contains": {
+        "artist": "Ponto de Equil"
+      }
+    },
+    {
+      "contains": {
+        "artist": "Maneva"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Reggae"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Dub"
+      }
+    }
+  ],
+  "sort": "random"
+}

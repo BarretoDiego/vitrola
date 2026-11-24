@@ -1,0 +1,106 @@
+# Spotify Pessoal Lossless no Homelab
+
+Stack self-hosted rodando em `~/homelab/music` na `SelfStream HomeLab`, exposta apenas na sua tailnet via **Tailscale Serve** com HTTPS valido automatico.
+
+## Enderecos (Tailnet Only)
+
+| Servico | URL HTTPS (Tailscale) | Porta Local | Funcao |
+|---|---|---|---|
+| **Navidrome** | `https://homelab.sua-tailnet.ts.net:8470` | `127.0.0.1:4533` | Streaming Lossless (FLAC/ALAC/Hi-Res) + API OpenSubsonic + Web Player |
+| **Lidarr** | `https://homelab.sua-tailnet.ts.net:8471` | `127.0.0.1:8686` | Gerenciador de artistas, discografias e perfis de qualidade Lossless |
+| **Beets Web** | `https://homelab.sua-tailnet.ts.net:8472` | `127.0.0.1:8337` | Consulta de biblioteca e autotagger MusicBrainz + Capas + Letras + ReplayGain |
+| **FileBrowser** | `https://homelab.sua-tailnet.ts.net:8473` | `127.0.0.1:8088` | Upload direto pelo celular/Mac para `/inbox` (importado automaticamente em ate 2 min) |
+| **Music Importer** | `https://homelab.sua-tailnet.ts.net:8474` | `127.0.0.1:8474` | Busca/download FLAC no Internet Archive + download de links diretos/ZIP (Bandcamp, Qobuz Store, HDtracks) + upload mobile |
+| **Discoteca Web** | `https://homelab.sua-tailnet.ts.net:8475` | `127.0.0.1:8475` | Catalogo curado estilo "Minha biblioteca": capas reais, metadados, selecao persistente, status de download, deteccao real de arquivos FLAC e sync com Lidarr |
+
+## Curadoria musical
+
+A curadoria exclui sertanejo universitário de qualquer época e lançamentos sertanejos posteriores a 2010.
+
+## Discoteca Web e offline
+
+Abra a Discoteca Web pelo endereço HTTPS do homelab. Quando o navegador oferece instalação direta, a Discoteca mostra um convite ao entrar. Se você escolher **Agora não**, o convite volta a ficar disponível depois de sete dias. **Ajustes → Instalar Discoteca** permite instalar a qualquer momento ou ver o caminho no menu do navegador. A primeira abertura precisa de conexão para preparar a interface offline.
+
+**Salvar offline** guarda episódios e faixas disponíveis no homelab no armazenamento do navegador. Em **Offline**, é possível ouvir, buscar, exportar e remover as cópias ou importar arquivos de áudio já baixados. Os arquivos ficam nas cópias locais daquele navegador e endereço da Discoteca.
+
+Ao publicar mudanças na interface, mantenha a versão das URLs de JavaScript e CSS do HTML alinhada com a lista de ativos e a versão do cache em `discoteca/static/sw.js`. A atualização desse cache mantém as cópias de áudio.
+
+## Podcasts no homelab
+
+A aba Podcasts lista o histórico público de NerdCast, NerdTech, Caneca de Mamicas, Desce a Letra Show e Matando Robôs Gigantes (MRG). O recorte do Jovem Nerd inclui NerdCast RPG e especiais e é feito por programa, independente de quem participa. Use a busca por título ou número. **Baixar no homelab** coloca o áudio na fila. Quando o episódio estiver pronto, use **Ouvir** para streaming pelo homelab ou **Salvar offline** na web para guardar uma cópia na Discoteca. **Exportar** salva um arquivo fora do aplicativo. No Android, a cópia offline aparece em **Downloads**.
+
+O worker usa os feeds oficiais do Jovem Nerd e do MRG e prioriza o YouTube oficial para o Desce a Letra Show, com o feed de áudio como alternativa quando disponível. O timer `homelab-podcast-sync.timer` atualiza o índice a cada duas horas e pré-baixa até 15 episódios recentes de cada programa. Os arquivos já salvos permanecem na biblioteca e o Navidrome indexa os novos downloads.
+
+O serviço do catálogo web lê `data/discoteca/podcast-catalog.json` e grava as solicitações em `data/discoteca/podcast-downloads`. O `homelab-podcast-download.path` aciona o worker do host ao receber solicitações. O timer correspondente retoma a fila após interrupções. Para instalar as unidades no host com o projeto em `~/homelab/music`:
+
+~~~sh
+install -D -t ~/.config/systemd/user config/systemd/homelab-podcast-download.*
+systemctl --user daemon-reload
+systemctl --user enable --now homelab-podcast-download.path homelab-podcast-download.timer
+~~~
+
+No Android e no Mac, configure o endereço HTTPS da Discoteca na rede Tailscale para abrir este catálogo.
+
+## Radios Configuradas (Rap, Hip-Hop, Black Music e Brasil)
+
+14 estacoes verificadas cadastradas diretamente no Navidrome (`scripts/seed-radios.py`), disponiveis na aba **Radio** do Tempo (S24+) e no Feishin (Mac).
+
+## Bandcamp Sync (Opcional)
+
+Para sincronizar automaticamente todas as compras da sua conta Bandcamp em FLAC:
+1. Adicione `BANDCAMP_IDENTITY=<cookie_identity>` no `~/homelab/music/.env`.
+2. Rode `docker compose --profile bandcamp up -d`.
+
+## Pastas no Host
+
+```text
+~/Music/
+├── library/      # Biblioteca final organizada (montada :ro no Navidrome)
+│   └── playlists/# Playlists .m3u/.m3u8 importadas automaticamente
+├── inbox/        # Jogue albuns novos aqui e rode ./scripts/import-inbox.sh
+└── downloads/    # Area de trabalho do Lidarr
+```
+
+## Comandos do Dia a Dia
+
+```bash
+cd ~/homelab/music
+
+# Subir / atualizar
+docker compose up -d
+
+# Ver status e logs
+docker compose ps
+docker compose logs -f navidrome
+
+# Importar albuns novos colocados em ~/Music/inbox (tags + capa HD + letras + ReplayGain)
+./scripts/import-inbox.sh         # interativo
+./scripts/import-inbox.sh --auto  # automatico
+```
+
+### Enviar albuns do Mac direto para o homelab
+
+```bash
+./scripts/upload-from-mac.sh ~/Downloads/Album-FLAC
+```
+
+## Primeiro Acesso
+
+1. Abra **`https://homelab.sua-tailnet.ts.net:8470`** (com o Tailscale ativo no Mac ou celular) e crie sua conta de administrador do Navidrome.
+2. Abra **`https://homelab.sua-tailnet.ts.net:8471`** (Lidarr), configure autenticacao (Forms) em **Settings -> General**, defina o Root Folder `/music` e o Quality Profile como **Lossless** (FLAC / FLAC 24bit).
+3. Conecte os apps usando a URL `https://homelab.sua-tailnet.ts.net:8470` + usuario e senha criados no Navidrome.
+
+## Melhores Apps Prontos (Lossless + Offline + Carro)
+
+Todos sincronizam a mesma biblioteca, favoritos, playlists e historico via **OpenSubsonic**:
+
+- **Mac**: **Feishin** (`brew install --cask feishin`) — interface desktop nativa muito parecida com o Spotify, suporte a FLAC lossless, letras sincronizadas e MPV/Web audio.
+- **iPhone + Apple CarPlay**: **Amperfy** (open-source, gratuito, CarPlay, cache offline lossless) ou **Arpeggi** (interface iOS moderna, CarPlay, lossless).
+- **Android + Android Auto**: **Symfonium** (melhor cliente Android: FLAC bit-perfect, cache offline inteligente, Android Auto, DSP/EQ, Cast) ou **Tempo** (gratuito e open-source, Android Auto).
+- **Qualquer navegador**: propria Web UI do Navidrome em `https://homelab.sua-tailnet.ts.net:8470`.
+
+## Configuracao Recomendada de Qualidade Lossless nos Apps
+
+- **Wi-Fi / Mac / Downloads Offline**: `Original / Raw / Sem transcodificacao` (FLAC bit-perfect, 16-bit/44.1kHz ate 24-bit/192kHz).
+- **Dados Moveis (4G/5G na estrada)**: `Original` quando tiver 5G bom, ou `Opus 192 kbps` para economizar franquia sem travar (o Navidrome faz transcodificacao on-the-fly com cache).
+- **Normalizacao de volume**: ative `ReplayGain` (Track ou Album) no app — o Beets ja grava as tags ReplayGain em todas as faixas importadas.

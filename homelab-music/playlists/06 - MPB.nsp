@@ -1,0 +1,22 @@
+{
+  "name": "MPB",
+  "comment": "Musica Popular Brasileira e Bossa Nova",
+  "any": [
+    {
+      "contains": {
+        "genre": "MPB"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Bossa Nova"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Samba"
+      }
+    }
+  ],
+  "sort": "random"
+}

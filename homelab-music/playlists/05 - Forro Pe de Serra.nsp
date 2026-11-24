@@ -1,0 +1,27 @@
+{
+  "name": "Forró Pé de Serra",
+  "comment": "Falamansa e classicos do Forro Pe de Serra",
+  "any": [
+    {
+      "contains": {
+        "artist": "Falamansa"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Forró"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Forro"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Baião"
+      }
+    }
+  ],
+  "sort": "random"
+}

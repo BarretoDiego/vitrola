@@ -1,0 +1,10 @@
+[Unit]
+Description=Verificar a fila de episódios da Discoteca
+
+[Timer]
+OnStartupSec=1min
+OnUnitInactiveSec=3min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

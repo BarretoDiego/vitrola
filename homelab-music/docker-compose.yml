@@ -1,0 +1,177 @@
+# =============================================================================
+#  Spotify Pessoal Lossless — Homelab (SelfStream HomeLab)
+#
+#  Subir tudo:   cd ~/homelab/music && docker compose up -d
+#  Status:       docker compose ps
+#  Logs:         docker compose logs -f navidrome
+#  Importar:     ./scripts/import-inbox.sh
+#
+#  Acesso HTTPS via Tailscale Serve (tailnet-only, certificado TLS automatico):
+#    - Navidrome (Streaming Lossless + OpenSubsonic): https://homelab.sua-tailnet.ts.net:8470
+#    - Lidarr    (Gerenciador de Biblioteca FLAC):    https://homelab.sua-tailnet.ts.net:8471
+#    - Beets Web (Inspecao de Tags / Biblioteca):     https://homelab.sua-tailnet.ts.net:8472
+# =============================================================================
+name: homelab-music
+
+services:
+  # -------------------------------------------------- Servidor de Streaming Lossless
+  # Navidrome: leve, rapido, 100% open-source, compativel com API OpenSubsonic.
+  # Faz direct play de FLAC/ALAC/WAV/DSD sem perda de qualidade e transcodifica
+  # sob demanda (Opus/AAC) apenas quando o cliente mobile pedir limite de banda.
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "127.0.0.1:${NAVIDROME_PORT:-4533}:4533"
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+      ND_PORT: 4533
+      ND_LOGLEVEL: info
+      ND_SCANNER_SCHEDULE: "@every 5m"
+      ND_SESSIONTIMEOUT: 168h
+      ND_TRANSCODINGCACHESIZE: 500MB
+      ND_IMAGECACHESIZE: 200MB
+      ND_DEFAULTLANGUAGE: pt
+      ND_ENABLEDOWNLOADS: "true"
+      ND_ENABLEFAVOURITES: "true"
+      ND_ENABLESTARRATING: "true"
+      ND_ENABLEEXTERNALSERVICES: "true"
+      ND_AUTOIMPORTPLAYLISTS: "true"
+      ND_SUBSONICARTISTPARTICIPATIONS: "true"
+      ND_LYRICSPRIORITY: ".lrc,.txt,embedded"
+      ND_DEFAULTDOWNSAMPLINGFORMAT: opus
+      ND_ENABLEINSIGHTSCOLLECTOR: "false"
+    volumes:
+      - ./data/navidrome:/data
+      - ${MUSIC_ROOT}/library:/music:ro
+    restart: unless-stopped
+
+  # ------------------------------------------ Gerenciador de Biblioteca / Discografia
+  # Lidarr: organiza artistas, discografias, perfis de qualidade Lossless (FLAC)
+  # e padrao de pastas/nomes compativel com o Navidrome.
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: lidarr
+    ports:
+      - "127.0.0.1:${LIDARR_PORT:-8686}:8686"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - ./data/lidarr:/config
+      - ${MUSIC_ROOT}/library:/music
+      - ${MUSIC_ROOT}/downloads:/downloads
+    restart: unless-stopped
+
+  # --------------------------- Autotagger Lossless (MusicBrainz + Capas + ReplayGain)
+  # Beets: processa arquivos jogados em ~/Music/inbox, corrige metadados via
+  # MusicBrainz, baixa capa em alta resolucao, busca letras e calcula ReplayGain
+  # (normalizacao de volume estilo Spotify) sem reencodar seus FLACs.
+  beets:
+    image: lscr.io/linuxserver/beets:latest
+    container_name: beets
+    ports:
+      - "127.0.0.1:${BEETS_PORT:-8337}:8337"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - ./data/beets:/config
+      - ${MUSIC_ROOT}/library:/music
+      - ${MUSIC_ROOT}/inbox:/inbox
+    restart: unless-stopped
+
+  # ---------------------------- Upload direto pelo celular/Mac para ~/Music/inbox
+  # FileBrowser: interface web mobile-friendly para subir albuns FLAC/ALAC/MP3
+  # direto do celular ou Mac para /inbox (ou inspecionar /library).
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: music-filebrowser
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "127.0.0.1:${FILEBROWSER_PORT:-8088}:8088"
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      FB_PORT: 8088
+      FB_ROOT: /srv
+      FB_DATABASE: /database/filebrowser.db
+      FB_LOG: stdout
+    volumes:
+      - ${MUSIC_ROOT}:/srv
+      - ./data/filebrowser:/database
+    restart: unless-stopped
+
+  # ---------- Importer Web Mobile-First (Internet Archive FLAC + Link Direto + Upload)
+  music-importer:
+    image: python:3.12-alpine
+    container_name: music-importer
+    user: "${PUID:-1000}:${PGID:-1000}"
+    command: ["python3", "/app/app.py"]
+    ports:
+      - "127.0.0.1:${IMPORTER_PORT:-8474}:8474"
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      INBOX_DIR: /inbox
+      IMPORTER_PORT: 8474
+      IMPORTER_USER: ${NAVIDROME_ADMIN_USER:-diego}
+      IMPORTER_PASS: ${NAVIDROME_ADMIN_PASS:-}
+    volumes:
+      - ./importer:/app:ro
+      - ${MUSIC_ROOT}/inbox:/inbox
+    restart: unless-stopped
+
+  # -------- Discoteca Web (Catalogo Curado + Capas + Metadados + Acompanhamento Real)
+  discoteca:
+    image: python:3.12-alpine
+    container_name: music-discoteca
+    user: "${PUID:-1000}:${PGID:-1000}"
+    command: ["python3", "/app/server.py"]
+    ports:
+      - "127.0.0.1:${DISCOTECA_PORT:-8475}:8475"
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      DISCOTECA_PORT: 8475
+      APP_DIR: /app
+      DATA_DIR: /data
+      MUSIC_DIR: /music
+      INBOX_DIR: /inbox
+      NAVIDROME_ADMIN_USER: ${NAVIDROME_ADMIN_USER:-diego}
+      NAVIDROME_ADMIN_PASS: ${NAVIDROME_ADMIN_PASS:-}
+      NAVIDROME_INTERNAL: http://navidrome:4533
+      NAVIDROME_PUBLIC: https://homelab.sua-tailnet.ts.net:8470
+      DISCOTECA_PAIR_USER: ${DISCOTECA_PAIR_USER:-}
+      DISCOTECA_PAIR_PASSWORD: ${DISCOTECA_PAIR_PASSWORD:-}
+      LIDARR_INTERNAL: http://lidarr:8686
+      LIDARR_API_KEY: ${LIDARR_API_KEY:-}
+    volumes:
+      - ./discoteca:/app:ro
+      - ./data/discoteca:/data
+      - ${MUSIC_ROOT}/library:/music:ro
+      - ${MUSIC_ROOT}/inbox:/inbox
+    depends_on:
+      - navidrome
+      - lidarr
+    restart: unless-stopped
+
+  # -------- Bandcamp Sync (opcional: sincroniza automaticamente suas compras em FLAC)
+  # Para ativar: preencha BANDCAMP_IDENTITY no .env (cookie 'identity' da sua conta)
+  # e rode: docker compose --profile bandcamp up -d
+  bandcampsync:
+    image: ghcr.io/meeb/bandcampsync:latest
+    container_name: bandcampsync
+    profiles: ["bandcamp"]
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-America/Sao_Paulo}
+      BANDCAMP_IDENTITY: ${BANDCAMP_IDENTITY:-}
+      BANDCAMP_FORMAT: flac
+      BANDCAMP_SCHEDULE: "0 */6 * * *"
+    volumes:
+      - ${MUSIC_ROOT}/inbox/bandcamp:/downloads
+    restart: unless-stopped

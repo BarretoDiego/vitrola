@@ -1,0 +1,324 @@
+--- a/android/src/main/java/expo/modules/audio/AudioModule.kt
++++ b/android/src/main/java/expo/modules/audio/AudioModule.kt
+@@ -1027,6 +1027,12 @@
+         }
+       }
+ 
++      Function("setSignalSamplingEnabled") { playlist: AudioPlaylist, enabled: Boolean ->
++        runOnMain {
++          playlist.setSignalSamplingEnabled(enabled)
++        }
++      }
++
+       Function("play") { playlist: AudioPlaylist ->
+         runOnMain {
+           playWithAudioFocus(playlist)
+--- a/android/src/main/java/expo/modules/audio/AudioPlaylist.kt
++++ b/android/src/main/java/expo/modules/audio/AudioPlaylist.kt
+@@ -23,9 +23,10 @@
+   appContext: AppContext,
+   initialSources: List<AudioSource>,
+   updateInterval: Double,
+-  dataSourceFactory: DataSource.Factory
++  dataSourceFactory: DataSource.Factory,
++  private val signal: PlaylistSignal = PlaylistSignal(context)
+ ) : BaseAudioPlayer(
+-  player = ExoPlayer.Builder(context)
++  player = ExoPlayer.Builder(context, signal.renderers)
+     .setLooper(context.mainLooper)
+     .setAudioAttributes(AudioAttributes.DEFAULT, false)
+     .setHandleAudioBecomingNoisy(true)
+@@ -56,6 +57,12 @@
+   init {
+     installPlayerListeners()
+     startUpdating()
++  }
++
++  fun setSignalSamplingEnabled(enabled: Boolean) {
++    signal.listener = if (enabled) { samples, sampleRate ->
++      emit("playlistSignal", mapOf("samples" to samples, "sampleRate" to sampleRate))
++    } else null
+   }
+ 
+   fun setMediaItemCreator(creator: (AudioSource) -> MediaItem?) {
+@@ -248,6 +255,7 @@
+   }
+ 
+   override fun releasePlayer() {
++    setSignalSamplingEnabled(false)
+     serviceConnection.release()
+     mediaSession.release()
+     if (isActiveForLockScreen) {
+--- /dev/null
++++ b/android/src/main/java/expo/modules/audio/PlaylistSignal.kt
+@@ -0,0 +1,86 @@
++package expo.modules.audio
++
++import android.content.Context
++import android.os.Handler
++import android.os.SystemClock
++import androidx.media3.common.C
++import androidx.media3.common.util.UnstableApi
++import androidx.media3.exoplayer.DefaultRenderersFactory
++import androidx.media3.exoplayer.audio.AudioSink
++import androidx.media3.exoplayer.audio.DefaultAudioSink
++import androidx.media3.exoplayer.audio.TeeAudioProcessor
++import java.nio.ByteBuffer
++import java.nio.ByteOrder
++import java.util.concurrent.atomic.AtomicBoolean
++
++/** Reads decoded playback samples on this player's sink, before the device volume is applied. */
++@UnstableApi
++class PlaylistSignal(context: Context) : TeeAudioProcessor.AudioBufferSink {
++  @Volatile
++  var listener: ((List<Double>, Int) -> Unit)? = null
++
++  private val main = Handler(context.mainLooper)
++  private val pending = AtomicBoolean(false)
++  private val samples = DoubleArray(1024)
++  private var sampleOffset = 0
++  private var sampleRate = 0
++  private var channelCount = 0
++  private var encoding = C.ENCODING_INVALID
++  private var lastFrameAt = 0L
++
++  val renderers = object : DefaultRenderersFactory(context) {
++    override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
++      DefaultAudioSink.Builder(context)
++        .setEnableFloatOutput(enableFloatOutput)
++        .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
++        .setAudioProcessors(arrayOf(TeeAudioProcessor(this@PlaylistSignal)))
++        .build()
++  }
++
++  override fun flush(sampleRateHz: Int, channelCount: Int, encoding: Int) {
++    sampleRate = sampleRateHz
++    this.channelCount = channelCount
++    this.encoding = encoding
++    sampleOffset = 0
++    lastFrameAt = 0
++  }
++
++  override fun handleBuffer(buffer: ByteBuffer) {
++    val sink = listener ?: run {
++      sampleOffset = 0
++      return
++    }
++    if (sampleRate <= 0 || channelCount <= 0 || encoding !in supportedEncodings) return
++    val now = SystemClock.uptimeMillis()
++    if (now - lastFrameAt < 32 || pending.get()) return
++    val pcm = buffer.asReadOnlyBuffer().order(ByteOrder.nativeOrder())
++    val bytesPerSample = if (encoding == C.ENCODING_PCM_FLOAT) 4 else 2
++    val bytesPerFrame = channelCount * bytesPerSample
++    // Keep the latest samples if a decoder hands over a large batch.
++    val skip = pcm.remaining() / bytesPerFrame - (samples.size - sampleOffset)
++    if (skip > 0) pcm.position(pcm.position() + skip * bytesPerFrame)
++    while (pcm.remaining() >= bytesPerFrame && sampleOffset < samples.size) {
++      var sum = 0.0
++      repeat(channelCount) {
++        sum += if (bytesPerSample == 4) pcm.float.toDouble() else pcm.short / 32768.0
++      }
++      samples[sampleOffset++] = sum / channelCount
++    }
++    if (sampleOffset != samples.size || !pending.compareAndSet(false, true)) return
++    val snapshot = samples.toList()
++    val rate = sampleRate
++    lastFrameAt = now
++    sampleOffset = 0
++    main.post {
++      try {
++        if (listener === sink) sink(snapshot, rate)
++      } finally {
++        pending.set(false)
++      }
++    }
++  }
++
++  private companion object {
++    val supportedEncodings = setOf(C.ENCODING_PCM_16BIT, C.ENCODING_PCM_FLOAT)
++  }
++}
+--- a/ios/AudioModule.swift
++++ b/ios/AudioModule.swift
+@@ -379,6 +379,10 @@
+ 
+       Property("currentStatus") { playlist in
+         playlist.currentStatus()
++      }
++
++      Function("setSignalSamplingEnabled") { (playlist: AudioPlaylist, enabled: Bool) in
++        DispatchQueue.main.async { playlist.setSignalSamplingEnabled(enabled) }
+       }
+ 
+       Function("play") { playlist in
+--- a/ios/AudioPlaylist.swift
++++ b/ios/AudioPlaylist.swift
+@@ -38,6 +38,10 @@
+   private var timeToken: Any?
+   private var cancellables = Set<AnyCancellable>()
+   private var endObserver: NSObjectProtocol?
++
++  private let signalTap = PlaylistSignalTap()
++  private var signalObserver: AnyCancellable?
++  private var signalGeneration = 0
+ 
+   weak var owningRegistry: AudioComponentRegistry?
+ 
+@@ -323,6 +327,29 @@
+     }
+   }
+ 
++  func setSignalSamplingEnabled(_ enabled: Bool) {
++    signalObserver?.cancel()
++    signalObserver = nil
++    signalGeneration += 1
++    signalTap.detach()
++    guard enabled else { return }
++    signalObserver = ref.publisher(for: \.currentItem)
++      .combineLatest(ref.publisher(for: \.currentItem?.status))
++      .receive(on: DispatchQueue.main)
++      .sink { [weak self] item, status in
++        guard let self else { return }
++        guard let item, status == .readyToPlay else {
++          self.signalTap.detach()
++          return
++        }
++        let generation = self.signalGeneration
++        self.signalTap.attach(to: item) { [weak self, weak item] samples, sampleRate in
++          guard let self, generation == self.signalGeneration, self.ref.currentItem === item, self.isPlaying else { return }
++          self.emit(event: "playlistSignal", payload: ["samples": samples, "sampleRate": sampleRate])
++        }
++      }
++  }
++
+   private func setupPublisher() {
+     ref.publisher(for: \.currentItem?.status)
+       .sink { [weak self] status in
+@@ -413,6 +440,7 @@
+   }
+ 
+   public override func sharedObjectWillRelease() {
++    setSignalSamplingEnabled(false)
+     ref.currentItem?.cancelPendingSeeks()
+     owningRegistry?.remove(self)
+     cancellables.removeAll()
+--- /dev/null
++++ b/ios/PlaylistSignalTap.swift
+@@ -0,0 +1,117 @@
++import AVFoundation
++import MediaToolbox
++
++// Capture decoded PCM from the same item already playing for visualization.
++final class PlaylistSignalTap {
++  private weak var item: AVPlayerItem?
++  private var originalMix: AVAudioMix?
++
++  func attach(to item: AVPlayerItem, receive: @escaping ([Double], Double) -> Void) {
++    guard self.item !== item else { return }
++    detach()
++
++    let parameters: AVMutableAudioMixInputParameters
++    let context = FrameBuffer(receive: receive)
++    var callbacks = MTAudioProcessingTapCallbacks(
++      version: kMTAudioProcessingTapCallbacksVersion_0,
++      clientInfo: Unmanaged.passUnretained(context).toOpaque(),
++      init: { _, clientInfo, storage in
++        if let clientInfo { _ = Unmanaged<FrameBuffer>.fromOpaque(clientInfo).retain() }
++        storage.pointee = clientInfo
++      },
++      finalize: { tap in
++        Unmanaged<FrameBuffer>.fromOpaque(MTAudioProcessingTapGetStorage(tap)).release()
++      },
++      prepare: { tap, _, format in
++        Unmanaged<FrameBuffer>.fromOpaque(MTAudioProcessingTapGetStorage(tap)).takeUnretainedValue().format = format.pointee
++      },
++      unprepare: nil,
++      process: { tap, frameCount, _, buffers, framesOut, flagsOut in
++        guard MTAudioProcessingTapGetSourceAudio(tap, frameCount, buffers, flagsOut, nil, framesOut) == noErr else { return }
++        let context = Unmanaged<FrameBuffer>.fromOpaque(MTAudioProcessingTapGetStorage(tap)).takeUnretainedValue()
++        context.capture(buffers, frameCount: framesOut.pointee)
++      }
++    )
++    let flags = kMTAudioProcessingTapCreationFlag_PreEffects
++    let track = item.tracks.compactMap(\.assetTrack).first { $0.mediaType == .audio }
++    #if compiler(>=6.4)
++    var tap: MTAudioProcessingTap?
++    if let track {
++      guard MTAudioProcessingTapCreate(nil, &callbacks, flags, &tap) == noErr else { return }
++      parameters = AVMutableAudioMixInputParameters(track: track)
++    } else if #available(iOS 27.0, *) {
++      guard MTAudioProcessingTapCreateWithPreferredFormat(nil, &callbacks, flags, nil, &tap) == noErr else { return }
++      parameters = AVMutableAudioMixInputParameters(track: nil)
++      parameters.trackID = kCMPersistentTrackID_Invalid
++    } else {
++      return
++    }
++    guard let tap else { return }
++    parameters.audioTapProcessor = tap
++    #else
++    var tap: Unmanaged<MTAudioProcessingTap>?
++    guard let track, MTAudioProcessingTapCreate(nil, &callbacks, flags, &tap) == noErr, let tap else { return }
++    parameters = AVMutableAudioMixInputParameters(track: track)
++    parameters.audioTapProcessor = tap.takeRetainedValue()
++    #endif
++    let mix = AVMutableAudioMix()
++    mix.inputParameters = [parameters]
++    originalMix = item.audioMix
++    self.item = item
++    item.audioMix = mix
++  }
++
++  func detach() {
++    item?.audioMix = originalMix
++    item = nil
++    originalMix = nil
++  }
++
++  private final class FrameBuffer {
++    private let pending = DispatchSemaphore(value: 1)
++    private let receive: ([Double], Double) -> Void
++    var format = AudioStreamBasicDescription()
++    private var samples = [Double](repeating: 0, count: 1024)
++    private var offset = 0
++    private var lastFrameAt = 0.0
++
++    init(receive: @escaping ([Double], Double) -> Void) {
++      self.receive = receive
++    }
++
++    func capture(_ buffers: UnsafeMutablePointer<AudioBufferList>, frameCount: Int) {
++      let now = ProcessInfo.processInfo.systemUptime
++      guard frameCount > 0, now - lastFrameAt >= 0.032, format.mSampleRate > 0,
++            format.mFormatID == kAudioFormatLinearPCM, format.mBitsPerChannel == 32,
++            format.mFormatFlags & kAudioFormatFlagIsFloat != 0 else { return }
++      let list = UnsafeMutableAudioBufferListPointer(buffers)
++      guard let first = list.first, let data = first.mData, first.mNumberChannels > 0 else { return }
++      let channels = Int(first.mNumberChannels)
++      let values = data.assumingMemoryBound(to: Float.self)
++      let frames = min(frameCount, Int(first.mDataByteSize) / (MemoryLayout<Float>.stride * channels))
++      let second = list.count > 1 ? list[1] : nil
++      let trailing = second?.mNumberChannels == 1 &&
++        (second?.mDataByteSize ?? 0) >= frames * MemoryLayout<Float>.stride ? second?.mData?.assumingMemoryBound(to: Float.self) : nil
++      let start = max(0, frames - (samples.count - offset))
++      for frame in start..<frames {
++        var sum = 0.0
++        for channel in 0..<channels { sum += Double(values[frame * channels + channel]) }
++        if let trailing { sum += Double(trailing[frame]) }
++        samples[offset] = sum / Double(channels + (trailing == nil ? 0 : 1))
++        offset += 1
++      }
++      if offset == samples.count {
++        offset = 0
++        lastFrameAt = now
++        guard pending.wait(timeout: .now()) == .success else { return }
++        let snapshot = samples
++        let sampleRate = format.mSampleRate
++        DispatchQueue.main.async { [weak self] in
++          guard let self else { return }
++          self.receive(snapshot, sampleRate)
++          self.pending.signal()
++        }
++      }
++    }
++  }
++}

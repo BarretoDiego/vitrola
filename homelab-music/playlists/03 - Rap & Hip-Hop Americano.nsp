@@ -1,0 +1,43 @@
+{
+  "name": "Rap & Hip-Hop Americano",
+  "comment": "Eminem, JAY-Z, 50 Cent e classicos do Hip-Hop",
+  "any": [
+    {
+      "contains": {
+        "artist": "Eminem"
+      }
+    },
+    {
+      "contains": {
+        "artist": "JAY-Z"
+      }
+    },
+    {
+      "contains": {
+        "artist": "Jay-Z"
+      }
+    },
+    {
+      "contains": {
+        "artist": "50 Cent"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Hip-Hop"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Hip Hop"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Rap"
+      }
+    }
+  ],
+  "sort": "playCount",
+  "order": "desc"
+}

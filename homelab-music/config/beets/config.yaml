@@ -1,0 +1,69 @@
+# =============================================================================
+#  Beets — Organizador e Autotagger Lossless para Navidrome
+# =============================================================================
+directory: /music
+library: /config/musiclibrary.blb
+
+import:
+  write: yes
+  copy: no
+  move: yes
+  resume: ask
+  incremental: yes
+  autotag: yes
+  timid: no
+  quiet_fallback: skip
+  log: /config/beets-import.log
+
+# Preserva qualidade original lossless (FLAC / ALAC / WAV) — nunca converte p/ lossy
+paths:
+  default: $albumartist/$album%aunique{} ($year)/%if{$multidisc,Disc $disc/}$track - $title
+  singleton: Singles/$artist/$title
+  comp: Compilations/$album%aunique{} ($year)/%if{$multidisc,Disc $disc/}$track - $title
+
+plugins:
+  - fetchart
+  - embedart
+  - lyrics
+  - replaygain
+  - scrub
+  - duplicates
+  - web
+
+# Capas em alta resolucao (folder.jpg + embutida no arquivo)
+fetchart:
+  auto: yes
+  minwidth: 600
+  maxwidth: 1500
+  enforce_ratio: yes
+  sources:
+    - filesystem
+    - coverart
+    - itunes
+    - amazon
+    - albumart
+
+embedart:
+  auto: yes
+  maxwidth: 1200
+
+# Letras automaticas
+lyrics:
+  auto: yes
+  synced: yes
+  fallback: ""
+
+# Normalizacao de volume nao-destrutiva (tags ReplayGain — igual "Normalizar volume" do Spotify)
+replaygain:
+  backend: ffmpeg
+  auto: yes
+  overwrite: no
+
+# Remove tags lixo legadas mantendo tags limpas do MusicBrainz
+scrub:
+  auto: yes
+
+# Interface web para consulta rapida da biblioteca
+web:
+  host: 0.0.0.0
+  port: 8337

@@ -1,0 +1,43 @@
+{
+  "name": "Rap Nacional",
+  "comment": "Racionais MC's, Emicida, Rashid, Djonga, Criolo e Rap Brasileiro",
+  "any": [
+    {
+      "contains": {
+        "artist": "Racionais"
+      }
+    },
+    {
+      "contains": {
+        "artist": "Emicida"
+      }
+    },
+    {
+      "contains": {
+        "artist": "Rashid"
+      }
+    },
+    {
+      "contains": {
+        "artist": "Djonga"
+      }
+    },
+    {
+      "contains": {
+        "artist": "Criolo"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Rap Nacional"
+      }
+    },
+    {
+      "contains": {
+        "genre": "Brazilian Hip-Hop"
+      }
+    }
+  ],
+  "sort": "year",
+  "order": "desc"
+}

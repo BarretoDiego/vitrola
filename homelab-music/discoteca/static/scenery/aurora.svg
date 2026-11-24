@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="240" viewBox="0 0 960 240">
+<title>Aurora Polar</title><desc>Cortinas boreais, cumes nevados e reflexos no lago.</desc>
+<defs><linearGradient id="edgeFade" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.028" stop-color="#ffffff" stop-opacity="0.12"/><stop offset="0.062" stop-color="#ffffff" stop-opacity="0.62"/><stop offset="0.106" stop-color="#ffffff" stop-opacity="1"/><stop offset="0.804" stop-color="#ffffff" stop-opacity="1"/><stop offset="0.858" stop-color="#ffffff" stop-opacity="0.87"/><stop offset="0.913" stop-color="#ffffff" stop-opacity="0.57"/><stop offset="0.956" stop-color="#ffffff" stop-opacity="0.23"/><stop offset="0.98" stop-color="#ffffff" stop-opacity="0.06"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><linearGradient id="bottomFade" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset="0.76" stop-color="#ffffff" stop-opacity="1"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><mask id="edges" x="0" y="0" width="960" height="240" maskUnits="userSpaceOnUse"><path d="M0 0h960v240H0z" fill="url(#edgeFade)"/></mask><mask id="ground" x="0" y="0" width="960" height="240" maskUnits="userSpaceOnUse"><path d="M0 0h960v240H0z" fill="url(#bottomFade)"/></mask><radialGradient id="sky"><stop stop-color="#6d9ce9" stop-opacity="0.55"/><stop offset=".51" stop-color="#6d9ce9" stop-opacity="0.209"/><stop offset="1" stop-color="#6d9ce9" stop-opacity="0"/></radialGradient><radialGradient id="beacon"><stop stop-color="#72eec0" stop-opacity="0.31"/><stop offset=".51" stop-color="#72eec0" stop-opacity="0.118"/><stop offset="1" stop-color="#72eec0" stop-opacity="0"/></radialGradient><linearGradient id="aurora" x2="0.94" y2="0.18"><stop offset="0" stop-color="#5273d9" stop-opacity="0.05"/><stop offset="0.31" stop-color="#7476ea" stop-opacity="0.47"/><stop offset="0.69" stop-color="#63e8b4" stop-opacity="0.75"/><stop offset="0.91" stop-color="#a0feda" stop-opacity="0.81"/><stop offset="1" stop-color="#c4ffee" stop-opacity="0.14"/></linearGradient><linearGradient id="veil" x2="0" y2="1"><stop offset="0" stop-color="#538bec" stop-opacity="0.02"/><stop offset="0.46" stop-color="#837bea" stop-opacity="0.25"/><stop offset="0.8" stop-color="#75f5c8" stop-opacity="0.56"/><stop offset="1" stop-color="#99f7d8" stop-opacity="0.16"/></linearGradient><linearGradient id="mountain" x2="0" y2="1"><stop offset="0" stop-color="#7392cd" stop-opacity="0.86"/><stop offset="1" stop-color="#34598b" stop-opacity="0.83"/></linearGradient><linearGradient id="snow" x2="0" y2="1"><stop offset="0" stop-color="#d6f9ff" stop-opacity="0.86"/><stop offset="1" stop-color="#9bddeb" stop-opacity="0.53"/></linearGradient><linearGradient id="water" x2="0" y2="1"><stop offset="0" stop-color="#4ca5ae" stop-opacity="0.83"/><stop offset="1" stop-color="#28658a" stop-opacity="0.65"/></linearGradient></defs>
+<g mask="url(#edges)"><g mask="url(#ground)">
+<ellipse cx="602" cy="127" rx="372" ry="125" fill="url(#sky)"/>
+    <ellipse cx="680" cy="95" rx="234" ry="88" fill="url(#beacon)"/>
+    <g fill="#d1ecff">
+<circle cx="483.1" cy="108.1" r="3" opacity="0.28"/>
+<circle cx="101.9" cy="69.3" r="3" opacity="0.48"/>
+<circle cx="471.3" cy="136.4" r="2.7" opacity="0.44"/>
+<circle cx="636.6" cy="37.9" r="3.5" opacity="0.37"/>
+<circle cx="372.2" cy="46.8" r="2.7" opacity="0.25"/>
+<circle cx="657.7" cy="64.2" r="3.5" opacity="0.54"/>
+<circle cx="164.8" cy="143.9" r="2.7" opacity="0.26"/>
+<circle cx="904.4" cy="147.7" r="2.4" opacity="0.48"/>
+<circle cx="891.4" cy="91.9" r="2.7" opacity="0.61"/>
+<circle cx="820.9" cy="94.1" r="2.4" opacity="0.38"/>
+<circle cx="437.3" cy="99.6" r="3.5" opacity="0.46"/>
+<circle cx="537.8" cy="105.8" r="2.4" opacity="0.61"/>
+<circle cx="895.5" cy="108.9" r="3" opacity="0.60"/>
+<circle cx="805.0" cy="70.8" r="3" opacity="0.27"/>
+<circle cx="286.1" cy="67.8" r="2.7" opacity="0.23"/>
+<circle cx="769.2" cy="76.9" r="2.4" opacity="0.31"/>
+<circle cx="444.2" cy="71.2" r="2.4" opacity="0.52"/>
+<circle cx="274.4" cy="28.7" r="3" opacity="0.23"/>
+</g>
+    <path d="M114 130c177 47 286-111 423-110 145 1 160 70 353 47-116 55-200 50-281 11-119-58-214 16-278 43-77 33-136 48-217 9z" fill="url(#aurora)"/>
+    <path d="M114 130c177 47 286-111 423-110 145 1 160 70 353 47-101 56-108 120-252 102-98-12-165-34-227-3-88 44-181 45-297-36z" fill="url(#veil)" opacity=".77"/>
+    <path d="M153 143c164 27 262-110 390-112 126-1 169 71 309 53-123 27-200-43-310-43-122 1-203 135-389 102z" fill="#e1ffee" opacity=".38"/>
+    <path d="M269 150c120-47 168-91 283-88 81 3 116 38 172 51-70-7-104-43-173-44-102 0-172 44-282 81z" fill="#80ffd0" opacity=".42"/>
+    <path d="M0 193l75-19 34 5 41-16 33 17 58-29 52-18 40 17 53 6 37-11 28 5 65 30 66-32 25 3 54-30 33 15 14-1 53 32 42-21 42 10 25-7 90 41v50H0z" fill="#655f9d" opacity=".5"/>
+    <path d="M0 201l111-15 37 2 69-17 34 13 52-20 57 19 85-53 13 4 26 29 11-3 48 36 56-28 22-3 41-26 44-31 31 20 14-2 24 21 67 27 25-8 113 39v35H0z" fill="url(#mountain)"/>
+    <path d="m387 167 58-37 13 4 26 29 11-3 26 20-46-17-10 2-16-16-4 10-15-5-11 12-8-2-21 6zm220 1 55-29 44-31 31 20 14-2 24 21 29 11-30-7-27-10-12 3-15-15-10 3-4-8-6 16-18-3-20 10-11-2z" fill="url(#snow)"/>
+    <path d="m282 173 21-9 57 19-17-1-19-6-9 2-13-8-10 7zM459 174l15 4 6 12-24-11m228-16 9-10 6 14 11 3 4 9-23-9z" fill="#b0d9f0" opacity=".55"/>
+    <path d="M0 215c90 2 142-22 232-15 86 6 144 11 244 0 96-10 154-6 224 1 93 10 175-7 260-15v54H0z" fill="url(#water)"/>
+    <path d="M513 216c82-15 144-5 229-3-80 4-164-4-229 3z" fill="#c6fff3" opacity=".41"/>
+</g></g>
+</svg>
