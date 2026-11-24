@@ -19,6 +19,10 @@ A curadoria exclui sertanejo universitário de qualquer época e lançamentos se
 
 ## Discoteca Web e offline
 
+![Dois arquivos locais na aba Offline e Primeira Luz tocando no player inferior](../docs/screenshots/web-reproducao-offline.png)
+
+A reprodução usa a cópia do navegador após o encerramento do servidor de demonstração. Veja a [galeria e o passo a passo](../docs/screenshots/README.md).
+
 Abra a Discoteca Web pelo endereço HTTPS do homelab. Quando o navegador oferece instalação direta, a Discoteca mostra um convite ao entrar. Se você escolher **Agora não**, o convite volta a ficar disponível depois de sete dias. **Ajustes → Instalar Discoteca** permite instalar a qualquer momento ou ver o caminho no menu do navegador. A primeira abertura precisa de conexão para preparar a interface offline.
 
 **Salvar offline** guarda episódios e faixas disponíveis no homelab no armazenamento do navegador. Em **Offline**, é possível ouvir, buscar, exportar e remover as cópias ou importar arquivos de áudio já baixados. Os arquivos ficam nas cópias locais daquele navegador e endereço da Discoteca.

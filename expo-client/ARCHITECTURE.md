@@ -2,6 +2,10 @@
 
 A Discoteca usa Expo SDK 58, React Native e OpenSubsonic. Cada instalação aceita um servidor HTTPS e uma conta escolhidos pelo usuário. O app usa a rota de rede do aparelho, inclusive a conexão Tailscale quando ela estiver ativa.
 
+## Evidência visual
+
+A [galeria e o ambiente de demonstração](../docs/screenshots/README.md) mostram o cliente Web. As capturas dos fluxos nativos em Android e iOS estão pendentes.
+
 ## Build de desenvolvimento
 
 ```sh

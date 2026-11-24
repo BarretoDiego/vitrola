@@ -2,6 +2,10 @@
 
 O Navidrome da stack fornece a biblioteca, o streaming e os arquivos originais para o app Expo, o companion macOS e outros clientes OpenSubsonic. O companion de terminal consulta essas mesmas faixas e inspeciona a publicação HTTPS do servidor. Funciona com Python 3.10 ou superior e usa a validação de certificados do sistema. [OpenSubsonic](https://opensubsonic.github.io/docs/opensubsonic-api/)
 
+## Evidência visual
+
+A [galeria e o ambiente de demonstração](../docs/screenshots/README.md) mostram o cliente Web. A captura de uma sessão equivalente no terminal Linux está pendente.
+
 ## Verificar o servidor
 
 No host Linux, com acesso ao Docker e ao cliente Tailscale, rode o diagnóstico dentro da pasta da stack.

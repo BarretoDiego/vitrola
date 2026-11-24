@@ -2,6 +2,10 @@
 
 Companion nativo para macOS 14 ou posterior. A biblioteca pesquisa e toca faixas de servidores OpenSubsonic. O player usa AVPlayer, toca o arquivo original, mantém a fila durante a navegação e acompanha a linha atual quando o servidor disponibiliza letra sincronizada. Os downloads e suas letras ficam disponíveis offline no Mac.
 
+## Evidência visual
+
+A [galeria e o ambiente de demonstração](../docs/screenshots/README.md) mostram o cliente Web. A captura equivalente do player e da biblioteca no macOS está pendente.
+
 ## Abrir
 
 ~~~sh

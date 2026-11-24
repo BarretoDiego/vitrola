@@ -1,0 +1,58 @@
+[
+  {
+    "file": "web-catalogo.png",
+    "feature": "Catálogo",
+    "platform": "Web",
+    "alt": "Tela inicial com três artistas e o álbum Horizonte de Sal em destaque",
+    "caption": "A página inicial organiza o acervo de demonstração por álbum e artista."
+  },
+  {
+    "file": "web-biblioteca-faixas.png",
+    "feature": "Biblioteca de faixas",
+    "platform": "Web",
+    "alt": "Tabela do Homelab com nove faixas, artistas, álbuns, duração e tamanho",
+    "caption": "A aba Músicas lista as nove faixas recebidas do servidor OpenSubsonic de demonstração."
+  },
+  {
+    "file": "web-detalhes-flac.png",
+    "feature": "Detalhes FLAC",
+    "platform": "Web",
+    "alt": "Janela de Primeira Luz com formato FLAC, 16 bits, 44.100 Hz e dois canais",
+    "caption": "A Discoteca exibe os metadados da faixa e as ações de reprodução, cópia offline e playlist."
+  },
+  {
+    "file": "web-player-letra-sincronizada.png",
+    "feature": "Player e letra sincronizada",
+    "platform": "Web",
+    "alt": "Player maximizado reproduz Primeira Luz e destaca a linha atual no painel de letra",
+    "caption": "O player toca o FLAC de demonstração e destaca a linha do arquivo LRC conforme a posição do áudio."
+  },
+  {
+    "file": "web-podcasts-episodios.png",
+    "feature": "Podcasts",
+    "platform": "Web",
+    "alt": "Programa Estúdio de Som com dois episódios, um em reprodução no player inferior",
+    "caption": "O episódio já disponível toca pelo servidor local e pode ser salvo no navegador."
+  },
+  {
+    "file": "web-editar-playlist.png",
+    "feature": "Playlists",
+    "platform": "Web",
+    "alt": "Editor aberto na playlist Rota Noturna com nome e descrição preenchidos",
+    "caption": "A tela permite editar o nome e a descrição de uma playlist de demonstração."
+  },
+  {
+    "file": "web-reproducao-offline.png",
+    "feature": "Reprodução offline",
+    "platform": "Web",
+    "alt": "Dois arquivos locais na aba Offline e Primeira Luz tocando no player inferior",
+    "caption": "A faixa toca da cópia do navegador após o encerramento do servidor de demonstração."
+  },
+  {
+    "file": "web-ajustes-aparencia.png",
+    "feature": "Aparência e forma de onda",
+    "platform": "Web",
+    "alt": "Ajustes com o tema escuro, arte Aurora Polar e forma de onda Animada selecionada",
+    "caption": "A tela aplica a arte de fundo e permite escolher a aparência e o modo de forma de onda."
+  }
+]
