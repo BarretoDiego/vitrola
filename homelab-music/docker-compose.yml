@@ -120,7 +120,7 @@ services:
       IMPORTER_USER: ${NAVIDROME_ADMIN_USER:-diego}
       IMPORTER_PASS: ${NAVIDROME_ADMIN_PASS:-}
     volumes:
-      - ${MUSIC_ROOT}/inbox:/inbox
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/inbox:/inbox
     restart: unless-stopped
 
   # -------- Discoteca Web (Catalogo Curado + Capas + Metadados + Acompanhamento Real)
@@ -148,8 +148,8 @@ services:
     volumes:
       - ./discoteca:/app:ro
       - ./data/discoteca:/data
-      - ${MUSIC_ROOT}/library:/music:ro
-      - ${MUSIC_ROOT}/inbox:/inbox
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/library:/music:ro
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/inbox:/inbox
     depends_on:
       - navidrome
       - lidarr

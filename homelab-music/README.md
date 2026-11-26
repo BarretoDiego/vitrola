@@ -71,7 +71,7 @@ Para sincronizar automaticamente todas as compras da sua conta Bandcamp em FLAC:
 cd ~/homelab/music
 
 # Subir / atualizar
-docker compose up -d
+docker compose up -d --build
 
 # Ver status e logs
 docker compose ps
