@@ -20,6 +20,7 @@ type catalogDocument struct {
 	tracks   *tracksStore
 	covers   string
 	metadata string
+	jobs     *jobList
 
 	cacheMu sync.Mutex
 	cache   catalogSnapshot
@@ -27,13 +28,14 @@ type catalogDocument struct {
 
 type catalogSnapshot struct {
 	key        [7]time.Time
+	revision   uint64
 	body, gzip []byte
 	etag       string
 }
 
-func newCatalogDocument(sc *scanner, state *catalogState, tracks *tracksStore) *catalogDocument {
+func newCatalogDocument(sc *scanner, state *catalogState, tracks *tracksStore, jobs *jobList) *catalogDocument {
 	return &catalogDocument{
-		scanner: sc, state: state, tracks: tracks,
+		scanner: sc, state: state, tracks: tracks, jobs: jobs,
 		covers: filepath.Join(sc.dataDir, "covers"), metadata: filepath.Join(sc.dataDir, "metadata_cache.json"),
 	}
 }
@@ -91,7 +93,7 @@ func trackSizeSummary(tracks []object) object {
 	return out
 }
 
-func (s *catalogDocument) assemble(scan *libraryScan, logPath string) object {
+func (s *catalogDocument) assemble(scan *libraryScan, logPath string, jobs []catalogJob) object {
 	document, _ := readJSON[object](s.scanner.catalogPath)
 	items := asObjects(document["items"])
 	personal := stateChild(s.state.load(), "items")
@@ -153,7 +155,7 @@ func (s *catalogDocument) assemble(scan *libraryScan, logPath string) object {
 	return object{
 		"title": defaultField(document, "title", "Discoteca do Homelab"), "updatedAt": document["updatedAt"],
 		"navidromeUrl": strings.TrimRight(s.scanner.navidrome.public, "/"), "scan": scanView,
-		"jobs": []object{}, "importLog": logTail(logPath, 3500), "items": merged,
+		"jobs": jobs, "importLog": logTail(logPath, 3500), "items": merged,
 	}
 }
 
@@ -166,19 +168,20 @@ func (s *catalogDocument) payload(ctx context.Context) (catalogSnapshot, error) 
 	key := [7]time.Time{scan.epoch, fileStamp(s.scanner.catalogPath), fileStamp(s.state.path),
 		fileStamp(s.metadata), fileStamp(s.tracks.tracklistsPath), fileStamp(s.covers), fileStamp(logPath)}
 
+	jobs, revision := s.jobs.snapshot()
 	s.cacheMu.Lock()
 	defer s.cacheMu.Unlock()
-	if s.cache.key == key && s.cache.body != nil {
+	if s.cache.key == key && s.cache.revision == revision && s.cache.body != nil {
 		return s.cache, nil
 	}
 	var out bytes.Buffer
 	encoder := json.NewEncoder(&out)
 	encoder.SetEscapeHTML(false)
-	if err := encoder.Encode(s.assemble(scan, logPath)); err != nil {
+	if err := encoder.Encode(s.assemble(scan, logPath, jobs)); err != nil {
 		return catalogSnapshot{}, err
 	}
 	body := bytes.TrimSuffix(out.Bytes(), []byte("\n"))
-	s.cache = catalogSnapshot{key: key, body: body, gzip: gzipBytes(body), etag: makeETag("catalog", string(body))}
+	s.cache = catalogSnapshot{key: key, revision: revision, body: body, gzip: gzipBytes(body), etag: makeETag("catalog", string(body))}
 	return s.cache, nil
 }
 

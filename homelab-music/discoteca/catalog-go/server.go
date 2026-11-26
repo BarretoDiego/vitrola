@@ -34,6 +34,9 @@ type server struct {
 	playback         *playback
 	scan             *scanner
 	catalog          *catalogDocument
+	previews         *previews
+	jobs             *jobList
+	lidarr           *lidarr
 }
 
 func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *server {
@@ -43,6 +46,7 @@ func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *
 	tracks := newTracksStore(appDir, dataDir, nd)
 	state := newCatalogState(dataDir)
 	scan := newScanner(appDir, dataDir, musicDir, nd)
+	jobs := &jobList{}
 	return &server{
 		staticDir:        filepath.Join(appDir, "static"),
 		dataDir:          dataDir,
@@ -54,7 +58,10 @@ func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *
 		playlists:        newPlaylistsStore(appDir, dataDir, tracks),
 		playback:         newPlayback(musicDir, dataDir, nd),
 		scan:             scan,
-		catalog:          newCatalogDocument(scan, state, tracks),
+		catalog:          newCatalogDocument(scan, state, tracks, jobs),
+		jobs:             jobs,
+		lidarr:           &lidarr{catalogPath: tracks.catalogPath, client: &http.Client{Transport: transport}, state: state, jobs: jobs},
+		previews:         &previews{catalogPath: tracks.catalogPath, cachePath: filepath.Join(dataDir, "metadata_cache.json"), client: &http.Client{Transport: transport}},
 		podcasts:         newPodcasts(dataDir, musicDir),
 	}
 }
@@ -301,6 +308,15 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch r.Method + " " + r.URL.Path {
 	case "GET /api/health":
 		sendJSON(w, r, http.StatusOK, object{"ok": true})
+	case "GET /api/jobs":
+		jobs, _ := s.jobs.snapshot()
+		sendJSON(w, r, http.StatusOK, object{"jobs": jobs, "importLog": logTail(filepath.Join(s.scan.inboxDir, ".import-status.log"), 3500)})
+	case "POST /api/lidarr/sync":
+		s.lidarr.serve(w, r)
+	case "GET /api/radios":
+		sendJSON(w, r, http.StatusOK, object{"radios": s.tracks.navidrome.radios(r.Context())})
+	case "GET /api/preview":
+		s.previews.serve(w, r)
 	case "GET /api/storage":
 		sendJSON(w, r, http.StatusOK, s.scan.storage())
 	case "GET /api/catalog":
