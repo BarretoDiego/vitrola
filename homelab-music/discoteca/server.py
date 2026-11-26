@@ -69,7 +69,7 @@ REQUIRE_AUTH = os.environ.get("REQUIRE_AUTH", "false").lower() == "true"
 AUTH_USER = os.environ.get("NAVIDROME_ADMIN_USER", "diego")
 AUTH_PASS = os.environ.get("NAVIDROME_ADMIN_PASS", "")
 NAVIDROME_INTERNAL = os.environ.get("NAVIDROME_INTERNAL", "http://navidrome:4533").rstrip("/")
-NAVIDROME_PUBLIC = os.environ.get("NAVIDROME_PUBLIC", "https://homelab.sua-tailnet.ts.net:8470").rstrip("/")
+NAVIDROME_PUBLIC = (os.environ.get("NAVIDROME_PUBLIC", "").strip() or "http://127.0.0.1:4533").rstrip("/")
 LIDARR_INTERNAL = os.environ.get("LIDARR_INTERNAL", "http://lidarr:8686").rstrip("/")
 LIDARR_API_KEY = os.environ.get("LIDARR_API_KEY", "")
 

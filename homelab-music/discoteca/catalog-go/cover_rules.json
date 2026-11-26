@@ -1,0 +1,432 @@
+{
+  "aliases": {
+    "racionais mcs": [
+      "racionais",
+      "racionais mcs",
+      "racionais mc s",
+      "racionais mc"
+    ],
+    "bob marley the wailers": [
+      "bob marley",
+      "the wailers",
+      "wailers"
+    ],
+    "jay z": [
+      "jay z",
+      "jayz",
+      "shawncarter"
+    ],
+    "the notorious b i g": [
+      "notorious big",
+      "notorious b i g",
+      "biggie"
+    ],
+    "ms lauryn hill": [
+      "lauryn hill",
+      "ms lauryn hill"
+    ],
+    "bk": [
+      "bk",
+      "bk'"
+    ],
+    "adl alem da loucura": [
+      "adl",
+      "alem da loucura"
+    ],
+    "dk 47": [
+      "dk 47",
+      "dk47",
+      "dk",
+      "adl"
+    ],
+    "calle 13 residente": [
+      "calle 13",
+      "residente"
+    ],
+    "kase o violadores del verso": [
+      "kase o",
+      "kaseo",
+      "violadores del verso"
+    ],
+    "clube da esquina elis tom": [
+      "milton nascimento",
+      "lo borges",
+      "elis regina",
+      "tom jobim",
+      "antonio carlos jobim"
+    ],
+    "jorge ben jor": [
+      "jorge ben",
+      "jorge ben jor"
+    ],
+    "ponto de equilibrio": [
+      "ponto de equilibrio"
+    ],
+    "bruno mars silk sonic": [
+      "bruno mars",
+      "silk sonic",
+      "anderson paak"
+    ],
+    "d angelo": [
+      "d angelo",
+      "dangelo"
+    ],
+    "natiruts": [
+      "natiruts",
+      "nativus"
+    ],
+    "ajuliacosta": [
+      "ajuliacosta",
+      "ajulliacosta",
+      "a julia costa"
+    ],
+    "kl jay": [
+      "kl jay",
+      "kljay",
+      "racionais"
+    ],
+    "rodrigo ogi": [
+      "rodrigo ogi",
+      "ogi"
+    ],
+    "raffa moreira": [
+      "raffa moreira",
+      "lil raff"
+    ],
+    "choice": [
+      "choice",
+      "choice mc"
+    ],
+    "adl": [
+      "adl",
+      "alem da loucura",
+      "lord",
+      "dk 47"
+    ]
+  },
+  "overrides": [
+    {
+      "match": "pra quem ja mordeu",
+      "artist": "Emicida",
+      "title": "Pra Quem Já Mordeu Um Cachorro Por Comida Até Que Eu Cheguei Longe"
+    },
+    {
+      "match": "o glorioso retorno",
+      "artist": "Emicida",
+      "title": "O Glorioso Retorno de Quem Nunca Esteve Aqui"
+    },
+    {
+      "match": "sobre criancas quadris",
+      "artist": "Emicida",
+      "title": "Sobre Crianças, Quadris, Pesadelos e Lições de Casa"
+    },
+    {
+      "match": "o amor o perdao e a tecnologia",
+      "artist": "FBC",
+      "title": "O Amor, o Perdão e a Tecnologia Irão Nos Levar Para Outro Planeta"
+    },
+    {
+      "match": "mtbmb",
+      "artist": "Eminem",
+      "title": "Music to Be Murdered By"
+    },
+    {
+      "match": "mmlp2",
+      "artist": "Eminem",
+      "title": "The Marshall Mathers LP2"
+    },
+    {
+      "match": "bad",
+      "artist": "Michael Jackson",
+      "title": "Bad"
+    },
+    {
+      "match": "ra",
+      "artist": "Rodrigo Ogi",
+      "title": "RÁ"
+    },
+    {
+      "match": "somos maneva",
+      "artist": "Maneva",
+      "title": "Somos Maneva"
+    },
+    {
+      "match": "dokaz",
+      "artist": "Sidoka",
+      "title": "Doka Language"
+    },
+    {
+      "match": "mato seco",
+      "artist": "Mato Seco",
+      "title": "Mato Seco"
+    },
+    {
+      "match": "nativus",
+      "artist": "Natiruts",
+      "title": "Nativus"
+    },
+    {
+      "match": "quantas vezes voce ja foi amado",
+      "artist": "Baco Exu do Blues",
+      "title": "QVVJFA"
+    },
+    {
+      "match": "it takes a nation of millions to hold us back",
+      "artist": "Public Enemy",
+      "title": "It Takes a Nation of Millions to Hold Us Back"
+    },
+    {
+      "match": "na batida vol 3 vol 2",
+      "artist": "KL Jay",
+      "title": "Na Batida"
+    },
+    {
+      "match": "a mensagem",
+      "artist": "KL Jay",
+      "title": "A Mensagem"
+    },
+    {
+      "match": "good kid m a a d city",
+      "artist": "Kendrick Lamar",
+      "title": "good kid, m.A.A.d city"
+    },
+    {
+      "match": "what s going on",
+      "artist": "Marvin Gaye",
+      "title": "What's Going On"
+    },
+    {
+      "match": "o menino",
+      "artist": "Djonga",
+      "title": "O Menino Que Queria Ser Deus"
+    },
+    {
+      "match": "nada como um dia",
+      "artist": "Racionais MC's",
+      "title": "Nada Como Um Dia Após o Outro Dia"
+    },
+    {
+      "match": "raio x",
+      "artist": "Racionais MC's",
+      "title": "Raio X Brasil"
+    },
+    {
+      "match": "raio x brasil",
+      "artist": "Racionais MC's",
+      "title": "Raio X Brasil"
+    },
+    {
+      "match": "escolha o seu caminho",
+      "artist": "Racionais MC's",
+      "title": "Escolha o Seu Caminho"
+    },
+    {
+      "match": "holocausto urbano",
+      "artist": "Racionais MC's",
+      "title": "Holocausto Urbano"
+    },
+    {
+      "match": "sobrevivendo no inferno",
+      "artist": "Racionais MC's",
+      "title": "Sobrevivendo no Inferno"
+    },
+    {
+      "match": "cores valores",
+      "artist": "Racionais MC's",
+      "title": "Cores & Valores"
+    },
+    {
+      "match": "ajuliacosta ep novo testamento",
+      "artist": "Ajuliacosta",
+      "title": "Novo Testamento"
+    },
+    {
+      "match": "brutas amam choram e sentem raiva",
+      "artist": "Ajuliacosta",
+      "title": "Brutas Amam, Choram e Sentem Raiva"
+    },
+    {
+      "match": "serie favela vive 1 5",
+      "artist": "ADL",
+      "title": "Favela Vive"
+    },
+    {
+      "match": "favela vive",
+      "artist": "ADL",
+      "title": "Favela Vive"
+    },
+    {
+      "match": "a rua e nossa",
+      "artist": "ADL",
+      "title": "A Rua É Nossa"
+    },
+    {
+      "match": "da favela pro mundo",
+      "artist": "ADL",
+      "title": "Da Favela pro Mundo"
+    },
+    {
+      "match": "singles eps solo",
+      "artist": "DK 47",
+      "title": "Visão de Cria"
+    },
+    {
+      "match": "participacoes favela vive",
+      "artist": "DK 47",
+      "title": "Favela Vive"
+    },
+    {
+      "match": "album solo parcerias adl",
+      "artist": "DK 47",
+      "title": "DK 47"
+    },
+    {
+      "match": "calzone tapes plaqtudum",
+      "artist": "Recayd Mob",
+      "title": "Plaqtudum"
+    },
+    {
+      "match": "bem vindo a 777",
+      "artist": "Raffa Moreira",
+      "title": "Bem-Vindo à 777"
+    },
+    {
+      "match": "batalhas singles classicos",
+      "artist": "Choice",
+      "title": "Choice"
+    },
+    {
+      "match": "60k so rock",
+      "artist": "Major RD",
+      "title": "Só Rock"
+    },
+    {
+      "match": "qvvjfa",
+      "artist": "Baco Exu do Blues",
+      "title": "Quantas Vezes Você Já Foi Amado"
+    },
+    {
+      "match": "o quebra cabeca",
+      "artist": "Choice",
+      "title": "O Quebra-Cabeça"
+    },
+    {
+      "match": "a volta do rap",
+      "artist": "Choice",
+      "title": "A Volta do Rap"
+    },
+    {
+      "match": "se tu lutas tu conquistas",
+      "artist": "SNJ",
+      "title": "Se Tu Lutas Tu Conquistas"
+    },
+    {
+      "match": "declaracao de guerra",
+      "artist": "MV Bill",
+      "title": "Declaração de Guerra"
+    },
+    {
+      "match": "somos pacifico",
+      "artist": "ChocQuibTown",
+      "title": "Somos Pacífico"
+    },
+    {
+      "match": "debi tirar mas fotos",
+      "artist": "Bad Bunny",
+      "title": "DeBÍ TiRAR MáS FOToS"
+    },
+    {
+      "match": "quien da mas",
+      "artist": "Los Cafres",
+      "title": "Quién Da Más"
+    },
+    {
+      "match": "alabanza",
+      "artist": "Gondwana",
+      "title": "Alabanza"
+    },
+    {
+      "match": "poder",
+      "artist": "Zona Ganjah",
+      "title": "Poder"
+    },
+    {
+      "match": "mucho barato",
+      "artist": "Control Machete",
+      "title": "Mucho Barato"
+    },
+    {
+      "match": "los grandes exitos en espanol",
+      "artist": "Cypress Hill",
+      "title": "Los Grandes Éxitos en Español"
+    }
+  ],
+  "verified": [
+    {
+      "artist": "natiruts",
+      "title": "nativus",
+      "source": "https://immub.org/album/nativus",
+      "cover": "https://cdn.immub.org/capas/30858/thumbnails/m_30858ca.jpg"
+    },
+    {
+      "artist": "natiruts",
+      "title": "racaman",
+      "source": "https://music.apple.com/us/album/ra%C3%A7aman/1119312336",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music30/v4/33/67/87/33678768-57ca-fb11-2b3b-bbf6852a6e1a/886443478701.jpg/600x600bb.jpg"
+    },
+    {
+      "artist": "natiruts",
+      "title": "good vibration",
+      "source": "https://music.apple.com/us/album/good-vibration/1568237468",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/45/fa/d3/45fad3e6-4c57-ab8e-5a6a-30e2d9ece21e/886449245635.jpg/600x600bb.jpg"
+    },
+    {
+      "artist": "chimarruts",
+      "title": "todos somos um",
+      "source": "https://www.vagalume.com.br/chimarruts/discografia/todos-somos-um.html",
+      "cover": "https://www.vagalume.com.br/chimarruts/discografia/todos-somos-um.webp"
+    },
+    {
+      "artist": "ziggy marley",
+      "title": "fly rasta",
+      "source": "https://www.ziggymarley.com/album/fly-rasta-2014/",
+      "cover": "https://www.ziggymarley.com/wp-content/uploads/2014/04/flyrasta.jpg"
+    },
+    {
+      "artist": "stephen marley",
+      "title": "revelation pt 2 the fruit of life",
+      "source": "https://music.apple.com/us/album/revelation-pt-ii-the-fruit-of-life/1826497911",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5e/b3/cf/5eb3cf9b-87c7-2e6a-7576-61fbfd1494d7/00792755852750_Cover.jpg/600x600bb.jpg"
+    },
+    {
+      "artist": "ky mani marley",
+      "title": "radio",
+      "source": "https://music.apple.com/us/album/radio/1781739479",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5e/0f/7d/5e0f7d20-1fa4-2184-401c-8d65143ba366/5034644301211.jpg/600x600bb.jpg"
+    },
+    {
+      "artist": "adao negro",
+      "title": "so diretoria",
+      "source": "https://www.brasilmusik.de/a/adao-negro/adao-negro.htm",
+      "cover": "https://www.brasilmusik.de/a/adao-negro/adao-negro-so-diretoria-ao-.jpg"
+    },
+    {
+      "artist": "adao negro",
+      "title": "adao negro",
+      "source": "https://www.brasilmusik.de/a/adao-negro/adao-negro.htm",
+      "cover": "https://www.brasilmusik.de/a/adao-negro/adao-negro-adao-negro.jpg"
+    }
+  ],
+  "badKeywords": [
+    "karaoke",
+    "tribute",
+    "made famous",
+    "lullaby",
+    "in the style of",
+    "cover version",
+    "piano tribute",
+    "vitamin string",
+    "8-bit",
+    "ringtone"
+  ]
+}
