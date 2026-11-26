@@ -63,6 +63,7 @@ func publicIPs(ctx context.Context, host string) ([]netip.Addr, error) {
 func publicClient() *http.Client {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.Proxy = nil
+	transport.ResponseHeaderTimeout = 60 * time.Second
 	dialer := net.Dialer{Timeout: 30 * time.Second}
 	transport.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
 		host, port, err := net.SplitHostPort(address)
@@ -186,20 +187,32 @@ func (p *progressReader) Read(buf []byte) (int, error) {
 	return n, err
 }
 
+type idleReader struct {
+	source  io.Reader
+	timeout time.Duration
+	cancel  context.CancelFunc
+}
+
+func (r *idleReader) Read(buffer []byte) (int, error) {
+	timer := time.AfterFunc(r.timeout, r.cancel)
+	defer timer.Stop()
+	return r.source.Read(buffer)
+}
+
 func (s *importer) download(location, dest string, current *job, label string) error {
-	// A transfer may take longer than the timeout allowed for an idle read.
-	// Use one generous absolute limit to bound each background job's lifetime.
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Hour)
+	// Audio downloads may be long. Apply the timeout to each stalled read,
+	// matching the Python importer's socket timeout.
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	resp, err := s.openRemote(ctx, location)
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
-	var src io.Reader = resp.Body
+	var src io.Reader = &idleReader{source: resp.Body, timeout: 60 * time.Second, cancel: cancel}
 	if current != nil && resp.ContentLength > 0 {
 		last := int64(-1)
-		src = &progressReader{Reader: resp.Body, report: func(written int64) {
+		src = &progressReader{Reader: src, report: func(written int64) {
 			percent := written * 100 / resp.ContentLength
 			if percent != last {
 				s.updateJob(current, "running", fmt.Sprintf("%s %d%% (%d/%d MB)", label, percent, written>>20, resp.ContentLength>>20))
