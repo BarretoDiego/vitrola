@@ -26,7 +26,7 @@
         : dark ? "dark" : "light";
     }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=pwa-14" />
+  <link rel="stylesheet" href="/styles.css?v=pwa-18" />
 </head>
 <body>
   <div class="workspace">
@@ -71,6 +71,9 @@
           </button>
           <div class="nav-collection" role="group" aria-label="Minha coleção">
             <div class="rail-title">Minha coleção</div>
+            <button class="nav-link nav-missing" data-mode="crate" data-preset="missing" onclick="openNavMode('crate','missing',this)">
+              <span class="ico" aria-hidden="true">◔</span><span>Faltando</span><span class="cnt cnt-missing" id="nav-cnt-missing">—</span>
+            </button>
             <button class="nav-link" data-mode="crate" data-preset="selected" onclick="openNavMode('crate','selected',this)">
               <span class="ico" aria-hidden="true">♥</span><span>Minha Lista</span><span class="cnt" id="nav-cnt-sel">—</span>
             </button>
@@ -173,7 +176,10 @@
                 <h2 id="home-listening-title">Continue ouvindo</h2>
                 <div id="home-resume"></div>
                 <div class="home-next-block">
-                  <h3>Próximas audições</h3>
+                  <div class="home-panel-head home-next-head">
+                    <h3>Faltam na sua lista</h3>
+                    <button class="home-link" id="home-next-all" type="button" onclick="openCollection('missing')">Ver todos <span aria-hidden="true">→</span></button>
+                  </div>
                   <div id="home-next"></div>
                 </div>
               </section>
@@ -216,6 +222,8 @@
             <div class="view-controls">
               <select id="sort-select" aria-label="Ordenar">
                 <option value="order">Curadoria</option>
+                <option value="missing">Faltando primeiro</option>
+                <option value="almost">Quase completos</option>
                 <option value="artist">Artista A–Z</option>
                 <option value="status">Salvos primeiro</option>
                 <option value="size">Tamanho GB</option>
@@ -231,7 +239,9 @@
               </div>
             </div>
           </div>
-          <details class="catalog-filters" id="catalog-filters" open hidden>
+          <section class="status-bar" id="status-bar" hidden aria-label="Situação dos álbuns no servidor"></section>
+
+          <details class="catalog-filters" id="catalog-filters" hidden>
             <summary class="catalog-filter-toggle">
               Filtros da biblioteca <span id="catalog-filter-count" hidden></span>
             </summary>
@@ -462,6 +472,21 @@
               </button>
             </div>
             <p id="waveform-source-status" class="settings-feedback" role="status" hidden></p>
+            <div class="settings-copy settings-quality-copy">
+              <p id="settings-quality-label">Qualidade do streaming</p>
+            </div>
+            <div class="settings-waveforms settings-quality" id="quality-mode" role="group" aria-labelledby="settings-quality-label">
+              <button class="settings-choice" type="button" data-quality="auto" aria-pressed="true">
+                <span class="settings-choice-title">Automática</span><span>Economiza dados na rede móvel; no Wi-Fi toca o original.</span>
+              </button>
+              <button class="settings-choice" type="button" data-quality="original" aria-pressed="false">
+                <span class="settings-choice-title">Original</span><span>FLAC sem perdas, direto do homelab. Melhor no Wi-Fi.</span>
+              </button>
+              <button class="settings-choice" type="button" data-quality="economia" aria-pressed="false">
+                <span class="settings-choice-title">Economia</span><span>Opus 192 kbps: cerca de um quarto dos dados. Avançar espera o carregamento.</span>
+              </button>
+            </div>
+            <p id="quality-status" class="settings-feedback" role="status" hidden></p>
           </section>
 
           <section class="home-panel settings-card" id="settings-install-card" aria-labelledby="settings-install-title" hidden>
@@ -552,6 +577,8 @@
             <p>RuTracker e 1337x via Google.</p>
           </section>
 
+          <section class="insp-discog-checklist" id="d-discog-checklist" hidden aria-label="Checklist de álbuns"></section>
+
           <div class="insp-subhead" id="d-discography-context" hidden>Sobre a discografia</div>
           <p class="insp-desc" id="d-desc"></p>
 
@@ -602,7 +629,21 @@
       <div class="library-overview" id="library-overview">
         <section class="panel-card stats-card" id="library-summary" aria-labelledby="library-summary-title">
           <h2 class="panel-title" id="library-summary-title" tabindex="-1">Minha biblioteca</h2>
+          <div class="library-progress" id="library-progress">
+            <div class="library-progress-head">
+              <span>Progresso da lista</span>
+              <strong id="kpi-progress-pct">—</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <span class="progress-fill-saved" id="kpi-progress-saved"></span>
+              <span class="progress-fill-downloading" id="kpi-progress-downloading"></span>
+            </div>
+            <p class="library-progress-copy" id="kpi-progress-copy"></p>
+          </div>
           <div class="library-actions">
+            <button class="library-action is-missing-action" type="button" data-library-view="missing">
+              <span>Faltando baixar</span><strong id="kpi-missing">—</strong><span aria-hidden="true">›</span>
+            </button>
             <button class="library-action" type="button" data-library-view="selected">
               <span>Minha lista</span><strong id="kpi-selected">—</strong><span aria-hidden="true">›</span>
             </button>
@@ -826,7 +867,7 @@
       </div>
     </form>
   </dialog>
-  <script src="/offline.js?v=pwa-14"></script>
-  <script src="/app.js?v=pwa-14"></script>
+  <script src="/offline.js?v=pwa-18"></script>
+  <script src="/app.js?v=pwa-18"></script>
 </body>
 </html>
