@@ -28,10 +28,27 @@ struct ConnectionView: View {
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
             if let current = library.connection {
-                Label(current.server.host() ?? "Biblioteca conectada",
-                      systemImage: library.isOnline ? "checkmark.circle.fill" : "externaldrive")
-                    .foregroundStyle(library.isOnline ? palette.online : .secondary)
-                    .help(library.isOnline ? "Biblioteca online" : "Biblioteca offline")
+                HStack(spacing: 10) {
+                    Label(current.server.host() ?? "Biblioteca conectada",
+                          systemImage: library.isOnline ? "checkmark.circle.fill" : "externaldrive")
+                        .foregroundStyle(library.isOnline ? palette.online : .secondary)
+                        .help(library.isOnline ? "Biblioteca online" : "Biblioteca offline")
+                    Spacer()
+                    if !library.isOnline {
+                        Button {
+                            Task { await library.reconnectIfNeeded(silent: false) }
+                        } label: {
+                            if library.isReconnecting {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Label("Reconectar agora", systemImage: "arrow.clockwise")
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                        .disabled(library.isReconnecting || library.isLoading)
+                    }
+                }
             } else if library.isLoading {
                 Label("Abrindo a biblioteca salva…", systemImage: "externaldrive").foregroundStyle(.secondary)
             } else {

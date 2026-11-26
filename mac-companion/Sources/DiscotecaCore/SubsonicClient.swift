@@ -22,6 +22,89 @@ public struct Song: Codable, Identifiable, Hashable, Sendable {
     public var samplingRate: Int? = nil
     public var path: String? = nil
     public var mediaType: String? = nil
+    public var starred: String? = nil
+    public var userRating: Int? = nil
+    public var playCount: Int? = nil
+    public var created: String? = nil
+    public var played: String? = nil
+    public var replayGain: ReplayGain? = nil
+    public var bpm: Int? = nil
+    public var channelCount: Int? = nil
+    public var displayArtist: String? = nil
+    public var displayComposer: String? = nil
+    public var contributors: [Contributor]? = nil
+    public var genres: [NamedTag]? = nil
+    public var moods: [String]? = nil
+
+    public init(
+        id: String,
+        title: String,
+        artist: String? = nil,
+        album: String? = nil,
+        albumId: String? = nil,
+        coverArt: String? = nil,
+        duration: Double? = nil,
+        suffix: String? = nil,
+        size: Int64? = nil,
+        bitRate: Int? = nil,
+        genre: String? = nil,
+        year: Int? = nil,
+        track: Int? = nil,
+        discNumber: Int? = nil,
+        artistId: String? = nil,
+        isrc: [String]? = nil,
+        bitDepth: Int? = nil,
+        samplingRate: Int? = nil,
+        path: String? = nil,
+        mediaType: String? = nil,
+        starred: String? = nil,
+        userRating: Int? = nil,
+        playCount: Int? = nil,
+        created: String? = nil,
+        played: String? = nil,
+        replayGain: ReplayGain? = nil,
+        bpm: Int? = nil,
+        channelCount: Int? = nil,
+        displayArtist: String? = nil,
+        displayComposer: String? = nil,
+        contributors: [Contributor]? = nil,
+        genres: [NamedTag]? = nil,
+        moods: [String]? = nil
+    ) {
+        self.id = id
+        self.title = title
+        self.artist = artist
+        self.album = album
+        self.albumId = albumId
+        self.coverArt = coverArt
+        self.duration = duration
+        self.suffix = suffix
+        self.size = size
+        self.bitRate = bitRate
+        self.genre = genre
+        self.year = year
+        self.track = track
+        self.discNumber = discNumber
+        self.artistId = artistId
+        self.isrc = isrc
+        self.bitDepth = bitDepth
+        self.samplingRate = samplingRate
+        self.path = path
+        self.mediaType = mediaType
+        self.starred = starred
+        self.userRating = userRating
+        self.playCount = playCount
+        self.created = created
+        self.played = played
+        self.replayGain = replayGain
+        self.bpm = bpm
+        self.channelCount = channelCount
+        self.displayArtist = displayArtist
+        self.displayComposer = displayComposer
+        self.contributors = contributors
+        self.genres = genres
+        self.moods = moods
+    }
 
     public func withFileSize(_ bytes: Int64) -> Song {
         var copy = self
@@ -34,14 +117,106 @@ public struct Song: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
-public struct LyricLine: Codable, Sendable {
-    public let start: Double?
-    public let value: String
+public enum LyricsSource: String, Codable, Hashable, Sendable {
+    case embedded
+    case subsonic
+    case lrclib
+    case cache
 }
 
-public struct Lyrics: Codable, Sendable {
+public struct LyricLine: Codable, Hashable, Sendable {
+    public let start: Double?
+    public let value: String
+
+    public init(start: Double?, value: String) {
+        self.start = start
+        self.value = value
+    }
+}
+
+public struct Lyrics: Codable, Hashable, Sendable {
     public let synced: Bool
     public let line: [LyricLine]
+    public let offset: Int?
+    public let lang: String?
+    public let displayArtist: String?
+    public let displayTitle: String?
+    public let source: LyricsSource?
+
+    public init(
+        synced: Bool,
+        line: [LyricLine],
+        offset: Int? = nil,
+        lang: String? = nil,
+        displayArtist: String? = nil,
+        displayTitle: String? = nil,
+        source: LyricsSource? = nil
+    ) {
+        self.synced = synced
+        self.line = line
+        self.offset = offset
+        self.lang = lang
+        self.displayArtist = displayArtist
+        self.displayTitle = displayTitle
+        self.source = source
+    }
+
+    /// Aplica `offset` (ms) nos timestamps. Positivo adianta a letra (`start - offset`), negativo atrasa.
+    public func applyingOffset(_ extraOffsetMs: Int = 0) -> Lyrics {
+        let total = (offset ?? 0) + extraOffsetMs
+        guard synced, total != 0 else {
+            return Lyrics(
+                synced: synced,
+                line: line,
+                offset: nil,
+                lang: lang,
+                displayArtist: displayArtist,
+                displayTitle: displayTitle,
+                source: source
+            )
+        }
+        let shifted = line.map { entry -> LyricLine in
+            guard let start = entry.start else { return entry }
+            return LyricLine(start: max(0, start - Double(total)), value: entry.value)
+        }
+        return Lyrics(
+            synced: synced,
+            line: shifted,
+            offset: nil,
+            lang: lang,
+            displayArtist: displayArtist,
+            displayTitle: displayTitle,
+            source: source
+        )
+    }
+
+    public func withSource(_ newSource: LyricsSource) -> Lyrics {
+        Lyrics(
+            synced: synced,
+            line: line,
+            offset: offset,
+            lang: lang,
+            displayArtist: displayArtist,
+            displayTitle: displayTitle,
+            source: newSource
+        )
+    }
+
+    /// Índice da linha ativa dado o tempo atual da faixa em segundos e um ajuste manual opcional em ms.
+    public func activeLineIndex(at elapsedSeconds: Double, offsetAdjustmentMs: Int = 0) -> Int? {
+        guard synced, elapsedSeconds.isFinite else { return nil }
+        let effectiveMs = elapsedSeconds * 1000 + Double((offset ?? 0) + offsetAdjustmentMs)
+        return line.indices.last { index in
+            line[index].start.map { $0 <= effectiveMs } ?? false
+        }
+    }
+
+    /// Tempo em segundos para fazer seek ao clicar numa linha sincronizada considerando `offset` + ajuste manual.
+    public func seekSeconds(forLineAt index: Int, offsetAdjustmentMs: Int = 0) -> Double? {
+        guard synced, line.indices.contains(index), let start = line[index].start else { return nil }
+        let targetMs = max(0, start - Double((offset ?? 0) + offsetAdjustmentMs))
+        return targetMs / 1000
+    }
 }
 
 public struct SubsonicClient: Sendable {
@@ -55,6 +230,7 @@ public struct SubsonicClient: Sendable {
         let error: Failure?
         let searchResult3: SearchResult?
         let lyricsList: LyricsList?
+        let lyrics: LegacyLyricsPayload?
         let albumList2: AlbumList?
         let artists: ArtistIndexes?
         let artist: ArtistPayload?
@@ -62,6 +238,87 @@ public struct SubsonicClient: Sendable {
         let playlists: PlaylistList?
         let playlist: PlaylistPayload?
         let genres: GenreList?
+        let starred2: StarredPayload?
+        let openSubsonicExtensions: [ExtensionPayload]?
+        let playQueueByIndex: PlayQueueByIndexPayload?
+        let playQueue: PlayQueuePayload?
+        let similarSongs2: SongListPayload?
+        let topSongs: SongListPayload?
+        let randomSongs: SongListPayload?
+        let songsByGenre: SongListPayload?
+        let internetRadioStations: RadioStationsPayload?
+        let artistInfo2: ArtistInfo2Payload?
+        let albumInfo2: AlbumInfo2Payload?
+    }
+
+    private struct ExtensionPayload: Decodable {
+        let name: String
+        let versions: [Int]?
+    }
+
+    private struct SongListPayload: Decodable {
+        let song: [Song]?
+    }
+
+    private struct PlayQueueByIndexPayload: Decodable {
+        let entry: [Song]?
+        let currentIndex: Int?
+        let position: Int64?
+        let username: String?
+        let changed: String?
+        let changedBy: String?
+    }
+
+    private struct PlayQueuePayload: Decodable {
+        let entry: [Song]?
+        let current: String?
+        let position: Int64?
+        let username: String?
+        let changed: String?
+        let changedBy: String?
+
+        private enum CodingKeys: String, CodingKey {
+            case entry, current, position, username, changed, changedBy
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            entry = try container.decodeIfPresent([Song].self, forKey: .entry)
+            if let str = try? container.decodeIfPresent(String.self, forKey: .current) {
+                current = str
+            } else if let num = try? container.decodeIfPresent(Int.self, forKey: .current) {
+                current = String(num)
+            } else {
+                current = nil
+            }
+            position = try container.decodeIfPresent(Int64.self, forKey: .position)
+            username = try container.decodeIfPresent(String.self, forKey: .username)
+            changed = try container.decodeIfPresent(String.self, forKey: .changed)
+            changedBy = try container.decodeIfPresent(String.self, forKey: .changedBy)
+        }
+    }
+
+    private struct RadioStationsPayload: Decodable {
+        let internetRadioStation: [InternetRadioStation]?
+    }
+
+    private struct ArtistInfo2Payload: Decodable {
+        let biography: String?
+        let musicBrainzId: String?
+        let lastFmUrl: String?
+        let smallImageUrl: String?
+        let mediumImageUrl: String?
+        let largeImageUrl: String?
+        let similarArtist: [Artist]?
+    }
+
+    private struct AlbumInfo2Payload: Decodable {
+        let notes: String?
+        let musicBrainzId: String?
+        let lastFmUrl: String?
+        let smallImageUrl: String?
+        let mediumImageUrl: String?
+        let largeImageUrl: String?
     }
 
     private struct GenreList: Decodable {
@@ -69,7 +326,10 @@ public struct SubsonicClient: Sendable {
         let genre: [Genre]?
     }
 
-    private struct Failure: Decodable { let code: Int }
+    private struct Failure: Decodable {
+        let code: Int
+        let message: String?
+    }
     private struct SearchResult: Decodable {
         let artist: [Artist]?
         let album: [Album]?
@@ -85,6 +345,8 @@ public struct SubsonicClient: Sendable {
         let name: String
         let albumCount: Int?
         let coverArt: String?
+        let starred: String?
+        let userRating: Int?
         let album: [Album]?
     }
     private struct AlbumPayload: Decodable {
@@ -98,9 +360,48 @@ public struct SubsonicClient: Sendable {
     }
     private struct PlaylistList: Decodable { let playlist: [Playlist]? }
     private struct PlaylistPayload: Decodable {
+        let id: String?
+        let name: String?
+        let songCount: Int?
+        let duration: Double?
+        let coverArt: String?
+        let owner: String?
+        let comment: String?
+        let isPublic: Bool?
+        let readonly: Bool?
         let entry: [Song]?
+
+        private enum CodingKeys: String, CodingKey {
+            case id, name, songCount, duration, coverArt, owner, comment, readonly, entry
+            case isPublic = "public"
+        }
+
+        var asPlaylist: Playlist? {
+            guard let id, let name else { return nil }
+            return Playlist(
+                id: id,
+                name: name,
+                songCount: songCount,
+                duration: duration,
+                coverArt: coverArt,
+                owner: owner,
+                comment: comment,
+                isPublic: isPublic,
+                readonly: readonly
+            )
+        }
     }
     private struct LyricsList: Decodable { let structuredLyrics: [Lyrics]? }
+    private struct LegacyLyricsPayload: Decodable {
+        let artist: String?
+        let title: String?
+        let value: String?
+    }
+    private struct StarredPayload: Decodable {
+        let artist: [Artist]?
+        let album: [Album]?
+        let song: [Song]?
+    }
 
     private final class Redirects: NSObject, URLSessionTaskDelegate {
         func urlSession(
@@ -131,7 +432,6 @@ public struct SubsonicClient: Sendable {
         let token = Insecure.MD5.hash(data: Data((connection.password + salt).utf8))
             .map { String(format: "%02x", $0) }.joined()
         let endpointURL = connection.server.appending(path: "rest/\(endpoint).view")
-        // LibraryConnection validates the base URL. URLQueryItem escapes all user input.
         var parts = URLComponents(url: endpointURL, resolvingAgainstBaseURL: false)!
         let auth = connection.paired == true ? [URLQueryItem(name: "apiKey", value: connection.password)] : [
             URLQueryItem(name: "u", value: connection.username),
@@ -254,7 +554,14 @@ public struct SubsonicClient: Sendable {
         guard let payload = try await request("getArtist", [.init(name: "id", value: id)]).artist else {
             throw LibraryError.invalidResponse
         }
-        let artist = Artist(id: payload.id, name: payload.name, albumCount: payload.albumCount, coverArt: payload.coverArt)
+        let artist = Artist(
+            id: payload.id,
+            name: payload.name,
+            albumCount: payload.albumCount,
+            coverArt: payload.coverArt,
+            starred: payload.starred,
+            userRating: payload.userRating
+        )
         let albums = (payload.album ?? []).sorted {
             switch ($0.year, $1.year) {
             case let (lhs?, rhs?) where lhs != rhs: return lhs < rhs
@@ -283,7 +590,211 @@ public struct SubsonicClient: Sendable {
         try await request("getPlaylist", [.init(name: "id", value: id)]).playlist?.entry ?? []
     }
 
-    /// Registra "ouvindo agora" (`submission: false`) ou uma reprodução concluída (`submission: true`).
+    // MARK: Playlists CRUD
+
+    @discardableResult
+    public func createPlaylist(name: String, songIDs: [String] = []) async throws -> Playlist? {
+        var params = [URLQueryItem(name: "name", value: name)]
+        params.append(contentsOf: songIDs.map { URLQueryItem(name: "songId", value: $0) })
+        return try await request("createPlaylist", params).playlist?.asPlaylist
+    }
+
+    public func updatePlaylist(
+        id: String,
+        name: String? = nil,
+        comment: String? = nil,
+        songIDsToAdd: [String] = [],
+        songIndicesToRemove: [Int] = []
+    ) async throws {
+        var params = [URLQueryItem(name: "playlistId", value: id)]
+        if let name {
+            params.append(URLQueryItem(name: "name", value: name))
+        }
+        if let comment {
+            params.append(URLQueryItem(name: "comment", value: comment))
+        }
+        params.append(contentsOf: songIDsToAdd.map { URLQueryItem(name: "songIdToAdd", value: $0) })
+        params.append(contentsOf: songIndicesToRemove.map { URLQueryItem(name: "songIndexToRemove", value: String($0)) })
+        _ = try await request("updatePlaylist", params)
+    }
+
+    public func deletePlaylist(id: String) async throws {
+        _ = try await request("deletePlaylist", [URLQueryItem(name: "id", value: id)])
+    }
+
+    // MARK: OpenSubsonic Extensions & Fila Sincronizada
+
+    public func openSubsonicExtensions() async throws -> [String: [Int]] {
+        let items = try await request("getOpenSubsonicExtensions").openSubsonicExtensions ?? []
+        var result: [String: [Int]] = [:]
+        for item in items {
+            result[item.name] = item.versions ?? []
+        }
+        return result
+    }
+
+    public func playQueueByIndex() async throws -> RemotePlayQueueSnapshot? {
+        guard let payload = try await request("getPlayQueueByIndex").playQueueByIndex else {
+            return nil
+        }
+        let songs = payload.entry ?? []
+        guard !songs.isEmpty else { return nil }
+        return RemotePlayQueueSnapshot(
+            songs: songs,
+            currentIndex: payload.currentIndex,
+            positionMs: payload.position ?? 0,
+            changed: QueueSyncReconciler.parseISO8601Date(payload.changed),
+            changedBy: payload.changedBy,
+            username: payload.username
+        )
+    }
+
+    public func savePlayQueueByIndex(songIDs: [String], currentIndex: Int? = nil, positionMs: Int64? = nil) async throws {
+        var params = songIDs.map { URLQueryItem(name: "id", value: $0) }
+        if let currentIndex {
+            params.append(URLQueryItem(name: "currentIndex", value: String(currentIndex)))
+        }
+        if let positionMs {
+            params.append(URLQueryItem(name: "position", value: String(max(0, positionMs))))
+        }
+        _ = try await request("savePlayQueueByIndex", params)
+    }
+
+    public func playQueue() async throws -> RemotePlayQueueSnapshot? {
+        guard let payload = try await request("getPlayQueue").playQueue else {
+            return nil
+        }
+        let songs = payload.entry ?? []
+        guard !songs.isEmpty else { return nil }
+        let currentIndex = payload.current.flatMap { currentId in
+            songs.firstIndex { $0.id == currentId }
+        }
+        return RemotePlayQueueSnapshot(
+            songs: songs,
+            currentIndex: currentIndex,
+            positionMs: payload.position ?? 0,
+            changed: QueueSyncReconciler.parseISO8601Date(payload.changed),
+            changedBy: payload.changedBy,
+            username: payload.username
+        )
+    }
+
+    public func savePlayQueue(songIDs: [String], currentID: String? = nil, positionMs: Int64? = nil) async throws {
+        var params = songIDs.map { URLQueryItem(name: "id", value: $0) }
+        if let currentID {
+            params.append(URLQueryItem(name: "current", value: currentID))
+        }
+        if let positionMs {
+            params.append(URLQueryItem(name: "position", value: String(max(0, positionMs))))
+        }
+        _ = try await request("savePlayQueue", params)
+    }
+
+    // MARK: Similares, Rádios & Informações Editoriais
+
+    public func similarSongs2(id: String, count: Int = 25) async throws -> [Song] {
+        try await request("getSimilarSongs2", [
+            URLQueryItem(name: "id", value: id),
+            URLQueryItem(name: "count", value: String(max(1, count))),
+        ]).similarSongs2?.song ?? []
+    }
+
+    public func topSongs(artist: String, count: Int = 20) async throws -> [Song] {
+        try await request("getTopSongs", [
+            URLQueryItem(name: "artist", value: artist),
+            URLQueryItem(name: "count", value: String(max(1, count))),
+        ]).topSongs?.song ?? []
+    }
+
+    public func randomSongs(count: Int = 25, genre: String? = nil) async throws -> [Song] {
+        var params = [URLQueryItem(name: "size", value: String(max(1, count)))]
+        if let genre, !genre.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            params.append(URLQueryItem(name: "genre", value: genre))
+        }
+        return try await request("getRandomSongs", params).randomSongs?.song ?? []
+    }
+
+    public func songsByGenre(_ genre: String, count: Int = 50, offset: Int = 0) async throws -> [Song] {
+        try await request("getSongsByGenre", [
+            URLQueryItem(name: "genre", value: genre),
+            URLQueryItem(name: "count", value: String(max(1, count))),
+            URLQueryItem(name: "offset", value: String(max(0, offset))),
+        ]).songsByGenre?.song ?? []
+    }
+
+    public func internetRadioStations() async throws -> [InternetRadioStation] {
+        try await request("getInternetRadioStations").internetRadioStations?.internetRadioStation ?? []
+    }
+
+    public func artistInfo2(_ id: String, count: Int = 12) async throws -> ArtistInfo {
+        let payload = try await request("getArtistInfo2", [
+            URLQueryItem(name: "id", value: id),
+            URLQueryItem(name: "count", value: String(max(1, count))),
+        ]).artistInfo2
+        return ArtistInfo(
+            biography: payload?.biography,
+            musicBrainzId: payload?.musicBrainzId,
+            lastFmUrl: payload?.lastFmUrl,
+            smallImageUrl: payload?.smallImageUrl,
+            mediumImageUrl: payload?.mediumImageUrl,
+            largeImageUrl: payload?.largeImageUrl,
+            similarArtists: payload?.similarArtist ?? []
+        )
+    }
+
+    public func albumInfo2(_ id: String) async throws -> AlbumInfo {
+        let payload = try await request("getAlbumInfo2", [
+            URLQueryItem(name: "id", value: id),
+        ]).albumInfo2
+        return AlbumInfo(
+            notes: payload?.notes,
+            musicBrainzId: payload?.musicBrainzId,
+            lastFmUrl: payload?.lastFmUrl,
+            smallImageUrl: payload?.smallImageUrl,
+            mediumImageUrl: payload?.mediumImageUrl,
+            largeImageUrl: payload?.largeImageUrl
+        )
+    }
+
+    // MARK: Curtidas & Avaliações
+
+    public func star(songIDs: [String] = [], albumIDs: [String] = [], artistIDs: [String] = []) async throws {
+        let params = starParameters(songIDs: songIDs, albumIDs: albumIDs, artistIDs: artistIDs)
+        guard !params.isEmpty else { return }
+        _ = try await request("star", params)
+    }
+
+    public func unstar(songIDs: [String] = [], albumIDs: [String] = [], artistIDs: [String] = []) async throws {
+        let params = starParameters(songIDs: songIDs, albumIDs: albumIDs, artistIDs: artistIDs)
+        guard !params.isEmpty else { return }
+        _ = try await request("unstar", params)
+    }
+
+    public func setRating(id: String, rating: Int) async throws {
+        let clamped = max(0, min(5, rating))
+        _ = try await request("setRating", [
+            URLQueryItem(name: "id", value: id),
+            URLQueryItem(name: "rating", value: String(clamped)),
+        ])
+    }
+
+    public func starred() async throws -> StarredItems {
+        let payload = try await request("getStarred2").starred2
+        return StarredItems(
+            artists: payload?.artist ?? [],
+            albums: payload?.album ?? [],
+            songs: payload?.song ?? []
+        )
+    }
+
+    private func starParameters(songIDs: [String], albumIDs: [String], artistIDs: [String]) -> [URLQueryItem] {
+        songIDs.map { URLQueryItem(name: "id", value: $0) }
+            + albumIDs.map { URLQueryItem(name: "albumId", value: $0) }
+            + artistIDs.map { URLQueryItem(name: "artistId", value: $0) }
+    }
+
+    // MARK: Scrobble & Letras
+
     public func scrobble(_ id: String, submission: Bool) async {
         _ = try? await request("scrobble", [
             .init(name: "id", value: id),
@@ -292,9 +803,28 @@ public struct SubsonicClient: Sendable {
         ])
     }
 
+    public func allLyrics(_ id: String) async throws -> [Lyrics] {
+        let list = try await request("getLyricsBySongId", [.init(name: "id", value: id)]).lyricsList?.structuredLyrics ?? []
+        return list.map { $0.source == nil ? $0.withSource(.subsonic) : $0 }
+    }
+
     public func lyrics(_ id: String) async throws -> Lyrics? {
-        let options = try await request("getLyricsBySongId", [.init(name: "id", value: id)]).lyricsList?.structuredLyrics ?? []
+        let options = try await allLyrics(id)
         return options.first { $0.synced && $0.line.contains { $0.start != nil } } ?? options.first
+    }
+
+    public func legacyLyrics(artist: String?, title: String?) async throws -> String? {
+        var params: [URLQueryItem] = []
+        if let artist, !artist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            params.append(URLQueryItem(name: "artist", value: artist))
+        }
+        if let title, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            params.append(URLQueryItem(name: "title", value: title))
+        }
+        guard !params.isEmpty else { return nil }
+        let raw = try await request("getLyrics", params).lyrics?.value
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (trimmed?.isEmpty == false) ? trimmed : nil
     }
 
     public func download(_ id: String) async throws -> URL {
