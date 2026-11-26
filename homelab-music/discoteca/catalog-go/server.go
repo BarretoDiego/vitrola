@@ -32,6 +32,8 @@ type server struct {
 	tracks           *tracksStore
 	playlists        *playlistsStore
 	playback         *playback
+	scan             *scanner
+	catalog          *catalogDocument
 }
 
 func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *server {
@@ -39,16 +41,20 @@ func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *
 	transport.ResponseHeaderTimeout = 30 * time.Second
 	nd := &navidrome{user: user, pass: pass, client: &http.Client{Transport: transport}}
 	tracks := newTracksStore(appDir, dataDir, nd)
+	state := newCatalogState(dataDir)
+	scan := newScanner(appDir, dataDir, musicDir, nd)
 	return &server{
 		staticDir:        filepath.Join(appDir, "static"),
 		dataDir:          dataDir,
 		authUser:         sha256.Sum256([]byte(user)),
 		authPass:         sha256.Sum256([]byte(pass)),
 		passwordRequired: requireAuth && pass != "",
-		state:            newCatalogState(dataDir),
+		state:            state,
 		tracks:           tracks,
 		playlists:        newPlaylistsStore(appDir, dataDir, tracks),
 		playback:         newPlayback(musicDir, dataDir, nd),
+		scan:             scan,
+		catalog:          newCatalogDocument(scan, state, tracks),
 		podcasts:         newPodcasts(dataDir, musicDir),
 	}
 }
@@ -295,6 +301,13 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch r.Method + " " + r.URL.Path {
 	case "GET /api/health":
 		sendJSON(w, r, http.StatusOK, object{"ok": true})
+	case "GET /api/storage":
+		sendJSON(w, r, http.StatusOK, s.scan.storage())
+	case "GET /api/catalog":
+		s.catalog.serve(w, r)
+	case "POST /api/scan":
+		result := s.scan.run(r.Context())
+		sendJSON(w, r, http.StatusOK, object{"ok": true, "scan": result.Scan})
 	case "GET /api/tracks":
 		page, err := s.tracks.page(r.Context(), r.URL.Query())
 		switch {
