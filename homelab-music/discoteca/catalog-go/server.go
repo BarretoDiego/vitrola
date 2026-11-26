@@ -38,6 +38,7 @@ type server struct {
 	jobs             *jobList
 	lidarr           *lidarr
 	pairing          *pairing
+	transfers        *transfers
 }
 
 func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *server {
@@ -62,6 +63,7 @@ func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *
 		catalog:          newCatalogDocument(scan, state, tracks, jobs),
 		jobs:             jobs,
 		pairing:          newPairing(dataDir),
+		transfers:        &transfers{scan: scan, state: state, jobs: jobs, client: publicClient()},
 		lidarr:           &lidarr{catalogPath: tracks.catalogPath, client: &http.Client{Transport: transport}, state: state, jobs: jobs},
 		previews:         &previews{catalogPath: tracks.catalogPath, cachePath: filepath.Join(dataDir, "metadata_cache.json"), client: &http.Client{Transport: transport}},
 		podcasts:         newPodcasts(dataDir, musicDir),
@@ -316,6 +318,12 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "GET /api/jobs":
 		jobs, _ := s.jobs.snapshot()
 		sendJSON(w, r, http.StatusOK, object{"jobs": jobs, "importLog": logTail(filepath.Join(s.scan.inboxDir, ".import-status.log"), 3500)})
+	case "POST /api/upload":
+		s.transfers.upload(w, r)
+	case "POST /api/direct":
+		s.transfers.enqueue(w, r)
+	case "POST /api/trigger-import":
+		s.transfers.serveTrigger(w, r)
 	case "POST /api/lidarr/sync":
 		s.lidarr.serve(w, r)
 	case "GET /api/radios":
