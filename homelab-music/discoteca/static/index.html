@@ -26,7 +26,7 @@
         : dark ? "dark" : "light";
     }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=pwa-19" />
+  <link rel="stylesheet" href="/styles.css?v=pwa-20" />
 </head>
 <body>
   <div class="workspace">
@@ -102,10 +102,10 @@
         <div class="rail-bottom">
           <div class="rail-title">Homelab</div>
           <div class="eco-links">
-            <a href="https://homelab.sua-tailnet.ts.net:8470" target="_blank">▶ Navidrome</a>
-            <a href="https://homelab.sua-tailnet.ts.net:8471" target="_blank">📀 Lidarr</a>
-            <a href="https://homelab.sua-tailnet.ts.net:8474" target="_blank">⬇ Importer</a>
-            <a href="https://homelab.sua-tailnet.ts.net:8473" target="_blank">📁 Arquivos</a>
+            <a data-homelab-link="navidrome" target="_blank" rel="noopener noreferrer">▶ Navidrome</a>
+            <a data-homelab-link="lidarr" target="_blank" rel="noopener noreferrer">📀 Lidarr</a>
+            <a data-homelab-link="importer" target="_blank" rel="noopener noreferrer">⬇ Importer</a>
+            <a data-homelab-link="files" target="_blank" rel="noopener noreferrer">📁 Arquivos</a>
           </div>
         </div>
       </div>
@@ -373,7 +373,7 @@
               <h2 tabindex="-1">Podcasts</h2>
               <span class="section-sub" id="podcasts-summary"></span>
             </div>
-            <a class="soft-btn" href="https://homelab.sua-tailnet.ts.net:8470" target="_blank" rel="noopener noreferrer">Ouvir no Navidrome <span aria-hidden="true">↗</span></a>
+            <a class="soft-btn" data-homelab-link="navidrome" target="_blank" rel="noopener noreferrer">Ouvir no Navidrome <span aria-hidden="true">↗</span></a>
           </div>
           <div class="view-state" id="podcasts-notice" hidden>
             <p role="status"></p>
@@ -867,7 +867,7 @@
       </div>
     </form>
   </dialog>
-  <script src="/offline.js?v=pwa-19"></script>
-  <script src="/app.js?v=pwa-19"></script>
+  <script src="/offline.js?v=pwa-20"></script>
+  <script src="/app.js?v=pwa-20"></script>
 </body>
 </html>

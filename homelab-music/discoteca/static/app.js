@@ -847,6 +847,35 @@ function invalidateCatalogCache() {
   try { caches?.open(CATALOG_CACHE).then(cache => cache.delete("/api/catalog")).catch(() => {}); } catch {}
 }
 
+function updateHomelabLinks(configuredNavidromeUrl) {
+  const catalog = new URL(location.origin);
+  const ports = catalog.protocol === "https:"
+    ? { navidrome: 8470, lidarr: 8471, importer: 8474, files: 8473 }
+    : { navidrome: 4533, lidarr: 8686, importer: 8474, files: 8088 };
+
+  let navidrome = null;
+  if (configuredNavidromeUrl) {
+    try {
+      const candidate = new URL(configuredNavidromeUrl);
+      const loopback = /^(?:localhost|127\.0\.0\.1|\[::1\])$/;
+      if (["http:", "https:"].includes(candidate.protocol) &&
+          !candidate.username && !candidate.password &&
+          (!loopback.test(candidate.hostname) || loopback.test(catalog.hostname))) {
+        navidrome = candidate;
+      }
+    } catch {
+      // The default port on the catalog host still provides a usable link.
+    }
+  }
+
+  for (const link of document.querySelectorAll("[data-homelab-link]")) {
+    const service = link.dataset.homelabLink;
+    const target = new URL("/", catalog);
+    target.port = ports[service];
+    link.href = service === "navidrome" && navidrome ? navidrome.href : target.href;
+  }
+}
+
 async function fetchCatalog({ fresh = false, quiet = false } = {}) {
   const request = new AbortController();
   const timeout = setTimeout(() => request.abort(), 15000);
@@ -863,6 +892,7 @@ async function fetchCatalog({ fresh = false, quiet = false } = {}) {
   state.catalogEtag = etag;
   state.data = data;
   state.items = data.items || [];
+  updateHomelabLinks(data.navidromeUrl);
   if (!state.focusedItemId && state.items.length) {
     state.focusedItemId = getSpotlightItems()[0].id;
   }
@@ -4939,6 +4969,7 @@ async function restoreWorkspace(saved) {
   }
 }
 
+updateHomelabLinks();
 initWaveforms();
 initQuality();
 playerView = initPlayerView();

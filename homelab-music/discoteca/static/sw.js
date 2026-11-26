@@ -1,10 +1,10 @@
 const cachePrefix = "discoteca-app-";
-const shellCache = `${cachePrefix}v19`;
+const shellCache = `${cachePrefix}v20`;
 /* Dados e capas ficam em cache proprio: trocar a versao do shell nao apaga o que ja foi baixado. */
 const dataCache = "discoteca-data-v1";
 const maxDataEntries = 1400;
 const assets = [
-  "/styles.css?v=pwa-19", "/app.js?v=pwa-19", "/offline.js?v=pwa-19",
+  "/styles.css?v=pwa-20", "/app.js?v=pwa-20", "/offline.js?v=pwa-20",
   "/manifest.webmanifest", "/favicon.ico", "/favicon.ico?v=1",
   "/icons/discoteca-180.png", "/icons/discoteca-192.png", "/icons/discoteca-512.png", "/icons/discoteca-maskable.png",
   ...["horizonte", "aurora", "atlantico", "metropole", "jardim", "cobre", "sintonia", "orbita"]
