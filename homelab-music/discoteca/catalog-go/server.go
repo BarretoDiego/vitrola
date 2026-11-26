@@ -1,0 +1,293 @@
+package catalog
+
+import (
+	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+const immutable = "public, max-age=31536000, immutable"
+
+type server struct {
+	staticDir        string
+	dataDir          string
+	authUser         [32]byte
+	authPass         [32]byte
+	passwordRequired bool
+	podcasts         *podcasts
+	state            *catalogState
+}
+
+func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *server {
+	return &server{
+		staticDir:        filepath.Join(appDir, "static"),
+		dataDir:          dataDir,
+		authUser:         sha256.Sum256([]byte(user)),
+		authPass:         sha256.Sum256([]byte(pass)),
+		passwordRequired: requireAuth && pass != "",
+		state:            newCatalogState(dataDir),
+		podcasts:         newPodcasts(dataDir, musicDir),
+	}
+}
+
+func (s *server) authorized(r *http.Request) bool {
+	if !s.passwordRequired {
+		return true
+	}
+	user, pass, ok := r.BasicAuth()
+	if !ok || !strings.HasPrefix(r.Header.Get("Authorization"), "Basic ") {
+		return false
+	}
+	providedUser := sha256.Sum256([]byte(user))
+	providedPass := sha256.Sum256([]byte(pass))
+	return subtle.ConstantTimeCompare(s.authUser[:], providedUser[:])&
+		subtle.ConstantTimeCompare(s.authPass[:], providedPass[:]) == 1
+}
+
+func gzipBytes(data []byte) []byte {
+	var compressed bytes.Buffer
+	out := gzip.NewWriter(&compressed)
+	_, _ = out.Write(data)
+	_ = out.Close()
+	return compressed.Bytes()
+}
+
+func makeETag(parts ...any) string {
+	hash := sha256.New()
+	for _, part := range parts {
+		fmt.Fprintf(hash, "%v|", part)
+	}
+	return fmt.Sprintf(`W/"%x"`, hash.Sum(nil)[:10])
+}
+
+func hasETag(header, etag string) bool {
+	for _, tag := range strings.Split(header, ",") {
+		candidate := strings.TrimSpace(tag)
+		if candidate == "*" || strings.TrimPrefix(candidate, "W/") == strings.TrimPrefix(etag, "W/") {
+			return true
+		}
+	}
+	return false
+}
+
+func respond(w http.ResponseWriter, r *http.Request, status int, body []byte, contentType, cache, etag string, compress bool) {
+	headers := w.Header()
+	headers.Set("Cache-Control", cache)
+	if etag != "" {
+		headers.Set("ETag", etag)
+	}
+	if compress {
+		headers.Set("Vary", "Accept-Encoding")
+	}
+	if status == http.StatusOK && etag != "" && hasETag(r.Header.Get("If-None-Match"), etag) {
+		w.WriteHeader(http.StatusNotModified)
+		return
+	}
+	if compress && len(body) > 1400 && strings.Contains(strings.ToLower(r.Header.Get("Accept-Encoding")), "gzip") {
+		body = gzipBytes(body)
+		headers.Set("Content-Encoding", "gzip")
+	}
+	headers.Set("Content-Type", contentType)
+	headers.Set("Content-Length", strconv.Itoa(len(body)))
+	w.WriteHeader(status)
+	if r.Method != http.MethodHead {
+		_, _ = w.Write(body)
+	}
+}
+
+func sendJSON(w http.ResponseWriter, r *http.Request, status int, payload object) {
+	var buf bytes.Buffer
+	out := json.NewEncoder(&buf)
+	out.SetEscapeHTML(false)
+	if err := out.Encode(payload); err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	body := bytes.TrimSuffix(buf.Bytes(), []byte("\n"))
+	var etag string
+	cache := "no-store"
+	if status == http.StatusOK && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
+		etag = makeETag("json", string(body))
+		cache = "private, no-cache"
+	}
+	respond(w, r, status, body, "application/json; charset=utf-8", cache, etag, len(body) > 1400)
+}
+
+func sendEmpty(w http.ResponseWriter, status int, cache string) {
+	w.Header().Set("Cache-Control", cache)
+	w.Header().Set("Content-Length", "0")
+	w.WriteHeader(status)
+}
+
+func sendAsset(w http.ResponseWriter, r *http.Request, filename, contentType, cache string) {
+	file, err := os.Open(filename)
+	if err != nil {
+		sendEmpty(w, http.StatusNotFound, "public, max-age=120")
+		return
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		sendEmpty(w, http.StatusNotFound, "public, max-age=120")
+		return
+	}
+	etag := makeETag("file", info.ModTime().UnixNano(), info.Size())
+	compress := info.Size() > 1400 && (strings.HasPrefix(contentType, "text/") ||
+		strings.Contains(contentType, "javascript") || strings.Contains(contentType, "json") || strings.Contains(contentType, "svg"))
+	if hasETag(r.Header.Get("If-None-Match"), etag) {
+		respond(w, r, http.StatusOK, nil, contentType, cache, etag, compress)
+		return
+	}
+	if compress && strings.Contains(strings.ToLower(r.Header.Get("Accept-Encoding")), "gzip") {
+		body, err := io.ReadAll(file)
+		if err != nil {
+			sendEmpty(w, http.StatusNotFound, "public, max-age=120")
+			return
+		}
+		respond(w, r, http.StatusOK, body, contentType, cache, etag, true)
+		return
+	}
+	w.Header().Set("ETag", etag)
+	w.Header().Set("Cache-Control", cache)
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Content-Length", strconv.FormatInt(info.Size(), 10))
+	if compress {
+		w.Header().Set("Vary", "Accept-Encoding")
+	}
+	w.WriteHeader(http.StatusOK)
+	if r.Method != http.MethodHead {
+		_, _ = io.Copy(w, file)
+	}
+}
+
+var staticAssets = map[string]string{
+	"/index.html":           "text/html; charset=utf-8",
+	"/styles.css":           "text/css; charset=utf-8",
+	"/app.js":               "application/javascript; charset=utf-8",
+	"/offline.js":           "application/javascript; charset=utf-8",
+	"/sw.js":                "application/javascript; charset=utf-8",
+	"/manifest.webmanifest": "application/manifest+json; charset=utf-8",
+	"/favicon.ico":          "image/x-icon",
+}
+var icons = regexp.MustCompile(`^/icons/discoteca-(180|192|512|maskable)\.png$`)
+var scenes = regexp.MustCompile(`^/scenery/(horizonte|aurora|atlantico|metropole|jardim|cobre|sintonia|orbita)\.(svg|png)$`)
+var radioCovers = regexp.MustCompile(`^/radio-covers/[a-z0-9-]+\.jpg$`)
+var safeCoverChars = regexp.MustCompile(`[^A-Za-z0-9._\- ()\[\]]+`)
+
+func assetType(resource string) string {
+	if contentType := staticAssets[resource]; contentType != "" {
+		return contentType
+	}
+	if icons.MatchString(resource) || (scenes.MatchString(resource) && strings.HasSuffix(resource, ".png")) {
+		return "image/png"
+	}
+	if scenes.MatchString(resource) {
+		return "image/svg+xml"
+	}
+	return ""
+}
+
+func (s *server) asset(w http.ResponseWriter, r *http.Request) bool {
+	resource := r.URL.Path
+	if resource == "/" {
+		resource = "/index.html"
+	}
+	if typ := assetType(resource); typ != "" {
+		cache := "no-cache"
+		if r.URL.Query().Get("v") != "" && resource != "/index.html" && resource != "/sw.js" && resource != "/manifest.webmanifest" {
+			cache = immutable
+		}
+		sendAsset(w, r, filepath.Join(s.staticDir, strings.TrimPrefix(resource, "/")), typ, cache)
+		return true
+	}
+	if r.Method == http.MethodGet && radioCovers.MatchString(resource) {
+		sendAsset(w, r, filepath.Join(s.staticDir, strings.TrimPrefix(resource, "/")), "image/jpeg", "public, max-age=604800")
+		return true
+	}
+	if r.Method == http.MethodGet && strings.HasPrefix(resource, "/covers/") {
+		name := strings.Trim(safeCoverChars.ReplaceAllString(path.Base(resource), "_"), " .")
+		name = name[:min(len(name), 120)]
+		if name == "" {
+			name = "x.jpg"
+		}
+		filename := s.thumbnail("covers", filepath.Join(s.dataDir, "covers", name), r.URL.Query().Get("w"))
+		cache := "public, max-age=86400"
+		if r.URL.Query().Get("v") != "" {
+			cache = immutable
+		}
+		sendAsset(w, r, filename, "image/jpeg", cache)
+		return true
+	}
+	return false
+}
+
+func (s *server) thumbnail(kind, original, width string) string {
+	target, err := strconv.ParseUint(width, 10, 16)
+	if err != nil {
+		return original
+	}
+	for _, next := range []uint64{192, 384, 640} {
+		if next >= target {
+			thumb := filepath.Join(s.dataDir, "thumbs", strconv.FormatUint(next, 10), kind, filepath.Base(original))
+			origInfo, err1 := os.Stat(original)
+			thumbInfo, err2 := os.Stat(thumb)
+			if err1 == nil && err2 == nil && thumbInfo.Mode().IsRegular() && !thumbInfo.ModTime().Before(origInfo.ModTime()) {
+				return thumb
+			}
+			break
+		}
+	}
+	return original
+}
+
+func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if !s.authorized(r) {
+		w.Header().Set("WWW-Authenticate", `Basic realm="Discoteca do Homelab"`)
+		w.Header().Set("Content-Length", "0")
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	if r.Method == http.MethodGet || r.Method == http.MethodHead {
+		if s.asset(w, r) {
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, podcastAudioPrefix) {
+			s.podcasts.serveAudio(w, r)
+			return
+		}
+	}
+	if r.Method == http.MethodHead {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Content-Length", "0")
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+	switch r.Method + " " + r.URL.Path {
+	case "GET /api/health":
+		sendJSON(w, r, http.StatusOK, object{"ok": true})
+	case "GET /api/podcasts":
+		catalog, err := s.podcasts.catalog()
+		if err != nil {
+			sendJSON(w, r, http.StatusServiceUnavailable, object{"error": "Catálogo de podcasts indisponível."})
+			return
+		}
+		sendJSON(w, r, http.StatusOK, catalog)
+	case "POST /api/podcasts/download":
+		s.podcasts.serveEnqueue(w, r)
+	case "POST /api/item/state", "POST /api/album/state", "POST /api/items/bulk-select":
+		s.state.serve(w, r)
+	default:
+		sendJSON(w, r, http.StatusNotFound, object{"error": "not found"})
+	}
+}
