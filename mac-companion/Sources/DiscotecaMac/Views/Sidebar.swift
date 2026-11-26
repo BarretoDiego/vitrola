@@ -155,6 +155,12 @@ struct SidebarView: View {
         .overlay(shape.strokeBorder(searchFocused ? palette.accent : Color.primary.opacity(0.08), lineWidth: searchFocused ? 1.5 : 1))
         .contentShape(shape)
         .onTapGesture { navigator.searchTouched = true; searchFocused = true }
+        // O AppKit entrega o foco inicial ao primeiro campo de texto da janela; com a busca
+        // focada, a barra de espaço digitava em vez de tocar/pausar. Só foca quando pedido.
+        .task {
+            try? await Task.sleep(for: .milliseconds(80))
+            if !navigator.searchTouched { searchFocused = false }
+        }
     }
 
     private func pinIcon(_ kind: PinnedItem.Kind) -> String {
