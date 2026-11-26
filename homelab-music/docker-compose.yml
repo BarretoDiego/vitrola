@@ -156,27 +156,9 @@ services:
       - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/library:/music:ro
       - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/inbox:/inbox
       - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/downloads:/downloads:ro
-      - ./data/transmission/resume:/transmission-resume:ro
     depends_on:
       - navidrome
       - lidarr
-    restart: unless-stopped
-
-  # -------------------------------------------------- Cliente BitTorrent
-  # Transmission: recebe os downloads migrados do Mac e continua de onde pararam.
-  # Grava em ${MUSIC_ROOT}/downloads (mesmo /downloads do Lidarr).
-  transmission:
-    image: lscr.io/linuxserver/transmission:latest
-    container_name: transmission
-    # host: UPnP/NAT-PMP abre 51413 no roteador (em bridge nao alcanca). 9091 fica bloqueada pelo ufw.
-    network_mode: host
-    environment:
-      PUID: ${PUID:-1000}
-      PGID: ${PGID:-1000}
-      TZ: ${TZ:-America/Sao_Paulo}
-    volumes:
-      - ./data/transmission:/config
-      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/downloads:/downloads
     restart: unless-stopped
 
   # -------- Bandcamp Sync (opcional: sincroniza automaticamente suas compras em FLAC)
