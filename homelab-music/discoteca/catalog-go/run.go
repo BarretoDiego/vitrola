@@ -47,7 +47,10 @@ func serviceFromEnv() (*server, string, time.Duration, error) {
 	user, pass := env("NAVIDROME_ADMIN_USER", "diego"), env("NAVIDROME_ADMIN_PASS", "")
 	s := newServer(appDir, dataDir, musicDir, user, pass, strings.EqualFold(env("REQUIRE_AUTH", "false"), "true"))
 	s.tracks.navidrome.base = env("NAVIDROME_INTERNAL", "http://navidrome:4533")
-	s.tracks.navidrome.public = env("NAVIDROME_PUBLIC", "")
+	s.tracks.navidrome.public = strings.TrimSpace(env("NAVIDROME_PUBLIC", ""))
+	if s.tracks.navidrome.public == "" {
+		s.tracks.navidrome.public = "http://127.0.0.1:4533"
+	}
 	s.lidarr.base = env("LIDARR_INTERNAL", "http://lidarr:8686")
 	s.lidarr.key = env("LIDARR_API_KEY", "")
 	s.pairing.upstream = env("NAVIDROME_INTERNAL", "")

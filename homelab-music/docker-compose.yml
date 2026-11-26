@@ -1,5 +1,5 @@
 # =============================================================================
-#  Spotify Pessoal Lossless — Homelab (SelfStream HomeLab)
+#  Spotify Pessoal Lossless — Homelab
 #
 #  Subir tudo:   cd ~/homelab/music && docker compose up -d
 #  Status:       docker compose ps
@@ -7,9 +7,9 @@
 #  Importar:     ./scripts/import-inbox.sh
 #
 #  Acesso HTTPS via Tailscale Serve (tailnet-only, certificado TLS automatico):
-#    - Navidrome (Streaming Lossless + OpenSubsonic): https://homelab.sua-tailnet.ts.net:8470
-#    - Lidarr    (Gerenciador de Biblioteca FLAC):    https://homelab.sua-tailnet.ts.net:8471
-#    - Beets Web (Inspecao de Tags / Biblioteca):     https://homelab.sua-tailnet.ts.net:8472
+#    - Navidrome (Streaming Lossless + OpenSubsonic): https://homelab.exemplo.org:8470
+#    - Lidarr    (Gerenciador de Biblioteca FLAC):    https://homelab.exemplo.org:8471
+#    - Beets Web (Inspecao de Tags / Biblioteca):     https://homelab.exemplo.org:8472
 # =============================================================================
 name: homelab-music
 
@@ -142,7 +142,7 @@ services:
       NAVIDROME_ADMIN_USER: ${NAVIDROME_ADMIN_USER:-diego}
       NAVIDROME_ADMIN_PASS: ${NAVIDROME_ADMIN_PASS:-}
       NAVIDROME_INTERNAL: http://navidrome:4533
-      NAVIDROME_PUBLIC: https://homelab.sua-tailnet.ts.net:8470
+      NAVIDROME_PUBLIC: ${NAVIDROME_PUBLIC:-http://127.0.0.1:${NAVIDROME_PORT:-4533}}
       DISCOTECA_PAIR_USER: ${DISCOTECA_PAIR_USER:-}
       DISCOTECA_PAIR_PASSWORD: ${DISCOTECA_PAIR_PASSWORD:-}
       DISCOTECA_SERVER_NAME: ${DISCOTECA_SERVER_NAME:-Vitrola}
