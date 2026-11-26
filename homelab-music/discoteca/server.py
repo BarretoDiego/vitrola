@@ -385,10 +385,11 @@ def trigger_import() -> None:
     (INBOX_DIR / ".trigger-import").write_text(f"{time.time()}\n", encoding="utf-8")
 
 
-def add_job(kind: str, title: str, item_id: str | None = None) -> dict[str, Any]:
+def add_job(kind: str, title: str, item_id: str | None = None, album_key: str | None = None) -> dict[str, Any]:
     job = {
         "id": uuid.uuid4().hex[:8],
         "itemId": item_id,
+        "albumKey": album_key,
         "kind": kind,
         "title": title,
         "status": "running",
@@ -401,12 +402,39 @@ def add_job(kind: str, title: str, item_id: str | None = None) -> dict[str, Any]
     return job
 
 
-def update_job(job: dict[str, Any], status: str | None = None, detail: str | None = None) -> None:
+def update_job(job: dict[str, Any], status: str | None = None, detail: str | None = None,
+               received: int | None = None, total: int | None = None) -> None:
     with JOBS_LOCK:
         if status is not None:
             job["status"] = status
         if detail is not None:
             job["detail"] = detail
+        if received is not None:
+            # Contrato de progresso: bytes recebidos, total (0 se o servidor remoto não informa)
+            # e fração 0..1 só quando o total é conhecido.
+            job["receivedBytes"] = received
+            job["totalBytes"] = total or 0
+            job["progress"] = round(min(received / total, 1.0), 4) if total else None
+
+
+def copy_with_progress(resp: Any, out: Any, job: dict[str, Any], label: str) -> int:
+    total = int(resp.headers.get("Content-Length") or 0)
+    written = 0
+    reported = 0.0
+    while True:
+        chunk = resp.read(1024 * 256)
+        if not chunk:
+            break
+        out.write(chunk)
+        written += len(chunk)
+        now = time.monotonic()
+        if now - reported >= 0.5:
+            reported = now
+            mb = f"{written // (1024 * 1024)}/{total // (1024 * 1024)} MB" if total else f"{written // (1024 * 1024)} MB"
+            pct = f" {int(written * 100 / total)}%" if total else ""
+            update_job(job, detail=f"Baixando {label}{pct} ({mb})", received=written, total=total)
+    update_job(job, received=written, total=total or written)
+    return written
 
 
 def validate_public_url(url: str) -> urllib.parse.ParseResult:
@@ -1118,53 +1146,52 @@ def sync_lidarr_worker(job: dict[str, Any]) -> None:
         update_job(job, status="error", detail=str(exc))
 
 
-def direct_download_worker(url: str, folder_name: str, item_id: str | None, job: dict[str, Any]) -> None:
+def direct_download_worker(url: str, folder_name: str, item_id: str | None, job: dict[str, Any],
+                           album_key: str | None = None) -> None:
+    def mark(status: str) -> None:
+        if item_id and album_key:
+            update_album_state(item_id, album_key, {"status": status})
+        elif item_id:
+            update_item_state(item_id, {"status": status})
+
     try:
         parsed = validate_public_url(url)
         raw_name = pathlib.Path(urllib.parse.unquote(parsed.path)).name or "album.zip"
         fname = safe_name(raw_name, "album.bin")
         is_zip = fname.lower().endswith(".zip")
-        if item_id:
-            update_item_state(item_id, {"status": "baixando"})
+        mark("baixando")
 
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         if is_zip:
             zip_dest = INBOX_DIR / f".dl_{uuid.uuid4().hex[:6]}_{fname}"
             tmp_path = zip_dest.with_suffix(".part")
             with urllib.request.urlopen(req, timeout=90) as resp, open(tmp_path, "wb") as out:
-                total = int(resp.headers.get("Content-Length") or 0)
-                written = 0
-                while True:
-                    chunk = resp.read(1024 * 256)
-                    if not chunk:
-                        break
-                    out.write(chunk)
-                    written += len(chunk)
-                    if total > 0:
-                        pct = int(written * 100 / total)
-                        update_job(job, detail=f"Baixando ZIP {pct}% ({written // (1024*1024)}/{total // (1024*1024)} MB)")
+                copy_with_progress(resp, out, job, "ZIP")
             tmp_path.replace(zip_dest)
             update_job(job, detail="Extraindo arquivos lossless...")
             target_dir = INBOX_DIR / safe_name(folder_name or zip_dest.stem, "album")
             count = safe_extract_zip(zip_dest, target_dir)
             zip_dest.unlink(missing_ok=True)
             trigger_import()
-            if item_id:
-                update_item_state(item_id, {"status": "salvo"})
-            update_job(job, status="done", detail=f"ZIP extraido ({count} arquivos) → Beets + Navidrome acionados!")
+            detail = f"ZIP extraido ({count} arquivos) → Beets + Navidrome acionados!"
         else:
             target_dir = INBOX_DIR / safe_name(folder_name or "direct", "direct")
             target_dir.mkdir(parents=True, exist_ok=True)
             dest = target_dir / fname
             tmp_path = dest.with_suffix(dest.suffix + ".part")
             with urllib.request.urlopen(req, timeout=90) as resp, open(tmp_path, "wb") as out:
-                shutil.copyfileobj(resp, out, 1024 * 256)
+                copy_with_progress(resp, out, job, fname)
             tmp_path.replace(dest)
             trigger_import()
-            if item_id:
-                update_item_state(item_id, {"status": "salvo"})
-            update_job(job, status="done", detail=f"{fname} salvo → Beets + Navidrome acionados!")
+            detail = f"{fname} salvo → Beets + Navidrome acionados!"
+        # Pedido por álbum: segue "baixando" até o scan encontrar os arquivos importados
+        # (o catálogo troca para "No servidor" quando o álbum aparece na biblioteca).
+        if not album_key:
+            mark("salvo")
+        update_job(job, status="done", detail=detail)
     except Exception as exc:
+        if album_key:
+            mark("a_baixar")
         update_job(job, status="error", detail=str(exc))
 
 
@@ -2048,13 +2075,17 @@ class DiscotecaHandler(http.server.BaseHTTPRequestHandler):
             url = str(body.get("url", "")).strip()
             folder = str(body.get("folder", "")).strip()
             item_id = str(body.get("itemId", "")).strip() or None
+            album_key = str(body.get("albumKey", "")).strip() or None
+            if album_key and not item_id:
+                self.send_json(400, {"error": "albumKey exige itemId"})
+                return
             try:
                 validate_public_url(url)
             except Exception as exc:
                 self.send_json(400, {"error": str(exc)})
                 return
-            job = add_job("direct", folder or url[:50], item_id=item_id)
-            threading.Thread(target=direct_download_worker, args=(url, folder, item_id, job), daemon=True).start()
+            job = add_job("direct", folder or url[:50], item_id=item_id, album_key=album_key)
+            threading.Thread(target=direct_download_worker, args=(url, folder, item_id, job, album_key), daemon=True).start()
             self.send_json(202, {"ok": True, "job": job})
             return
 

@@ -2954,6 +2954,14 @@ html[data-theme="dark"] {
   background: var(--downloading-bg);
   color: var(--downloading-ink);
 }
+/* Pedido de download por álbum: porcentagem com barra fina no próprio selo. */
+.dl-pill { position: relative; overflow: hidden; font-variant-numeric: tabular-nums; }
+.dl-bar {
+  position: absolute; left: 0; bottom: 0; height: 2px;
+  width: var(--dl, 0%); background: currentColor; opacity: .55;
+  transition: width .4s ease;
+}
+@media (prefers-reduced-motion: reduce) { .dl-bar { transition: none; } }
 .artist-section.is-complete {
   border-color: color-mix(in srgb, var(--ok) 24%, var(--surface-edge));
 }

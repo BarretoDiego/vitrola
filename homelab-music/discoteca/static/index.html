@@ -26,7 +26,7 @@
         : dark ? "dark" : "light";
     }
   </script>
-  <link rel="stylesheet" href="/styles.css?v=pwa-18" />
+  <link rel="stylesheet" href="/styles.css?v=pwa-19" />
 </head>
 <body>
   <div class="workspace">
@@ -608,8 +608,8 @@
             <button class="soft-btn accent full" id="btn-d-upload">⬆ Subir para Beets + Navidrome</button>
             <div class="or-sep">ou link direto da compra</div>
             <div class="url-row">
-              <input type="url" id="d-direct-url" placeholder="https://... (.zip / .flac)" />
-              <button class="soft-btn" id="btn-d-direct">⬇</button>
+              <input type="url" id="d-direct-url" placeholder="https://... (.zip / .flac)" aria-label="Link do álbum para o servidor baixar (.zip ou .flac)" />
+              <button class="soft-btn" id="btn-d-direct" aria-label="Baixar no servidor">⬇</button>
             </div>
             <div class="save-ok" id="d-upload-msg"></div>
           </div>
@@ -867,7 +867,7 @@
       </div>
     </form>
   </dialog>
-  <script src="/offline.js?v=pwa-18"></script>
-  <script src="/app.js?v=pwa-18"></script>
+  <script src="/offline.js?v=pwa-19"></script>
+  <script src="/app.js?v=pwa-19"></script>
 </body>
 </html>

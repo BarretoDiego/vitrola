@@ -601,7 +601,7 @@ function getItemAlbums(it) {
     const selected = savedSt.selected !== undefined ? savedSt.selected : !!it.selected;
     let status;
     if (savedSt.status) {
-      status = localAlb?.present && savedSt.status === "a_baixar" ? "salvo" : savedSt.status;
+      status = localAlb?.present && (savedSt.status === "a_baixar" || savedSt.status === "baixando") ? "salvo" : savedSt.status;
     } else if (localAlb?.present) {
       status = "salvo";
     } else if (localAlb?.pending) {
@@ -966,7 +966,36 @@ async function loadPodcasts() {
   }
 }
 
+/* Download pedido para um álbum (POST /api/direct com itemId + albumKey): o job informa
+   receivedBytes, totalBytes e progress (0..1, ou null quando o servidor remoto não diz o tamanho). */
+function albumJob(itemId, albumKey) {
+  return (state.data?.jobs || []).find((job) => job.itemId === itemId && job.albumKey === albumKey && job.status === "running") || null;
+}
+
+function downloadLabel(job) {
+  if (!job) return "Baixando";
+  if (typeof job.progress === "number") return `Baixando ${Math.floor(job.progress * 100)}%`;
+  return job.receivedBytes ? `Baixando · ${sizeNumber.format(job.receivedBytes / 1048576)} MB` : "Baixando";
+}
+
+/* Atualiza só os selos de progresso já desenhados, sem redesenhar o catálogo a cada consulta. */
+function paintAlbumProgress() {
+  for (const el of document.querySelectorAll("[data-dl]")) {
+    const [itemId, albumKey] = el.dataset.dl.split("::");
+    const job = albumJob(itemId, albumKey);
+    const label = el.querySelector("[data-dl-label]");
+    if (label) label.textContent = downloadLabel(job);
+    const bar = el.querySelector("[data-dl-bar]");
+    if (bar) {
+      const known = typeof job?.progress === "number";
+      bar.hidden = !known;
+      if (known) bar.style.setProperty("--dl", `${Math.round(job.progress * 100)}%`);
+    }
+  }
+}
+
 let lastJobsSnapshot = "";
+let lastAlbumJobs = "";
 async function refreshJobs() {
   try {
     const res = await fetch("/api/jobs");
@@ -978,6 +1007,14 @@ async function refreshJobs() {
       if (snapshot !== lastJobsSnapshot) {
         lastJobsSnapshot = snapshot;
         renderJobs();
+        paintAlbumProgress();
+        // Quando um pedido de álbum termina ou falha, o estado do álbum mudou no servidor.
+        const albumJobs = JSON.stringify(state.data.jobs.filter((job) => job.albumKey).map((job) => [job.id, job.status]));
+        if (albumJobs !== lastAlbumJobs) {
+          const settled = lastAlbumJobs !== "";
+          lastAlbumJobs = albumJobs;
+          if (settled) refreshCatalogQuietly();
+        }
       }
     }
   } catch {}
@@ -1432,7 +1469,7 @@ function renderAlbumTile(it, alb, showArtist = false) {
       <div class="tile-art-stage">
         <div class="tile-cover">
           <img src="${esc(albumThumb(it.artist, alb.raw, 384))}" alt="" width="154" height="154" loading="lazy" decoding="async" onerror="this.remove()" />
-          <span class="tile-state is-${kind}"${source} aria-hidden="true">${STATUS_ICONS[kind]}<span>${label}</span></span>
+          <span class="tile-state is-${kind}"${source}${kind === "downloading" ? ` data-dl="${esc(composite)}"` : ""} aria-hidden="true">${STATUS_ICONS[kind]}<span${kind === "downloading" ? " data-dl-label" : ""}>${kind === "downloading" ? esc(downloadLabel(albumJob(it.id, alb.key))) : label}</span></span>
           <div class="tile-fb-artist" aria-hidden="true">${esc(it.artist)}</div>
           <div class="tile-fb-title" aria-hidden="true">${esc(alb.name)}</div>
           <div class="tile-hover-bar">
@@ -1602,8 +1639,9 @@ function renderMissingChecklistRow({ item: it, album: alb, prog }) {
   const artist = albumCredit(it, alb);
   const size = downloadSize(alb.downloadSize, alb.downloadSize?.trackCount)
     || (it.estGb && prog.total ? `≈ ${sizeNumber.format(it.estGb / prog.total)} GB` : "");
+  const job = isDownloading ? albumJob(it.id, alb.key) : null;
   const statusPill = isDownloading
-    ? `<span class="status-pill is-downloading">↓ Baixando${alb.pendingSource ? ` · ${esc(alb.pendingSource)}` : ""}</span>`
+    ? `<span class="status-pill is-downloading dl-pill" data-dl="${esc(composite)}" role="status">↓ <span data-dl-label>${esc(downloadLabel(job))}</span>${!job && alb.pendingSource ? ` · ${esc(alb.pendingSource)}` : ""}<span class="dl-bar" data-dl-bar ${typeof job?.progress === "number" ? `style="--dl:${Math.round(job.progress * 100)}%"` : "hidden"}></span></span>`
     : `<span class="status-pill is-missing">Falta baixar</span>`;
   const discogHint = prog.isPartial ? ` · ${prog.saved}/${prog.total} salvos` : "";
   return `
@@ -1622,6 +1660,7 @@ function renderMissingChecklistRow({ item: it, album: alb, prog }) {
         <div class="checklist-actions">
           <button type="button" class="checklist-btn" onclick="playAlbumPreview('${it.id}', '${alb.key}', ${esc(JSON.stringify(it.artist))}, ${esc(JSON.stringify(alb.raw))})" title="Ouvir prévia" aria-label="Ouvir prévia de ${esc(alb.name)}">▶</button>
           <button type="button" class="checklist-btn" onclick="focusItem('${it.id}', '${alb.key}')" title="Ver onde buscar">Buscar</button>
+          <button type="button" class="checklist-btn" onclick="focusItemDownload('${it.id}', '${alb.key}')" title="Colar o link do álbum para o servidor baixar" aria-label="Pedir download de ${esc(alb.name)}">↓ Pedir</button>
           <button type="button" class="checklist-btn" onclick="focusItemUpload('${it.id}', '${alb.key}')" title="Enviar arquivos FLAC/ZIP">⬆ Subir</button>
           <button type="button" class="checklist-btn is-done" onclick="toggleAlbumState('${it.id}', '${alb.key}', {status: 'salvo'})" title="Marcar este álbum como salvo">✓ Salvo</button>
         </div>
@@ -3087,6 +3126,13 @@ window.focusItemUpload = function (itemId, albumKey) {
   window.setInspectorTab("files");
 };
 
+window.focusItemDownload = function (itemId, albumKey) {
+  window.focusItemUpload(itemId, albumKey);
+  const input = document.getElementById("d-direct-url");
+  input.scrollIntoView({ block: "center", behavior: "smooth" });
+  input.focus({ preventScroll: true });
+};
+
 function setCatalogLayout(layout) {
   state.layout = layout;
   for (const view of ["discog", "grid", "list"]) {
@@ -4132,15 +4178,27 @@ document.getElementById("btn-d-direct").onclick = async () => {
   const url = document.getElementById("d-direct-url").value.trim();
   const msg = document.getElementById("d-upload-msg");
   if (!url) return;
+  const album = state.focusedAlbum;
   const res = await fetch("/api/direct", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url, folder: it ? it.artist : "", itemId: state.focusedItemId }),
+    body: JSON.stringify({
+      url,
+      folder: it ? (album ? `${it.artist} - ${album.name}` : it.artist) : "",
+      itemId: state.focusedItemId,
+      albumKey: album?.key || undefined,
+    }),
   });
-  if (!res.ok) { msg.textContent = "Erro no link."; return; }
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    msg.textContent = error.error ? `Não foi possível baixar: ${error.error}` : "Não foi possível usar esse link.";
+    return;
+  }
   document.getElementById("d-direct-url").value = "";
-  msg.textContent = "⏳ Download iniciado no servidor!";
-  refreshJobs();
+  msg.textContent = album ? `Baixando “${album.name}” no servidor. O progresso aparece na lista.` : "Download iniciado no servidor.";
+  await refreshJobs();
+  if (album) await fetchCatalog();
+  scheduleJobs();
 };
 
 document.getElementById("btn-scan").onclick = async ({ currentTarget: btn }) => {
