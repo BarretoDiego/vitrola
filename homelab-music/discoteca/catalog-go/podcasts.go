@@ -157,8 +157,15 @@ func downloadPath(show, episode string) string {
 }
 
 func positiveNumber(value any) float64 {
-	number, _ := value.(json.Number)
-	n, _ := number.Float64()
+	var n float64
+	switch source := value.(type) {
+	case json.Number:
+		n, _ = source.Float64()
+	case int64:
+		n = float64(source)
+	case float64:
+		n = source
+	}
 	if n <= 0 || math.IsNaN(n) || math.IsInf(n, 0) {
 		return 0
 	}

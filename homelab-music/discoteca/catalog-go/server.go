@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -15,6 +16,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const immutable = "public, max-age=31536000, immutable"
@@ -27,9 +29,13 @@ type server struct {
 	passwordRequired bool
 	podcasts         *podcasts
 	state            *catalogState
+	tracks           *tracksStore
+	playlists        *playlistsStore
 }
 
 func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *server {
+	nd := &navidrome{user: user, pass: pass, client: &http.Client{Timeout: 20 * time.Second}}
+	tracks := newTracksStore(appDir, dataDir, nd)
 	return &server{
 		staticDir:        filepath.Join(appDir, "static"),
 		dataDir:          dataDir,
@@ -37,6 +43,8 @@ func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *
 		authPass:         sha256.Sum256([]byte(pass)),
 		passwordRequired: requireAuth && pass != "",
 		state:            newCatalogState(dataDir),
+		tracks:           tracks,
+		playlists:        newPlaylistsStore(appDir, dataDir, tracks),
 		podcasts:         newPodcasts(dataDir, musicDir),
 	}
 }
@@ -276,6 +284,18 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch r.Method + " " + r.URL.Path {
 	case "GET /api/health":
 		sendJSON(w, r, http.StatusOK, object{"ok": true})
+	case "GET /api/tracks":
+		page, err := s.tracks.page(r.Context(), r.URL.Query())
+		switch {
+		case errors.Is(err, errInvalidTrackFilters):
+			sendJSON(w, r, http.StatusBadRequest, object{"error": "Filtros inválidos"})
+		case err != nil:
+			sendJSON(w, r, http.StatusServiceUnavailable, object{"error": "Biblioteca de músicas indisponível"})
+		default:
+			sendJSON(w, r, http.StatusOK, page)
+		}
+	case "GET /api/playlists", "POST /api/playlists":
+		s.playlists.serve(w, r)
 	case "GET /api/podcasts":
 		catalog, err := s.podcasts.catalog()
 		if err != nil {
