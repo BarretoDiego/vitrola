@@ -692,7 +692,7 @@ ITEMS = [
         kind="Álbum", subgenre="Soul Clássico", search_cover="Marvin Gaye Whats Going On", bandcamp=False,
     ),
     entry(
-        "blk-lauryn", "Ms. Lauryn Hill", "The Miseducation of Lauryn Hill", "1998",
+        "blk-lauryn", "Lauryn Hill", "The Miseducation of Lauryn Hill", "1998",
         "Black, R&B & Pop", "Black Music, R&B & Soul", "S", True, 1, 0.5,
         "KL Jay · Ponte R&B / Rap / Reggae",
         "Mistura perfeita de hip-hop, R&B, soul e reggae. Um dos álbuns mais importantes da história.",
@@ -984,6 +984,14 @@ ITEMS = [
         "Ponte contemporânea entre MPB, soul brasileiro e samba-rock.",
         ["Luz (Djavan, 1982)", "Cru (Seu Jorge, 2004)", "CAJU (Liniker, 2024)"],
         kind="Seleção", subgenre="MPB / Soul BR", search_cover="Liniker CAJU",
+    ),
+    entry(
+        "mpb-chico-buarque", "Chico Buarque", "Songbook e clássicos", "1971–2004",
+        "MPB & Samba-Rock", "Forró & MPB", "S", True, 5, 1.8,
+        "Seleção Diego · MPB",
+        "Um dos maiores compositores da MPB: Construção, Ópera do Malandro, Paratodos e o Songbook em 8 CDs.",
+        ["Construção (1971)", "Meus Caros Amigos (1976)", "Ópera do Malandro (1979)", "Paratodos (1993)", "Chico Buarque Songbook (VA, 2004)"],
+        kind="Seleção", subgenre="MPB / Canção", search_cover="Chico Buarque Construção", bandcamp=False,
     ),
 
     # =========================================================================
@@ -1286,6 +1294,16 @@ ITEMS = [
         ["Mate. Feed. Kill. Repeat. (1996)", "9.0: Live (2005)", "Antennas to Hell (2012)",
          "Day of the Gusano (2017)", "Adderall (2023)", "Slipknot (25th Anniversary Edition) (2025)", "Arsenal (2026)"],
         kind="Seleção", subgenre="Nu Metal / Metal Alternativo", search_cover="Slipknot 9.0 Live", bandcamp=False,
+    ),
+    entry(
+        "rock-queen", "Queen", "Discografia de estúdio", "1973–1991",
+        "Metal / Rock Alternativo", "Metal & Rock Alternativo", "S", True, 12, 5.5,
+        "Seleção Diego · Rock Clássico",
+        "Os principais álbuns de estúdio do Queen, de Queen (1973) a Innuendo (1991).",
+        ["Queen (1973)", "Queen II (1974)", "Sheer Heart Attack (1974)", "A Night at the Opera (1975)", "A Day at the Races (1976)",
+         "News of the World (1977)", "Jazz (1978)", "The Game (1980)", "The Works (1984)", "A Kind of Magic (1986)",
+         "The Miracle (1989)", "Innuendo (1991)"],
+        kind="Discografia", subgenre="Rock Clássico", search_cover="Queen A Night at the Opera", bandcamp=False, ia=True,
     ),
 ]
 

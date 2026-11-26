@@ -5,7 +5,7 @@ Permite direto do celular (S24+) ou Mac via Tailscale HTTPS:
   1. Buscar e baixar albuns/shows FLAC publicos do Internet Archive (archive.org)
   2. Baixar direto no servidor links de compra/download (.zip/.flac/.alac) de
      lojas como Bandcamp, Qobuz Store, HDtracks etc.
-  3. Subir arquivos/ZIPs do aparelho para ~/Music/inbox
+  3. Subir arquivos/ZIPs do aparelho para ${MUSIC_ROOT}/inbox (montada em /inbox)
   4. Disparar importacao automatica (Beets + ReplayGain + Navidrome scan)
 """
 

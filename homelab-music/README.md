@@ -57,13 +57,19 @@ Para sincronizar automaticamente todas as compras da sua conta Bandcamp em FLAC:
 
 ## Pastas no Host
 
+A raiz da biblioteca é definida por `MUSIC_ROOT` no `.env` da stack (obrigatória; veja [`.env.example`](.env.example)). O `docker compose`, o `scripts/auto-import-cron.sh` e o `scripts/sync-podcasts.py` leem o mesmo valor: primeiro do ambiente, depois do `.env` da stack.
+
 ```text
-~/Music/
+${MUSIC_ROOT}/
 ├── library/      # Biblioteca final organizada (montada :ro no Navidrome)
-│   └── playlists/# Playlists .m3u/.m3u8 importadas automaticamente
+│   ├── playlists/# Playlists .m3u/.m3u8 importadas automaticamente
+│   └── Podcasts/ # Episódios baixados pelo sync de podcasts
 ├── inbox/        # Jogue albuns novos aqui e rode ./scripts/import-inbox.sh
+│   └── bandcamp/ # Destino do perfil opcional "bandcamp"
 └── downloads/    # Area de trabalho do Lidarr
 ```
+
+**Recomendado:** use um disco de dados dedicado e siga a convenção da suite (`docs/storage-layout.md` no workspace): `MUSIC_ROOT=<SUITE_DATA_ROOT>/discoteca`, por exemplo `MUSIC_ROOT=/srv/suite-data/discoteca`. Para migrar uma biblioteca existente, pare a stack, copie com `rsync -aHAX --info=progress2 <antigo>/ <novo>/`, ajuste `MUSIC_ROOT` e recrie os contêineres (`docker compose up -d --force-recreate`). Para o envio pelo Mac, defina `HOMELAB_MUSIC_INBOX=<MUSIC_ROOT>/inbox/` ao usar `scripts/upload-from-mac.sh`.
 
 ## Comandos do Dia a Dia
 
@@ -77,7 +83,7 @@ docker compose up -d
 docker compose ps
 docker compose logs -f navidrome
 
-# Importar albuns novos colocados em ~/Music/inbox (tags + capa HD + letras + ReplayGain)
+# Importar albuns novos colocados em ${MUSIC_ROOT}/inbox (tags + capa HD + letras + ReplayGain)
 ./scripts/import-inbox.sh         # interativo
 ./scripts/import-inbox.sh --auto  # automatico
 ```

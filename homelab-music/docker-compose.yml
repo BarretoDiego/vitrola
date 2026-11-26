@@ -31,9 +31,11 @@ services:
       ND_PORT: 4533
       ND_LOGLEVEL: info
       ND_SCANNER_SCHEDULE: "@every 5m"
+      ND_SCANNER_WATCHERWAIT: 45s
+      ND_TRANSCODING_ENABLECANCELLATION: "true"
       ND_SESSIONTIMEOUT: 168h
-      ND_TRANSCODINGCACHESIZE: 500MB
-      ND_IMAGECACHESIZE: 200MB
+      ND_TRANSCODINGCACHESIZE: 5GB
+      ND_IMAGECACHESIZE: 2GB
       ND_DEFAULTLANGUAGE: pt
       ND_ENABLEDOWNLOADS: "true"
       ND_ENABLEFAVOURITES: "true"
@@ -46,7 +48,7 @@ services:
       ND_ENABLEINSIGHTSCOLLECTOR: "false"
     volumes:
       - ./data/navidrome:/data
-      - ${MUSIC_ROOT}/library:/music:ro
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/library:/music:ro
     restart: unless-stopped
 
   # ------------------------------------------ Gerenciador de Biblioteca / Discografia
@@ -63,8 +65,8 @@ services:
       TZ: ${TZ:-America/Sao_Paulo}
     volumes:
       - ./data/lidarr:/config
-      - ${MUSIC_ROOT}/library:/music
-      - ${MUSIC_ROOT}/downloads:/downloads
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/library:/music
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/downloads:/downloads
     restart: unless-stopped
 
   # --------------------------- Autotagger Lossless (MusicBrainz + Capas + ReplayGain)
@@ -82,8 +84,8 @@ services:
       TZ: ${TZ:-America/Sao_Paulo}
     volumes:
       - ./data/beets:/config
-      - ${MUSIC_ROOT}/library:/music
-      - ${MUSIC_ROOT}/inbox:/inbox
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/library:/music
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/inbox:/inbox
     restart: unless-stopped
 
   # ---------------------------- Upload direto pelo celular/Mac para ~/Music/inbox
@@ -102,7 +104,7 @@ services:
       FB_DATABASE: /database/filebrowser.db
       FB_LOG: stdout
     volumes:
-      - ${MUSIC_ROOT}:/srv
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}:/srv
       - ./data/filebrowser:/database
     restart: unless-stopped
 
@@ -122,7 +124,7 @@ services:
       IMPORTER_PASS: ${NAVIDROME_ADMIN_PASS:-}
     volumes:
       - ./importer:/app:ro
-      - ${MUSIC_ROOT}/inbox:/inbox
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/inbox:/inbox
     restart: unless-stopped
 
   # -------- Discoteca Web (Catalogo Curado + Capas + Metadados + Acompanhamento Real)
@@ -151,11 +153,30 @@ services:
     volumes:
       - ./discoteca:/app:ro
       - ./data/discoteca:/data
-      - ${MUSIC_ROOT}/library:/music:ro
-      - ${MUSIC_ROOT}/inbox:/inbox
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/library:/music:ro
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/inbox:/inbox
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/downloads:/downloads:ro
+      - ./data/transmission/resume:/transmission-resume:ro
     depends_on:
       - navidrome
       - lidarr
+    restart: unless-stopped
+
+  # -------------------------------------------------- Cliente BitTorrent
+  # Transmission: recebe os downloads migrados do Mac e continua de onde pararam.
+  # Grava em ${MUSIC_ROOT}/downloads (mesmo /downloads do Lidarr).
+  transmission:
+    image: lscr.io/linuxserver/transmission:latest
+    container_name: transmission
+    # host: UPnP/NAT-PMP abre 51413 no roteador (em bridge nao alcanca). 9091 fica bloqueada pelo ufw.
+    network_mode: host
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - ./data/transmission:/config
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/downloads:/downloads
     restart: unless-stopped
 
   # -------- Bandcamp Sync (opcional: sincroniza automaticamente suas compras em FLAC)
@@ -173,5 +194,5 @@ services:
       BANDCAMP_FORMAT: flac
       BANDCAMP_SCHEDULE: "0 */6 * * *"
     volumes:
-      - ${MUSIC_ROOT}/inbox/bandcamp:/downloads
+      - ${MUSIC_ROOT:?defina MUSIC_ROOT no .env}/inbox/bandcamp:/downloads
     restart: unless-stopped

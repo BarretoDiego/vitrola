@@ -22,7 +22,23 @@ PROJECT_DIR = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_DIR / "discoteca"))
 from podcasts import COVERS, SHOWS, Podcasts, read_json, write_json
 
-MUSIC_ROOT = pathlib.Path(os.environ.get("MUSIC_ROOT", str(pathlib.Path.home() / "Music")))
+
+
+def stack_env(name: str) -> str | None:
+    """Lê NAME do ambiente ou, se ausente, do .env da stack (mesma fonte do docker compose)."""
+    if os.environ.get(name):
+        return os.environ[name]
+    try:
+        for line in (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines():
+            key, sep, value = line.strip().partition("=")
+            if sep and key.strip() == name and value.strip():
+                return value.strip().strip("'\"")
+    except OSError:
+        pass
+    return None
+
+
+MUSIC_ROOT = pathlib.Path(stack_env("MUSIC_ROOT") or str(pathlib.Path.home() / "Music")).expanduser()
 STORE = Podcasts(pathlib.Path(os.environ.get("DISCOTECA_DATA_DIR", PROJECT_DIR / "data/discoteca")), MUSIC_ROOT / "library")
 PLAYLISTS_DIR = MUSIC_ROOT / "library" / "playlists"
 USER_AGENT = "HomelabPodcastSync/1.0"

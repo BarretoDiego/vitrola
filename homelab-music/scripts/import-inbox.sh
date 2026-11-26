@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  Importa todos os albuns/faixas colocados em ~/Music/inbox usando Beets:
+#  Importa todos os albuns/faixas colocados em ${MUSIC_ROOT}/inbox usando Beets:
 #  - Identifica metadados via MusicBrainz
 #  - Baixa e embute capa em alta resolucao
 #  - Busca letras (sincronizadas quando disponivel)
 #  - Calcula tags ReplayGain (volume consistente, sem alterar o audio lossless)
-#  - Move para ~/Music/library no padrao Artista/Album (Ano)/01 - Faixa.flac
+#  - Move para ${MUSIC_ROOT}/library no padrao Artista/Album (Ano)/01 - Faixa.flac
 #
 #  Uso:
 #    ./scripts/import-inbox.sh          # interativo (permite confirmar matches)
