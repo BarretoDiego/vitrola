@@ -3,7 +3,9 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -237,5 +239,20 @@ func TestDirectDownload(t *testing.T) {
 	}
 	if readFile(t, s, ".trigger-import") == "" {
 		t.Fatal("missing trigger")
+	}
+}
+
+func TestIdleDownloadCancelsBlockedRead(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	pipe, writer := io.Pipe()
+	defer pipe.Close()
+	go func() {
+		<-ctx.Done()
+		_ = writer.CloseWithError(ctx.Err())
+	}()
+	reader := &idleReader{source: pipe, timeout: 10 * time.Millisecond, cancel: cancel}
+	if _, err := reader.Read(make([]byte, 1)); !errors.Is(err, context.Canceled) {
+		t.Fatalf("blocked read: got %v, want context cancellation", err)
 	}
 }
