@@ -498,7 +498,7 @@ func (c *coverService) audit(ctx context.Context) (object, error) {
 }
 
 func (c *coverService) serveEnrich(w http.ResponseWriter, r *http.Request) {
-	current, initial := c.server.jobs.record("enrich", "Enriquecendo capas & metadados (iTunes API)", "")
+	current, initial := c.server.jobs.record("enrich", "Enriquecendo capas & metadados (iTunes API)", "", "")
 	go func() {
 		c.server.jobs.update(current, "", "Executando auditoria estrita de capas (Deezer + iTunes + MusicBrainz)...")
 		summary, err := c.audit(context.Background())

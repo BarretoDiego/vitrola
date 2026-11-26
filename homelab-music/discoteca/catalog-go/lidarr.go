@@ -137,7 +137,7 @@ func (l *lidarr) synchronize(current *catalogJob) {
 }
 
 func (l *lidarr) serve(w http.ResponseWriter, r *http.Request) {
-	job, initial := l.jobs.record("lidarr", "Sincronizando artistas selecionados no Lidarr (Lossless)", "")
+	job, initial := l.jobs.record("lidarr", "Sincronizando artistas selecionados no Lidarr (Lossless)", "", "")
 	go l.synchronize(job)
 	sendJSON(w, r, http.StatusAccepted, object{"ok": true, "job": initial})
 }

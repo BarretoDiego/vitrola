@@ -287,6 +287,10 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if s.pairing.serve(w, r) {
 		return
 	}
+	if r.Method == http.MethodGet && r.URL.Path == "/healthz" {
+		sendJSON(w, r, http.StatusOK, object{"ok": true})
+		return
+	}
 	if !s.authorized(r) {
 		w.Header().Set("WWW-Authenticate", `Basic realm="Discoteca do Homelab"`)
 		w.Header().Set("Content-Length", "0")

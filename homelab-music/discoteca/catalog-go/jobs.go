@@ -3,6 +3,7 @@ package catalog
 import (
 	"crypto/rand"
 	"fmt"
+	"math"
 	"sync"
 	"time"
 )
@@ -10,11 +11,19 @@ import (
 type catalogJob struct {
 	ID        string `json:"id"`
 	ItemID    any    `json:"itemId"`
+	AlbumKey  any    `json:"albumKey"`
 	Kind      string `json:"kind"`
 	Title     string `json:"title"`
 	Status    string `json:"status"`
 	Detail    string `json:"detail"`
 	StartedAt string `json:"startedAt"`
+	*jobProgress
+}
+
+type jobProgress struct {
+	ReceivedBytes int64    `json:"receivedBytes"`
+	TotalBytes    int64    `json:"totalBytes"`
+	Progress      *float64 `json:"progress"`
 }
 
 type jobList struct {
@@ -23,7 +32,7 @@ type jobList struct {
 	entries  []*catalogJob
 }
 
-func (j *jobList) record(kind, title, itemID string) (*catalogJob, catalogJob) {
+func (j *jobList) record(kind, title, itemID, albumKey string) (*catalogJob, catalogJob) {
 	var id [4]byte
 	_, _ = rand.Read(id[:])
 	job := catalogJob{
@@ -32,6 +41,9 @@ func (j *jobList) record(kind, title, itemID string) (*catalogJob, catalogJob) {
 	}
 	if itemID != "" {
 		job.ItemID = itemID
+	}
+	if albumKey != "" {
+		job.AlbumKey = albumKey
 	}
 	j.mu.Lock()
 	defer j.mu.Unlock()
@@ -49,6 +61,21 @@ func (j *jobList) update(current *catalogJob, status, detail string) {
 		current.Status = status
 	}
 	current.Detail = detail
+	j.revision++
+}
+
+func (j *jobList) progress(current *catalogJob, detail string, received, total int64) {
+	next := &jobProgress{ReceivedBytes: received, TotalBytes: total}
+	if total > 0 {
+		fraction := math.RoundToEven(min(float64(received)/float64(total), 1)*1e4) / 1e4
+		next.Progress = &fraction
+	}
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	current.jobProgress = next
+	if detail != "" {
+		current.Detail = detail
+	}
 	j.revision++
 }
 

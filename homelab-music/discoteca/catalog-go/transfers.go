@@ -94,7 +94,7 @@ func (s *transfers) upload(w http.ResponseWriter, r *http.Request) {
 		title = fmt.Sprintf("%s (%d arquivos)", filename, count)
 		detail = fmt.Sprintf("ZIP extraido (%d arquivos) → Beets + Navidrome acionados!", count)
 	}
-	job, _ := s.jobs.record("upload", title, itemID)
+	job, _ := s.jobs.record("upload", title, itemID, "")
 	if itemID != "" {
 		_, err = s.state.update(itemID, "", object{"status": "salvo"})
 	}
@@ -120,6 +120,11 @@ func (s *transfers) enqueue(w http.ResponseWriter, r *http.Request) {
 	location := strings.TrimSpace(stringValue(body["url"]))
 	folder := strings.TrimSpace(stringValue(body["folder"]))
 	itemID := strings.TrimSpace(stringValue(body["itemId"]))
+	albumKey := strings.TrimSpace(stringValue(body["albumKey"]))
+	if albumKey != "" && itemID == "" {
+		sendJSON(w, r, http.StatusBadRequest, object{"error": "albumKey exige itemId"})
+		return
+	}
 	parsed, err := parsePublicURL(location)
 	if err == nil {
 		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
@@ -135,16 +140,22 @@ func (s *transfers) enqueue(w http.ResponseWriter, r *http.Request) {
 		characters := []rune(location)
 		title = string(characters[:min(50, len(characters))])
 	}
-	job, initial := s.jobs.record("direct", title, itemID)
+	job, initial := s.jobs.record("direct", title, itemID, albumKey)
 	go func() {
-		if err := s.download(parsed, folder, itemID, job); err != nil {
-			s.jobs.update(job, "error", err.Error())
+		if err := s.download(parsed, folder, itemID, albumKey, job); err != nil {
+			detail := err.Error()
+			if albumKey != "" {
+				if _, stateErr := s.state.update(itemID, albumKey, object{"status": "a_baixar"}); stateErr != nil {
+					detail += "; não foi possível restaurar o estado do álbum"
+				}
+			}
+			s.jobs.update(job, "error", detail)
 		}
 	}()
 	sendJSON(w, r, http.StatusAccepted, object{"ok": true, "job": initial})
 }
 
-func (s *transfers) download(location *url.URL, folder, itemID string, job *catalogJob) error {
+func (s *transfers) download(location *url.URL, folder, itemID, albumKey string, job *catalogJob) error {
 	rawFilename := path.Base(strings.TrimRight(location.Path, "/"))
 	if rawFilename == "." {
 		rawFilename = "album.zip"
@@ -156,7 +167,7 @@ func (s *transfers) download(location *url.URL, folder, itemID string, job *cata
 	}
 	defer inbox.inbox.Close()
 	if itemID != "" {
-		if _, err = s.state.update(itemID, "", object{"status": "baixando"}); err != nil {
+		if _, err = s.state.update(itemID, albumKey, object{"status": "baixando"}); err != nil {
 			return err
 		}
 	}
@@ -167,50 +178,66 @@ func (s *transfers) download(location *url.URL, folder, itemID string, job *cata
 		return fmt.Errorf("URL invalida")
 	}
 	req.Header.Set("User-Agent", "HomelabDiscoteca/1.0")
+	req.Header.Set("Accept-Encoding", "identity")
 	resp, err := s.client.Do(req)
 	if err != nil {
 		return fmt.Errorf("Não foi possível baixar o arquivo")
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("Download retornou HTTP %d", resp.StatusCode)
+		reason := http.StatusText(resp.StatusCode)
+		if _, message, found := strings.Cut(resp.Status, " "); found {
+			reason = message
+		}
+		return fmt.Errorf("HTTP Error %d: %s", resp.StatusCode, reason)
 	}
-	var source io.Reader = &idleReader{source: resp.Body, timeout: 90 * time.Second, cancel: cancel}
+
+	isZIP := strings.HasSuffix(strings.ToLower(filename), ".zip")
+	label := filename
+	dest := filepath.Join(safeFileStem(folder, "direct"), filename)
+	if isZIP {
+		label = "ZIP"
+		dest = ".dl_" + secureHex(3) + "_" + filename
+		defer inbox.inbox.Remove(dest)
+	}
+	total := max(resp.ContentLength, 0)
+	var lastReport time.Time
+	source := &progressReader{
+		Reader: &idleReader{source: resp.Body, timeout: 90 * time.Second, cancel: cancel},
+		report: func(received int64) {
+			now := time.Now()
+			if now.Sub(lastReport) >= 500*time.Millisecond {
+				lastReport = now
+				detail := fmt.Sprintf("Baixando %s (%d MB)", label, received>>20)
+				if total > 0 {
+					detail = fmt.Sprintf("Baixando %s %d%% (%d/%d MB)", label, int(100*float64(received)/float64(total)), received>>20, total>>20)
+				}
+				s.jobs.progress(job, detail, received, total)
+			}
+		},
+	}
+	if err = inbox.writeFile(dest, source); err != nil {
+		return err
+	}
+	if total == 0 {
+		total = source.size
+	}
+	s.jobs.progress(job, "", source.size, total)
 
 	detail := filename + " salvo → Beets + Navidrome acionados!"
-	if strings.HasSuffix(strings.ToLower(filename), ".zip") {
-		tmp := ".dl_" + secureHex(3) + "_" + filename
-		defer inbox.inbox.Remove(tmp)
-		if resp.ContentLength > 0 {
-			last := int64(-1)
-			source = &progressReader{Reader: source, report: func(wrote int64) {
-				percent := wrote * 100 / resp.ContentLength
-				if percent != last {
-					s.jobs.update(job, "", fmt.Sprintf("Baixando ZIP %d%% (%d/%d MB)", percent, wrote>>20, resp.ContentLength>>20))
-					last = percent
-				}
-			}}
-		}
-		if err = inbox.writeFile(tmp, source); err != nil {
-			return err
-		}
+	if isZIP {
 		s.jobs.update(job, "", "Extraindo arquivos lossless...")
-		album := safeFileStem(folder, safeFileStem(strings.TrimSuffix(tmp, filepath.Ext(tmp)), "album"))
-		count, err := inbox.extractZIP(tmp, album)
+		album := safeFileStem(folder, safeFileStem(strings.TrimSuffix(dest, filepath.Ext(dest)), "album"))
+		count, err := inbox.extractZIP(dest, album)
 		if err != nil {
 			return err
 		}
 		detail = fmt.Sprintf("ZIP extraido (%d arquivos) → Beets + Navidrome acionados!", count)
-	} else {
-		dest := filepath.Join(safeFileStem(folder, "direct"), filename)
-		if err = inbox.writeFile(dest, source); err != nil {
-			return err
-		}
 	}
 	if err = s.trigger(); err != nil {
 		return err
 	}
-	if itemID != "" {
+	if itemID != "" && albumKey == "" {
 		if _, err = s.state.update(itemID, "", object{"status": "salvo"}); err != nil {
 			return err
 		}
