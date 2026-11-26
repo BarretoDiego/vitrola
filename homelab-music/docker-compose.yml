@@ -108,10 +108,9 @@ services:
 
   # ---------- Importer Web Mobile-First (Internet Archive FLAC + Link Direto + Upload)
   music-importer:
-    image: python:3.12-alpine
+    build: ./importer
     container_name: music-importer
     user: "${PUID:-1000}:${PGID:-1000}"
-    command: ["python3", "/app/app.py"]
     ports:
       - "127.0.0.1:${IMPORTER_PORT:-8474}:8474"
     environment:
@@ -121,7 +120,6 @@ services:
       IMPORTER_USER: ${NAVIDROME_ADMIN_USER:-diego}
       IMPORTER_PASS: ${NAVIDROME_ADMIN_PASS:-}
     volumes:
-      - ./importer:/app:ro
       - ${MUSIC_ROOT}/inbox:/inbox
     restart: unless-stopped
 
