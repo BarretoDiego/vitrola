@@ -52,7 +52,7 @@ export function EqualizerSheet({ palette, onClose }: { palette: ArtworkPalette; 
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
       <Pressable accessibilityRole="button" accessibilityLabel="Fechar equalizador" style={[StyleSheet.absoluteFill, { backgroundColor: '#000A' }]} onPress={onClose} />
       <View style={styles.host} pointerEvents="box-none">
-        <GlassSurface style={styles.sheet} borderColor={palette.border} opaqueColor={theme.surface} tintColor={alpha(theme.surface, 0.97)}>
+        <GlassSurface style={styles.sheet} borderColor={palette.border} opaqueColor={theme.surface} tintColor={theme.surface}>
           <SafeAreaView edges={['bottom']}>
             <View style={styles.header}>
               <View style={{ flex: 1, minWidth: 0 }}>
