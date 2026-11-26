@@ -1817,6 +1817,10 @@ class DiscotecaHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if PAIRING.handle(self):
             return
+        # healthPath do contrato da Suite: responde sem autenticação para sondas e para o Lobby.
+        if urllib.parse.urlparse(self.path).path == "/healthz":
+            self.send_json(200, {"ok": True})
+            return
         if not self.check_auth():
             return
         parsed = urllib.parse.urlparse(self.path)
