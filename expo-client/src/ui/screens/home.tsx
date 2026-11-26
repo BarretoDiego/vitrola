@@ -2,9 +2,11 @@ import { memo, useCallback } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Album, AlbumListType } from '../../../opensubsonic';
 import { invalidateCatalog, shelfTitles, useAlbumShelf, usePlaylists } from '../../data/catalog';
-import { useDiscoteca } from '../../data';
+import { useDiscoteca, type PinnedItem } from '../../data';
 import { useNav } from '../../nav';
+import { useActions } from '../actions';
 import { AlbumCard, AlbumSkeletons, Cover, Header, Message, SectionTitle, pagePadding } from '../components';
+import { hapticSelection } from '../haptics';
 import { Action, Icon, IconButton, Panel, common, usePalette } from '../primitives';
 import { Horizon } from '../primitives';
 import { useAlbumHandlers } from './shared';
@@ -64,6 +66,60 @@ function Playlists() {
   );
 }
 
+function PinnedShelf() {
+  const theme = usePalette();
+  const nav = useNav();
+  const actions = useActions();
+  const { pins, togglePin } = useDiscoteca();
+  if (!pins.length) return null;
+
+  const openPin = (pin: PinnedItem) => {
+    if (pin.kind === 'album') nav.push({ name: 'album', id: pin.id, title: pin.title, coverArt: pin.coverArt, subtitle: pin.subtitle });
+    else if (pin.kind === 'artist') nav.push({ name: 'artist', id: pin.id, title: pin.title, coverArt: pin.coverArt });
+    else nav.push({ name: 'playlist', id: pin.id, title: pin.title, coverArt: pin.coverArt });
+  };
+
+  return (
+    <View>
+      <SectionTitle title="Fixados" />
+      <FlatList
+        horizontal
+        data={pins}
+        keyExtractor={(pin) => `${pin.kind}:${pin.id}`}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.shelf}
+        ItemSeparatorComponent={HGap}
+        renderItem={({ item }) => (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Fixado: ${item.title}`}
+            accessibilityHint="Abre o item fixado. Toque longo para desafixar"
+            onPress={() => openPin(item)}
+            onLongPress={() => {
+              hapticSelection();
+              togglePin({ kind: item.kind, id: item.id, title: item.title, subtitle: item.subtitle, coverArt: item.coverArt });
+              actions.notify('Removido dos fixados');
+            }}
+            delayLongPress={320}
+            style={({ pressed }) => [{ width: 124, gap: 6, opacity: pressed ? 0.7 : 1 }]}
+          >
+            <Cover
+              id={item.coverArt}
+              size={124}
+              seed={item.title}
+              icon={item.kind === 'artist' ? 'artist' : item.kind === 'playlist' ? 'playlist' : 'album'}
+              round={item.kind === 'artist'}
+            />
+            <Text numberOfLines={2} style={{ color: theme.ink, fontWeight: '700', fontSize: 13, lineHeight: 17, textAlign: item.kind === 'artist' ? 'center' : 'left' }}>
+              {item.title}
+            </Text>
+          </Pressable>
+        )}
+      />
+    </View>
+  );
+}
+
 export function HomeScreen() {
   const theme = usePalette();
   const nav = useNav();
@@ -111,6 +167,7 @@ export function HomeScreen() {
                 </Panel>
               </View>
             ) : null}
+            <PinnedShelf />
             <Shelf type="recent" />
             <Shelf type="newest" />
             <Shelf type="frequent" />

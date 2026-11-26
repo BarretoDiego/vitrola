@@ -6,7 +6,7 @@
  * - Autenticação Subsonic 1.16.1 por token e salt sobre HTTPS
  * - Streaming Lossless (format=raw) ou adaptativo (Opus/AAC) para dados moveis
  * - URLs de download offline para cache local com expo-file-system
- * - Busca, albuns, artistas, playlists, letras sincronizadas (OpenSubsonic) e scrobble
+ * - Busca, albuns, artistas, playlists, curtidas, avaliacoes, letras sincronizadas (OpenSubsonic) e scrobble
  */
 
 export interface OpenSubsonicConfig {
@@ -18,6 +18,45 @@ export interface OpenSubsonicConfig {
   apiKey?: string;
   clientName?: string;
 }
+
+export interface ReplayGain {
+  trackGain?: number;
+  albumGain?: number;
+  trackPeak?: number;
+  albumPeak?: number;
+  baseGain?: number;
+  fallbackGain?: number;
+}
+
+export interface Contributor {
+  role?: string;
+  subRole?: string;
+  artist?: {
+    id?: string;
+    name?: string;
+  };
+}
+
+export interface RecordLabel {
+  name?: string;
+}
+
+export interface StructuredLyrics {
+  synced: boolean;
+  offset?: number;
+  lang?: string;
+  displayArtist?: string;
+  displayTitle?: string;
+  line: Array<{ start?: number; value: string }>;
+}
+
+export type StarTarget =
+  | string
+  | {
+      id?: string | string[];
+      albumId?: string | string[];
+      artistId?: string | string[];
+    };
 
 export interface Song {
   id: string;
@@ -44,7 +83,16 @@ export interface Song {
   bitDepth?: number;
   channelCount?: number;
   starred?: string;
+  userRating?: number;
   playCount?: number;
+  created?: string;
+  played?: string;
+  replayGain?: ReplayGain;
+  bpm?: number;
+  displayComposer?: string;
+  contributors?: Contributor[];
+  moods?: string[];
+  musicBrainzId?: string;
   path?: string;
   type?: string;
   mediaType?: string;
@@ -77,6 +125,9 @@ export interface Album {
   genre?: string;
   created?: string;
   playCount?: number;
+  starred?: string;
+  userRating?: number;
+  recordLabels?: RecordLabel[];
   song?: Song[];
 }
 
@@ -85,7 +136,15 @@ export interface Artist {
   name: string;
   coverArt?: string;
   albumCount?: number;
+  starred?: string;
+  userRating?: number;
   album?: Album[];
+}
+
+export interface Genre {
+  value: string;
+  albumCount?: number;
+  songCount?: number;
 }
 
 export type AlbumListType =
@@ -95,10 +154,57 @@ export interface Playlist {
   id: string;
   name: string;
   comment?: string;
+  owner?: string;
+  public?: boolean;
+  readonly?: boolean;
+  changed?: string;
   songCount?: number;
   duration?: number;
   coverArt?: string;
   entry?: Song[];
+}
+
+export interface OpenSubsonicExtension {
+  name: string;
+  versions: number[];
+}
+
+export interface PlayQueueResponse {
+  entry?: Song[];
+  currentIndex?: number;
+  current?: string | number;
+  position?: number;
+  changed?: string | number;
+  changedBy?: string;
+  username?: string;
+}
+
+export interface UpdatePlaylistParams {
+  playlistId: string;
+  name?: string;
+  comment?: string;
+  public?: boolean;
+  songIdToAdd?: string | string[];
+  songIndexToRemove?: number | number[];
+}
+
+export interface ArtistInfo2 {
+  biography?: string;
+  musicBrainzId?: string;
+  lastFmUrl?: string;
+  smallImageUrl?: string;
+  mediumImageUrl?: string;
+  largeImageUrl?: string;
+  similarArtist?: Artist[];
+}
+
+export interface AlbumInfo2 {
+  notes?: string;
+  musicBrainzId?: string;
+  lastFmUrl?: string;
+  smallImageUrl?: string;
+  mediumImageUrl?: string;
+  largeImageUrl?: string;
 }
 
 export interface StreamOptions {
@@ -137,18 +243,18 @@ export class OpenSubsonicClient {
 
   private buildAuthParams(): Record<string, string> {
     return {
-      ...(this.apiKey ? {apiKey: this.apiKey} : {u: this.username, t: this.token, s: this.salt}),
+      ...(this.apiKey ? { apiKey: this.apiKey } : { u: this.username, t: this.token, s: this.salt }),
       v: "1.16.1",
       c: this.clientName,
       f: "json",
     };
   }
 
-  private buildUrl(endpoint: string, params: Record<string, string | number | boolean | string[] | undefined> = {}): string {
+  private buildUrl(endpoint: string, params: Record<string, string | number | boolean | string[] | number[] | undefined> = {}): string {
     const query = new URLSearchParams(this.buildAuthParams());
     for (const [key, value] of Object.entries(params)) {
       if (Array.isArray(value)) {
-        value.forEach((item) => query.append(key, item));
+        value.forEach((item) => query.append(key, String(item)));
       } else if (value !== undefined) {
         query.set(key, String(value));
       }
@@ -158,7 +264,7 @@ export class OpenSubsonicClient {
 
   private async request<T>(
     endpoint: string,
-    params: Record<string, string | number | boolean | string[] | undefined> = {},
+    params: Record<string, string | number | boolean | string[] | number[] | undefined> = {},
   ): Promise<T> {
     const url = this.buildUrl(endpoint, params);
     const controller = new AbortController();
@@ -187,14 +293,16 @@ export class OpenSubsonicClient {
   }
 
   async getAlbumList(
-    type: AlbumListType = "newest",
+    type: AlbumListType | 'byGenre' = "newest",
     size = 30,
     offset = 0,
+    genre?: string,
   ): Promise<Album[]> {
     const res = await this.request<{ albumList2?: { album?: Album[] } }>("getAlbumList2", {
       type,
       size,
       offset,
+      genre,
     });
     return res.albumList2?.album ?? [];
   }
@@ -207,6 +315,11 @@ export class OpenSubsonicClient {
   async getArtists(): Promise<Artist[]> {
     const res = await this.request<{ artists?: { index?: Array<{ artist?: Artist[] }> } }>("getArtists");
     return (res.artists?.index ?? []).flatMap((group) => group.artist ?? []);
+  }
+
+  async getGenres(): Promise<Genre[]> {
+    const res = await this.request<{ genres?: { genre?: Genre[] } }>("getGenres");
+    return res.genres?.genre ?? [];
   }
 
   async getArtist(id: string): Promise<Artist> {
@@ -224,8 +337,95 @@ export class OpenSubsonicClient {
     return res.playlist;
   }
 
-  async createPlaylist(name: string, songIds: string[]): Promise<void> {
-    await this.request("createPlaylist", { name, songId: songIds });
+  async createPlaylist(name: string, songIds: string[] = []): Promise<Playlist | undefined> {
+    const res = await this.request<{ playlist?: Playlist }>("createPlaylist", {
+      name,
+      songId: songIds.length ? songIds : undefined,
+    });
+    return res.playlist;
+  }
+
+  async updatePlaylist(params: UpdatePlaylistParams): Promise<void> {
+    await this.request("updatePlaylist", {
+      playlistId: params.playlistId,
+      name: params.name,
+      comment: params.comment,
+      public: params.public,
+      songIdToAdd: params.songIdToAdd,
+      songIndexToRemove: params.songIndexToRemove,
+    });
+  }
+
+  async deletePlaylist(id: string): Promise<void> {
+    await this.request("deletePlaylist", { id });
+  }
+
+  async getOpenSubsonicExtensions(): Promise<OpenSubsonicExtension[]> {
+    const res = await this.request<{ openSubsonicExtensions?: OpenSubsonicExtension[] }>("getOpenSubsonicExtensions");
+    return res.openSubsonicExtensions ?? [];
+  }
+
+  async getPlayQueueByIndex(): Promise<PlayQueueResponse | null> {
+    const res = await this.request<{ playQueueByIndex?: PlayQueueResponse }>("getPlayQueueByIndex");
+    return res.playQueueByIndex ?? null;
+  }
+
+  async savePlayQueueByIndex(params: { id: string[]; currentIndex?: number; position?: number }): Promise<void> {
+    await this.request("savePlayQueueByIndex", {
+      id: params.id,
+      currentIndex: params.currentIndex,
+      position: params.position !== undefined ? Math.max(0, Math.round(params.position)) : undefined,
+    });
+  }
+
+  async getPlayQueue(): Promise<PlayQueueResponse | null> {
+    const res = await this.request<{ playQueue?: PlayQueueResponse }>("getPlayQueue");
+    return res.playQueue ?? null;
+  }
+
+  async savePlayQueue(params: { id: string[]; current?: string; position?: number }): Promise<void> {
+    await this.request("savePlayQueue", {
+      id: params.id,
+      current: params.current,
+      position: params.position !== undefined ? Math.max(0, Math.round(params.position)) : undefined,
+    });
+  }
+
+  async getSimilarSongs2(id: string, count = 25): Promise<Song[]> {
+    const res = await this.request<{ similarSongs2?: { song?: Song[] } }>("getSimilarSongs2", { id, count });
+    return res.similarSongs2?.song ?? [];
+  }
+
+  async getTopSongs(artist: string, count = 20): Promise<Song[]> {
+    const res = await this.request<{ topSongs?: { song?: Song[] } }>("getTopSongs", { artist, count });
+    return res.topSongs?.song ?? [];
+  }
+
+  async getRandomSongs(count = 20, genre?: string): Promise<Song[]> {
+    const res = await this.request<{ randomSongs?: { song?: Song[] } }>("getRandomSongs", {
+      size: count,
+      genre: genre?.trim() || undefined,
+    });
+    return res.randomSongs?.song ?? [];
+  }
+
+  async getSongsByGenre(genre: string, count = 25, offset = 0): Promise<Song[]> {
+    const res = await this.request<{ songsByGenre?: { song?: Song[] } }>("getSongsByGenre", {
+      genre,
+      count,
+      offset,
+    });
+    return res.songsByGenre?.song ?? [];
+  }
+
+  async getArtistInfo2(id: string, count = 12): Promise<ArtistInfo2> {
+    const res = await this.request<{ artistInfo2?: ArtistInfo2 }>("getArtistInfo2", { id, count });
+    return res.artistInfo2 ?? {};
+  }
+
+  async getAlbumInfo2(id: string): Promise<AlbumInfo2> {
+    const res = await this.request<{ albumInfo?: AlbumInfo2 }>("getAlbumInfo2", { id });
+    return res.albumInfo ?? {};
   }
 
   async getRadioStations(): Promise<RadioStation[]> {
@@ -259,25 +459,49 @@ export class OpenSubsonicClient {
     };
   }
 
-  async toggleStar(id: string, starred: boolean): Promise<void> {
-    await this.request(starred ? "star" : "unstar", { id });
+  async toggleStar(target: StarTarget, starred: boolean): Promise<void> {
+    const params = typeof target === "string"
+      ? { id: target }
+      : { id: target.id, albumId: target.albumId, artistId: target.artistId };
+    await this.request(starred ? "star" : "unstar", params);
+  }
+
+  async setRating(id: string, rating: number): Promise<void> {
+    const clamped = Math.max(0, Math.min(5, Math.round(rating)));
+    await this.request("setRating", { id, rating: clamped });
+  }
+
+  async getStarred2(): Promise<{ songs: Song[]; albums: Album[]; artists: Artist[] }> {
+    const res = await this.request<{
+      starred2?: { song?: Song[]; album?: Album[]; artist?: Artist[] };
+    }>("getStarred2");
+    return {
+      songs: res.starred2?.song ?? [],
+      albums: res.starred2?.album ?? [],
+      artists: res.starred2?.artist ?? [],
+    };
   }
 
   async scrobble(id: string, submission = true): Promise<void> {
     await this.request("scrobble", { id, submission, time: Date.now() });
   }
 
-  async getLyricsBySongId(id: string) {
+  async getLyricsBySongId(id: string): Promise<StructuredLyrics[]> {
     const res = await this.request<{
       lyricsList?: {
-        structuredLyrics?: Array<{
-          synced: boolean;
-          lang?: string;
-          line: Array<{ start?: number; value: string }>;
-        }>;
+        structuredLyrics?: StructuredLyrics[];
       };
     }>("getLyricsBySongId", { id });
     return res.lyricsList?.structuredLyrics ?? [];
+  }
+
+  async getLyrics(artist?: string, title?: string): Promise<string | undefined> {
+    const res = await this.request<{ lyrics?: { value?: string } }>("getLyrics", {
+      artist: artist?.trim() || undefined,
+      title: title?.trim() || undefined,
+    });
+    const text = res.lyrics?.value?.trim();
+    return text ? text : undefined;
   }
 
   /**

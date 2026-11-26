@@ -114,7 +114,18 @@ function storedMetadata(track: MediaTrack): MediaTrack {
     bitDepth: track.bitDepth,
     samplingRate: track.samplingRate,
     channelCount: track.channelCount,
+    starred: track.starred,
+    userRating: track.userRating,
+    playCount: track.playCount,
+    created: track.created,
+    played: track.played,
+    replayGain: track.replayGain,
+    bpm: track.bpm,
+    contributors: track.contributors,
+    displayComposer: track.displayComposer,
+    moods: track.moods,
     lyrics: track.lyrics,
+    lyricsSource: track.lyricsSource,
   };
 }
 

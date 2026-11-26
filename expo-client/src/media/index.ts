@@ -1,4 +1,11 @@
 export { MediaProvider, useMedia, useMediaLibrary } from './provider';
-export { getActiveLyricIndex, getLyricsLines } from './lyrics';
+export { formatOffsetSeconds, getActiveLyricIndex, getLyricsLines } from './lyrics';
 export type { LyricLine } from './lyrics';
-export type { MediaController, MediaDownload, MediaSource, MediaTrack, PlayOptions, RepeatMode } from './types';
+export { buildSignalPath, isLosslessCodec } from './signal-path';
+export type { SignalNode, SignalNodeStage, SignalPath, SignalPlaybackState, SignalQualityTier } from './signal-path';
+export type { LyricsSource, ResolvedLyricsResult, StructuredLyricsTrack } from './lyrics-resolver';
+export { PLAYBACK_RATES } from './types';
+export type {
+  MediaController, MediaDownload, MediaSource, MediaTrack, PlaybackRate, PlayOptions, QueueEntry,
+  RadioSeed, RemoteResumeOffer, RepeatMode, SleepTimerMode,
+} from './types';

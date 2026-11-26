@@ -10,12 +10,15 @@ export function readPairInvite(raw: string): PairInvite | null {
   try {
     const link = new URL(raw.trim());
     if (link.username || link.password) return null;
-    const native = link.protocol === 'discoteca:' && link.hostname === 'parear';
-    if (!native && !(link.protocol === 'https:' && link.pathname === '/parear' && !link.search)) return null;
+    const isNativeScheme = link.protocol === 'discoteca:' || link.protocol === 'vitrola:';
+    const native = isNativeScheme && (link.hostname === 'parear' || link.hostname === 'pair');
+    if (!native && !(link.protocol === 'https:' && (link.pathname === '/parear' || link.pathname === '/pair') && !link.search)) return null;
     const terms = native ? link.searchParams : new URLSearchParams(link.hash.slice(1));
-    const secret = terms.get('pair') ?? '';
-    if (terms.get('v') !== '1' || !/^[a-f0-9]{32}$/.test(secret)) return null;
-    const server = native ? new URL(terms.get('server') ?? '') : new URL(link.origin);
+    const secret = terms.get('pair') ?? terms.get('token') ?? '';
+    const version = terms.get('v');
+    if ((version !== '1' && version !== '2') || !/^[a-f0-9]{32,64}$/.test(secret)) return null;
+    const serverParam = terms.get('server') ?? terms.get('hub') ?? '';
+    const server = native ? new URL(serverParam) : new URL(link.origin);
     if (server.protocol !== 'https:' || server.username || server.password || server.pathname !== '/' || server.search || server.hash) return null;
     return {origin: server.origin, secret, name: terms.get('name')?.trim().slice(0, 64) || server.hostname};
   } catch {

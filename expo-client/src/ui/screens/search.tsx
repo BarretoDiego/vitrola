@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Album, Artist } from '../../../opensubsonic';
 import { useSearch } from '../../data/catalog';
@@ -32,6 +32,12 @@ export function SearchScreen() {
   const { profile } = useDiscoteca();
   const { downloads, track: now, play } = useMediaLibrary();
   const [query, setQuery] = useState('');
+  useEffect(() => {
+    if (nav.pendingSearchQuery) {
+      setQuery(nav.pendingSearchQuery);
+      nav.consumePendingSearchQuery();
+    }
+  }, [nav]);
   const text = useDebounced(query, 280);
   const results = useSearch(text);
   const { open, more } = useAlbumHandlers();

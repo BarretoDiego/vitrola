@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react';
 import {
-  Alert, KeyboardAvoidingView, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, type TextInputProps,
+  Alert, KeyboardAvoidingView, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, type TextInputProps,
 } from 'react-native';
 import { useDiscoteca, type ConnectionInput } from '../data';
 import { matchesServer, shareableConnection, type ConnectionLink } from '../data/library';
 import { useMediaLibrary } from '../media';
+import { replayGainModeLabels, type ReplayGainMode } from '../media/replay-gain';
 import { useNav } from '../nav';
-import { Header } from './components';
+import { Chip, Header } from './components';
+import { mediaStyleLabels, mediaStyles } from '../media/media-style';
+import { hapticSelection } from './haptics';
 import { Action, Icon, Panel, common, usePalette } from './primitives';
 import { ThemePicker } from './theme';
 import { SceneryPicker } from './scenery';
 import { WaveformPicker } from './waveform';
 import { PairingForm } from './pairing-form';
+
+const REPLAY_GAIN_MODES: readonly ReplayGainMode[] = ['off', 'track', 'album', 'auto'];
 
 export function Settings({sharedConnection, onSharedConnectionRead, sharedInvite, onSharedInviteRead}: {
   sharedConnection: ConnectionLink | null;
@@ -21,7 +26,9 @@ export function Settings({sharedConnection, onSharedConnectionRead, sharedInvite
 }) {
   const theme = usePalette();
   const nav = useNav();
-  const {profile, status, error, saveProfile, disconnect, refresh, storage} = useDiscoteca();
+  const {
+    profile, status, error, saveProfile, disconnect, refresh, storage, preferences, updatePreferences,
+  } = useDiscoteca();
   const {clearQueue} = useMediaLibrary();
   const [draft, setDraft] = useState<ConnectionInput>(() => ({
     name: profile?.name ?? '',
@@ -136,16 +143,155 @@ export function Settings({sharedConnection, onSharedConnectionRead, sharedInvite
             disabled={saving || !draft.serverUrl.trim() || !draft.username.trim() || (!draft.password && !savedPassword)} />
           {invite && profile ? (
             <Action label="Compartilhar endereço manual" onPress={() => {
-              void Share.share({title: profile.name, message: `${profile.name}
-${invite}`})
+              void Share.share({title: profile.name, message: `${profile.name}\n${invite}`})
                 .catch(() => setSaveError('Não foi possível abrir o compartilhamento.'));
             }} secondary />
           ) : null}
-          <Text style={[common.body, {color: theme.muted}]}>Para bibliotecas remotas, conecte o aparelho à rede Tailscale do servidor.</Text>
+
+          <View style={[styles.divider, {backgroundColor: theme.border}]} />
+          <Text style={{color: theme.ink, fontWeight: '800', fontSize: 15}}>Tradução de letras via Ollama (opcional)</Text>
+          <Field
+            label="URL do Ollama"
+            value={preferences.ollamaUrl}
+            onChangeText={(value) => updatePreferences({ollamaUrl: value})}
+            placeholder="https://ollama.exemplo.net"
+            keyboardType="url"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <Field
+            label="Modelo Ollama"
+            value={preferences.ollamaModel}
+            onChangeText={(value) => updatePreferences({ollamaModel: value})}
+            placeholder="llama3.2"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <Text style={[common.body, {color: theme.muted}]}>
+            Usado apenas quando a música não possui tradução embutida no servidor. Para bibliotecas remotas, conecte o aparelho à rede mesh.
+          </Text>
           </> : null}
         </Panel>
+
+        <Panel>
+          <Text accessibilityRole="header" style={[common.heading, {color: theme.ink}]}>Reprodução & Visual</Text>
+
+          <View style={{gap: 6}}>
+            <Text style={[common.body, {color: theme.muted}]}>ReplayGain (normalização de volume)</Text>
+            <View accessibilityRole="radiogroup" accessibilityLabel="Modo ReplayGain" style={styles.segmentGrid}>
+              {REPLAY_GAIN_MODES.map((mode) => {
+                const selected = preferences.replayGainMode === mode;
+                return (
+                  <Pressable
+                    key={mode}
+                    accessibilityRole="radio"
+                    accessibilityLabel={replayGainModeLabels[mode]}
+                    accessibilityState={{checked: selected}}
+                    onPress={() => {
+                      hapticSelection();
+                      updatePreferences({replayGainMode: mode});
+                    }}
+                    style={({pressed}) => [
+                      styles.segmentBtn,
+                      {
+                        backgroundColor: selected ? theme.accentSoft : theme.elevated,
+                        borderColor: selected ? theme.accent : theme.border,
+                        opacity: pressed ? 0.72 : 1,
+                      },
+                    ]}
+                  >
+                    <Text numberOfLines={1} style={{color: selected ? theme.accent : theme.ink, fontWeight: selected ? '800' : '600', fontSize: 13}}>
+                      {replayGainModeLabels[mode]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          <View style={{gap: 6}}>
+            <Text style={[common.body, {color: theme.muted}]}>Modo do aleatório</Text>
+            <View accessibilityRole="radiogroup" accessibilityLabel="Modo do aleatório" style={styles.choices}>
+              {[
+                {pure: false, label: 'Inteligente'},
+                {pure: true, label: 'Aleatório puro'},
+              ].map((option) => {
+                const selected = preferences.pureRandomShuffle === option.pure;
+                return (
+                  <Pressable
+                    key={option.label}
+                    accessibilityRole="radio"
+                    accessibilityState={{checked: selected}}
+                    onPress={() => {
+                      hapticSelection();
+                      updatePreferences({pureRandomShuffle: option.pure});
+                    }}
+                    style={({pressed}) => [
+                      styles.choice,
+                      {
+                        backgroundColor: selected ? theme.accentSoft : theme.elevated,
+                        borderColor: selected ? theme.accent : theme.border,
+                        opacity: pressed ? 0.72 : 1,
+                      },
+                    ]}
+                  >
+                    <Text style={{color: selected ? theme.accent : theme.ink, fontWeight: selected ? '800' : '600'}}>
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={{color: theme.muted, fontSize: 12}}>
+              Inteligente espaça artistas repetidos, prioriza favoritas e evita faixas marcadas como "Sugerir menos".
+            </Text>
+          </View>
+
+          <View style={{gap: 8}}>
+            <Text style={{color: theme.muted, fontSize: 14}}>Mídia no "Tocando agora"</Text>
+            <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
+              {mediaStyles.map((style) => (
+                <Chip key={style} label={mediaStyleLabels[style]} active={preferences.mediaStyle === style}
+                  onPress={() => updatePreferences({mediaStyle: style})} />
+              ))}
+            </View>
+            <Text style={{color: theme.muted, fontSize: 12}}>
+              Pela época mostra o aparelho do ano da música: vinil até 1982, fita K7 até 1991, CD até 2002, pendrive até 2005 e player MP3 até 2012.
+            </Text>
+          </View>
+
+          <ToggleRow
+            label="Visualizador Aura"
+            description="Halo suave atrás da capa que pulsa conforme os graves."
+            value={preferences.visualizerMode === 'aura'}
+            onValueChange={(value) => {
+              hapticSelection();
+              updatePreferences({visualizerMode: value ? 'aura' : 'fixed'});
+            }}
+          />
+
+          <ToggleRow
+            label="Auto-download de curtidas"
+            description="Baixa automaticamente para ouvir offline sempre que curtir uma faixa."
+            value={preferences.autoDownloadFavorites}
+            onValueChange={(value) => {
+              hapticSelection();
+              updatePreferences({autoDownloadFavorites: value});
+            }}
+          />
+        </Panel>
+
         <Panel>
           <Text accessibilityRole="header" style={[common.heading, {color: theme.ink}]}>Aparência</Text>
+          <ToggleRow
+            label="Cover Flow em paisagem"
+            description="Navegue por capas em Álbuns, Artistas, Gêneros e Podcasts ao virar a tela."
+            value={preferences.coverFlowLandscape}
+            onValueChange={(value) => {
+              hapticSelection();
+              updatePreferences({coverFlowLandscape: value});
+            }}
+          />
           <Text style={[common.body, {color: theme.muted}]}>Tema</Text>
           <ThemePicker />
           <Text style={[common.body, {color: theme.muted}]}>Forma de onda do player</Text>
@@ -153,6 +299,7 @@ ${invite}`})
           <Text style={[common.body, {color: theme.muted}]}>Arte decorativa</Text>
           <SceneryPicker ink={theme.ink} border={theme.border} accent={theme.accent} surface={theme.background} />
         </Panel>
+
         {storage ? (
           <Panel>
             <Text accessibilityRole="header" style={[common.heading, {color: theme.ink}]}>Armazenamento no servidor</Text>
@@ -171,6 +318,35 @@ ${invite}`})
         ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
+  );
+}
+
+function ToggleRow({
+  label,
+  description,
+  value,
+  onValueChange,
+}: {
+  label: string;
+  description: string;
+  value: boolean;
+  onValueChange: (value: boolean) => void;
+}) {
+  const theme = usePalette();
+  return (
+    <View style={styles.toggleRow}>
+      <View style={{flex: 1, minWidth: 0, gap: 2}}>
+        <Text style={{color: theme.ink, fontWeight: '700', fontSize: 15}}>{label}</Text>
+        <Text style={{color: theme.muted, fontSize: 12, lineHeight: 17}}>{description}</Text>
+      </View>
+      <Switch
+        accessibilityLabel={label}
+        value={value}
+        onValueChange={onValueChange}
+        trackColor={{false: theme.elevated, true: theme.accent}}
+        thumbColor={theme.surface}
+      />
+    </View>
   );
 }
 
@@ -205,4 +381,10 @@ const styles = StyleSheet.create({
   address: {gap: 2},
   advanced: {minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
   actions: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
+  divider: {height: StyleSheet.hairlineWidth, marginVertical: 4},
+  choices: {flexDirection: 'row', gap: 8},
+  choice: {flex: 1, minHeight: 44, paddingHorizontal: 9, borderRadius: 11, borderWidth: 1, justifyContent: 'center', alignItems: 'center'},
+  segmentGrid: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
+  segmentBtn: {minWidth: '46%', flexGrow: 1, minHeight: 42, paddingHorizontal: 10, borderRadius: 11, borderWidth: 1, justifyContent: 'center', alignItems: 'center'},
+  toggleRow: {flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4},
 });
