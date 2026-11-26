@@ -1,4 +1,4 @@
-import { memo, type ComponentProps, type ReactNode } from 'react';
+import { memo, useState, type ComponentProps, type ReactNode } from 'react';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView } from 'expo-symbols';
@@ -219,16 +219,22 @@ export const Artwork = memo(function Artwork({ uri, headers, size, icon = 'music
     ['#618A83', '#4A4A76'],
   ] as const;
   const shades = colors[(seed.codePointAt(0) ?? 0) % colors.length];
+  // The gradient is only a stand-in. Once the cover loads it is removed: Android applies a
+  // parent's animated opacity (Cover Flow side cards) to each child, which let it bleed through.
+  const [loadedUri, setLoadedUri] = useState<string>();
   return (
     <View style={{
       width: size, height: size, borderRadius: round ? size / 2 : Math.min(size * 0.19, 22),
       borderCurve: 'continuous', overflow: 'hidden', flexShrink: 0,
     }}>
-      <LinearGradient colors={shades} style={[StyleSheet.absoluteFill, {alignItems: 'center', justifyContent: 'center'}]}>
-        <Icon name={icon} color="#FFF5FD" size={Math.min(Math.ceil(size * 0.4), 48)} />
-      </LinearGradient>
+      {!uri || loadedUri !== uri ? (
+        <LinearGradient colors={shades} style={[StyleSheet.absoluteFill, {alignItems: 'center', justifyContent: 'center'}]}>
+          <Icon name={icon} color="#FFF5FD" size={Math.min(Math.ceil(size * 0.4), 48)} />
+        </LinearGradient>
+      ) : null}
       {uri ? <Image source={{uri, headers, cacheKey: coverCacheKey(uri)}} style={StyleSheet.absoluteFill} contentFit="cover"
         cachePolicy="disk" recyclingKey={coverCacheKey(uri) ?? uri} transition={140} accessible={false}
+        onLoad={() => setLoadedUri(uri)}
         placeholder={placeholderUri ? {uri: placeholderUri, cacheKey: coverCacheKey(placeholderUri)} : undefined} placeholderContentFit="cover" /> : null}
     </View>
   );

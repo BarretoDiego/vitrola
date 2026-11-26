@@ -737,6 +737,9 @@ function tierColor(tier: SignalQualityTier, palette: ArtworkPalette, onlineColor
   return '#F4B860';
 }
 
+/** How far past the cover the audio aura can reach on each side (halo 1.18× scaled up to 1.18×). */
+const auraOverflow = 0.2;
+
 function NowPlaying({
   big,
   wide,
@@ -794,7 +797,13 @@ function NowPlaying({
       {...(!scrollable ? sheet.closePan : {})}
       style={[styles.now, wide && { justifyContent: 'center' }]}
     >
-      <View style={[styles.coverStage, { width: showCover ? size : '100%', height: stageHeight }]}>
+      <View style={[styles.coverStage, {
+        width: showCover ? size : '100%',
+        height: stageHeight,
+        // The aura reaches ~1.4× the cover when the bass hits. In landscape this column is a
+        // ScrollView, which clips anything past its edge, so keep that halo inside the column.
+        marginVertical: wide ? Math.ceil(size * auraOverflow) : 0,
+      }]}>
         <View pointerEvents="none" style={[styles.stageBackdrop, !showCover && { opacity: 0.28 }]}>
           <AudioAura
             size={size}
