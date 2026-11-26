@@ -39,6 +39,7 @@ type server struct {
 	lidarr           *lidarr
 	pairing          *pairing
 	transfers        *transfers
+	covers           *coverService
 }
 
 func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *server {
@@ -49,7 +50,7 @@ func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *
 	state := newCatalogState(dataDir)
 	scan := newScanner(appDir, dataDir, musicDir, nd)
 	jobs := &jobList{}
-	return &server{
+	s := &server{
 		staticDir:        filepath.Join(appDir, "static"),
 		dataDir:          dataDir,
 		authUser:         sha256.Sum256([]byte(user)),
@@ -68,6 +69,8 @@ func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *
 		previews:         &previews{catalogPath: tracks.catalogPath, cachePath: filepath.Join(dataDir, "metadata_cache.json"), client: &http.Client{Transport: transport}},
 		podcasts:         newPodcasts(dataDir, musicDir),
 	}
+	s.covers = &coverService{server: s, client: publicClient(), slots: make(chan struct{}, 3)}
+	return s
 }
 
 func (s *server) authorized(r *http.Request) bool {
@@ -315,6 +318,10 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch r.Method + " " + r.URL.Path {
 	case "GET /api/health":
 		sendJSON(w, r, http.StatusOK, object{"ok": true})
+	case "GET /api/album-cover":
+		s.covers.serveAlbum(w, r)
+	case "POST /api/enrich":
+		s.covers.serveEnrich(w, r)
 	case "GET /api/jobs":
 		jobs, _ := s.jobs.snapshot()
 		sendJSON(w, r, http.StatusOK, object{"jobs": jobs, "importLog": logTail(filepath.Join(s.scan.inboxDir, ".import-status.log"), 3500)})

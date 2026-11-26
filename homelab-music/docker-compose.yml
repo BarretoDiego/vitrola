@@ -125,10 +125,9 @@ services:
 
   # -------- Discoteca Web (Catalogo Curado + Capas + Metadados + Acompanhamento Real)
   discoteca:
-    image: python:3.12-alpine
+    build: ./discoteca/catalog-go
     container_name: music-discoteca
     user: "${PUID:-1000}:${PGID:-1000}"
-    command: ["python3", "/app/server.py"]
     ports:
       - "127.0.0.1:${DISCOTECA_PORT:-8475}:8475"
     environment:
