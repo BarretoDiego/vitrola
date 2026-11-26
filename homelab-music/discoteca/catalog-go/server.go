@@ -31,10 +31,13 @@ type server struct {
 	state            *catalogState
 	tracks           *tracksStore
 	playlists        *playlistsStore
+	playback         *playback
 }
 
 func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *server {
-	nd := &navidrome{user: user, pass: pass, client: &http.Client{Timeout: 20 * time.Second}}
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.ResponseHeaderTimeout = 30 * time.Second
+	nd := &navidrome{user: user, pass: pass, client: &http.Client{Transport: transport}}
 	tracks := newTracksStore(appDir, dataDir, nd)
 	return &server{
 		staticDir:        filepath.Join(appDir, "static"),
@@ -45,6 +48,7 @@ func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *
 		state:            newCatalogState(dataDir),
 		tracks:           tracks,
 		playlists:        newPlaylistsStore(appDir, dataDir, tracks),
+		playback:         newPlayback(musicDir, dataDir, nd),
 		podcasts:         newPodcasts(dataDir, musicDir),
 	}
 }
@@ -270,8 +274,15 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if s.asset(w, r) {
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, podcastAudioPrefix) {
+		switch {
+		case strings.HasPrefix(r.URL.Path, podcastAudioPrefix):
 			s.podcasts.serveAudio(w, r)
+			return
+		case strings.HasPrefix(r.URL.Path, libraryAudioPrefix):
+			s.playback.serveLibrary(w, r)
+			return
+		case strings.HasPrefix(r.URL.Path, libraryStreamPrefix):
+			s.playback.serveStream(w, r)
 			return
 		}
 	}

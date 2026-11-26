@@ -390,6 +390,10 @@ func audioFile(w http.ResponseWriter, r *http.Request, filename, contentType str
 		return
 	}
 	defer file.Close()
+	audioContent(w, r, file, contentType)
+}
+
+func audioContent(w http.ResponseWriter, r *http.Request, file *os.File, contentType string) {
 	info, err := file.Stat()
 	if err != nil || !info.Mode().IsRegular() {
 		http.NotFound(w, r)

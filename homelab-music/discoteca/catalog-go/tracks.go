@@ -424,6 +424,8 @@ func (n *navidrome) query(ctx context.Context, endpoint string, query url.Values
 	if n == nil || n.pass == "" {
 		return errNavidrome
 	}
+	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
 	query.Set("u", n.user)
 	query.Set("p", fmt.Sprintf("enc:%x", n.pass))
 	query.Set("v", "1.16.1")
