@@ -1,0 +1,25 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Parear com a Discoteca</title>
+<style>
+:root{color-scheme:light dark;font:16px system-ui}body{margin:10vh auto;padding:1.5rem;max-width:28rem}
+h1{line-height:1.1}p{line-height:1.55}a,button{display:inline-block;padding:.85rem 1rem;border-radius:.75rem;
+font:inherit;font-weight:700;margin:.4rem .4rem .4rem 0}a{color:white;background:#6345a1;text-decoration:none}
+input{box-sizing:border-box;width:100%;margin:.5rem 0;padding:.7rem;font:inherit} [hidden]{display:none!important}
+</style>
+<main><h1>Parear com a Discoteca</h1>
+<p>Abra o convite no app e compare o c&oacute;digo com o que aparece no servidor.</p>
+<a id="open" hidden>Abrir Discoteca</a><button id="copy" hidden>Copiar convite</button>
+<p id="status" role="status"></p><input id="invite" aria-label="Link de pareamento" readonly hidden></main>
+<script>
+const p=new URLSearchParams(location.hash.slice(1)), secret=p.get('pair');
+const open=document.querySelector('#open'), copy=document.querySelector('#copy');
+const status=document.querySelector('#status'), invite=document.querySelector('#invite');
+if(p.get('v')==='1' && /^[a-f0-9]{32}$/.test(secret||'')){
+  const link=location.href;
+  history.replaceState(null,'',location.pathname);
+  open.href='discoteca://parear?'+new URLSearchParams({v:'1',server:location.origin,pair:secret,name:p.get('name')||'Discoteca'});
+  invite.value=link;open.hidden=copy.hidden=false;
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(link);status.textContent='Convite copiado.';}
+    catch{invite.hidden=false;invite.select();status.textContent='Copie o link e cole em Ajustes no app.';}};
+}else{status.textContent='Abra o QR ou o link exibido no servidor.';}
+</script></html>

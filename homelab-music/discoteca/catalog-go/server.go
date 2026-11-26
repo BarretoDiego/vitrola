@@ -37,6 +37,7 @@ type server struct {
 	previews         *previews
 	jobs             *jobList
 	lidarr           *lidarr
+	pairing          *pairing
 }
 
 func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *server {
@@ -60,6 +61,7 @@ func newServer(appDir, dataDir, musicDir, user, pass string, requireAuth bool) *
 		scan:             scan,
 		catalog:          newCatalogDocument(scan, state, tracks, jobs),
 		jobs:             jobs,
+		pairing:          newPairing(dataDir),
 		lidarr:           &lidarr{catalogPath: tracks.catalogPath, client: &http.Client{Transport: transport}, state: state, jobs: jobs},
 		previews:         &previews{catalogPath: tracks.catalogPath, cachePath: filepath.Join(dataDir, "metadata_cache.json"), client: &http.Client{Transport: transport}},
 		podcasts:         newPodcasts(dataDir, musicDir),
@@ -277,6 +279,9 @@ func (s *server) thumbnail(kind, original, width string) string {
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.pairing.serve(w, r) {
+		return
+	}
 	if !s.authorized(r) {
 		w.Header().Set("WWW-Authenticate", `Basic realm="Discoteca do Homelab"`)
 		w.Header().Set("Content-Length", "0")
