@@ -129,6 +129,9 @@ final class LibraryBrowser {
     @ObservationIgnored private let disk = BrowseDisk()
     @ObservationIgnored private var restoreTask: Task<Void, Never>?
     @ObservationIgnored private var homeRefreshed = false
+    /// Carga da tela inicial em andamento. Fica fora da `.task` da view para que trocar o
+    /// estado da conexão (que cancela a `.task`) não derrube a carga e deixe a tela em erro.
+    @ObservationIgnored private var homeLoad: Task<Void, Never>?
     @ObservationIgnored private var artistsRefreshed = false
     @ObservationIgnored private var playlistsRefreshed = false
     @ObservationIgnored private var favoritesRefreshed = false
@@ -336,6 +339,17 @@ final class LibraryBrowser {
     func loadHome() async {
         syncConnection()
         await restoreSnapshot()
+        // Espera a carga anterior: se ela falhou (servidor ainda inalcançável na abertura),
+        // `homeRefreshed` volta a false e esta chamada tenta de novo com a conexão atual.
+        if let running = homeLoad { await running.value }
+        guard library.api != nil, !homeRefreshed else { return }
+        let load = Task { await fetchHome() }
+        homeLoad = load
+        await load.value
+        if homeLoad == load { homeLoad = nil }
+    }
+
+    private func fetchHome() async {
         guard let api = library.api, !homeRefreshed else { return }
         homeRefreshed = true
         let stamp = generation
