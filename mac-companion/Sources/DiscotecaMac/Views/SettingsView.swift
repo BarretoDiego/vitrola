@@ -16,6 +16,9 @@ struct SettingsView: View {
             ConnectionView(library: library, router: router) { serverAddress = $0 }
                 .tabItem { Label("Conexão", systemImage: "network") }
                 .tag(SettingsTab.connection)
+            PlaybackSettingsView(library: library)
+                .tabItem { Label("Reprodução", systemImage: "play.circle") }
+                .tag(SettingsTab.playback)
             ServerAddressSettings(suggestedAddress: PodcastClient.companionAddress(for: library.connection?.server))
                 .tabItem { Label("Servidor da Discoteca", systemImage: "antenna.radiowaves.left.and.right") }
                 .tag(SettingsTab.server)

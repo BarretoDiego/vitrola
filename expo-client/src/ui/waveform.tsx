@@ -1,6 +1,6 @@
 import { createContext, memo, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePlaybackSignal } from '../media/provider';
 import { spectrumBandCount } from '../media/spectrum';
 import { usePalette } from './primitives';
@@ -157,6 +157,133 @@ export function LiveWave({playing, compact = false}: {playing: boolean; compact?
   return compact ? wave : <View style={styles.liveWave}>{wave}</View>;
 }
 
+/** Soft bass-reactive halo behind the player artwork; pauses cleanly in background or ReduceMotion. */
+export const AudioAura = memo(function AudioAura({
+  size,
+  color,
+  accentColor,
+  playing,
+  active,
+  enabled = true,
+}: {
+  size: number;
+  color: string;
+  accentColor: string;
+  playing: boolean;
+  active: boolean;
+  enabled?: boolean;
+}) {
+  const reduceMotion = useReducedMotion();
+  const subscribeSignal = usePlaybackSignal();
+  const [appActive, setAppActive] = useState(AppState.currentState === 'active');
+  const outerScale = useRef(new Animated.Value(0.98)).current;
+  const outerOpacity = useRef(new Animated.Value(0.24)).current;
+  const innerScale = useRef(new Animated.Value(0.96)).current;
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      setAppActive(state === 'active');
+    });
+    return () => sub.remove();
+  }, []);
+
+  const animate = enabled && active && playing && appActive && !reduceMotion;
+
+  useEffect(() => {
+    if (!animate) {
+      outerScale.setValue(0.98);
+      outerOpacity.setValue(enabled ? 0.2 : 0);
+      innerScale.setValue(0.96);
+      return;
+    }
+
+    let smoothedBass = 0;
+    let smoothedMid = 0;
+    let stale: ReturnType<typeof setTimeout> | undefined;
+
+    const relax = () => {
+      smoothedBass = 0;
+      smoothedMid = 0;
+      outerScale.setValue(0.98);
+      outerOpacity.setValue(0.22);
+      innerScale.setValue(0.96);
+    };
+
+    const remove = subscribeSignal((bands) => {
+      if (stale) clearTimeout(stale);
+      stale = setTimeout(relax, 380);
+
+      // Bass energy from lowest 4 spectrum bands
+      const bassCount = Math.min(4, bands.length);
+      let bassSum = 0;
+      for (let i = 0; i < bassCount; i++) bassSum += bands[i];
+      const bass = bassCount > 0 ? bassSum / bassCount : 0;
+
+      // Low-mid energy from bands 4..9
+      const midStart = Math.min(4, bands.length);
+      const midEnd = Math.min(10, bands.length);
+      let midSum = 0;
+      for (let i = midStart; i < midEnd; i++) midSum += bands[i];
+      const mid = midEnd > midStart ? midSum / (midEnd - midStart) : bass;
+
+      smoothedBass = smoothedBass * 0.65 + bass * 0.35;
+      smoothedMid = smoothedMid * 0.7 + mid * 0.3;
+
+      outerScale.setValue(0.98 + smoothedBass * 0.2);
+      outerOpacity.setValue(0.2 + smoothedBass * 0.34);
+      innerScale.setValue(0.96 + smoothedMid * 0.14);
+    });
+
+    return () => {
+      remove();
+      if (stale) clearTimeout(stale);
+      relax();
+    };
+  }, [animate, enabled, innerScale, outerOpacity, outerScale, subscribeSignal]);
+
+  if (!enabled) return null;
+
+  const haloSize = Math.round(size * 1.18);
+  const innerSize = Math.round(size * 1.04);
+
+  return (
+    <View
+      pointerEvents="none"
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.auraHost, { width: haloSize, height: haloSize }]}
+    >
+      <Animated.View
+        style={[
+          styles.auraRing,
+          {
+            width: haloSize,
+            height: haloSize,
+            borderRadius: haloSize / 2,
+            backgroundColor: color,
+            opacity: outerOpacity,
+            transform: [{ scale: outerScale }],
+          },
+        ]}
+      />
+      <Animated.View
+        style={[
+          styles.auraRing,
+          {
+            width: innerSize,
+            height: innerSize,
+            borderRadius: innerSize / 2,
+            backgroundColor: accentColor,
+            opacity: 0.18,
+            transform: [{ scale: innerScale }],
+          },
+        ]}
+      />
+    </View>
+  );
+});
+
 const styles = StyleSheet.create({
   choices: {flexDirection: 'row', gap: 8},
   choice: {flex: 1, minHeight: 44, paddingHorizontal: 9, borderRadius: 11, borderWidth: 1,
@@ -167,4 +294,6 @@ const styles = StyleSheet.create({
   seekWave: {height: 25, left: 10, right: 10},
   liveWave: {height: 25},
   bar: {minWidth: 0, flex: 1, borderRadius: 2},
+  auraHost: {position: 'absolute', alignItems: 'center', justifyContent: 'center'},
+  auraRing: {position: 'absolute'},
 });

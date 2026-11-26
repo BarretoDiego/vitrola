@@ -1,0 +1,181 @@
+--- a/src/utilities/withCleanupScope.ts
++++ b/src/utilities/withCleanupScope.ts
+@@ -1,4 +1,3 @@
+-import { InteractionManager } from 'react-native'
+ 
+ /**
+  * Operations that are releasing memory from JS should be executed after cleanup functions
+@@ -22,8 +21,8 @@
+  */
+ export function withCleanupScope(cleanupFunction: Function) {
+   return () => {
+-    // runAfterInteractions to make sure its called after all children have run their cleanup and all interactions are done
+-    InteractionManager.runAfterInteractions(() => {
++    // React Native 0.88 removed InteractionManager: defer a macrotask so children clean up first
++    setTimeout(() => {
+       // Cleanup in worklets context, as cleanup functions might also use the worklet context
+       // and we want to queue our cleanup after all other worklets have run
+       setTimeout(() => {
+--- a/lib/module/utilities/withCleanupScope.js
++++ b/lib/module/utilities/withCleanupScope.js
+@@ -1,6 +1,5 @@
+ "use strict";
+ 
+-import { InteractionManager } from 'react-native';
+ 
+ /**
+  * Operations that are releasing memory from JS should be executed after cleanup functions
+@@ -24,8 +23,8 @@
+  */
+ export function withCleanupScope(cleanupFunction) {
+   return () => {
+-    // runAfterInteractions to make sure its called after all children have run their cleanup and all interactions are done
+-    InteractionManager.runAfterInteractions(() => {
++    // React Native 0.88 removed InteractionManager: defer a macrotask so children clean up first
++    setTimeout(() => {
+       // Cleanup in worklets context, as cleanup functions might also use the worklet context
+       // and we want to queue our cleanup after all other worklets have run
+       setTimeout(() => {
+--- a/lib/commonjs/utilities/withCleanupScope.js
++++ b/lib/commonjs/utilities/withCleanupScope.js
+@@ -4,7 +4,6 @@
+   value: true
+ });
+ exports.withCleanupScope = withCleanupScope;
+-var _reactNative = require("react-native");
+ /**
+  * Operations that are releasing memory from JS should be executed after cleanup functions
+  * that are still operating on the resource.
+@@ -27,8 +26,8 @@
+  */
+ function withCleanupScope(cleanupFunction) {
+   return () => {
+-    // runAfterInteractions to make sure its called after all children have run their cleanup and all interactions are done
+-    _reactNative.InteractionManager.runAfterInteractions(() => {
++    // React Native 0.88 removed InteractionManager: defer a macrotask so children clean up first
++    setTimeout(() => {
+       // Cleanup in worklets context, as cleanup functions might also use the worklet context
+       // and we want to queue our cleanup after all other worklets have run
+       setTimeout(() => {
+--- a/src/hooks/useModel.ts
++++ b/src/hooks/useModel.ts
+@@ -73,15 +73,19 @@
+       'worklet'
+ 
+       let loadedAsset: FilamentAsset
+-      if (instanceCount == null || instanceCount === 1) {
+-        loadedAsset = engine.loadAsset(assetBuffer)
+-      } else {
+-        loadedAsset = engine.loadInstancedAsset(assetBuffer, instanceCount)
++      try {
++        if (instanceCount == null || instanceCount === 1) {
++          loadedAsset = engine.loadAsset(assetBuffer)
++        } else {
++          loadedAsset = engine.loadInstancedAsset(assetBuffer, instanceCount)
++        }
++        // After loading the asset we can release the buffer
++        assetBuffer.release()
++      } catch (e) {
++        // The owning component unmounted (and released the buffer) before this async load ran.
++        return undefined
+       }
+ 
+-      // After loading the asset we can release the buffer
+-      assetBuffer.release()
+-
+       return loadedAsset
+     })
+   }, [assetBuffer, workletContext, engine, instanceCount])
+--- a/src/react/EntitySelector.tsx
++++ b/src/react/EntitySelector.tsx
+@@ -118,7 +118,11 @@
+   useWorkletEffect(() => {
+     'worklet'
+ 
+-    renderableManager.changeMaterialTextureMap(entity, materialName, textureSource, textureFlags)
++    try {
++      renderableManager.changeMaterialTextureMap(entity, materialName, textureSource, textureFlags)
++    } catch (e) {
++      // The texture buffer was released by an unmount that raced this worklet; nothing to apply.
++    }
+   })
+ 
+   return null
+--- a/src/react/EnvironmentalLight.tsx
++++ b/src/react/EnvironmentalLight.tsx
+@@ -30,8 +30,13 @@
+     'worklet'
+ 
+     if (lightBuffer == null) return
+-    engine.setIndirectLight(lightBuffer, intensity, irradianceBands)
+-    lightBuffer.release()
++    // This effect runs on every render; after the first one the buffer is already released.
++    try {
++      engine.setIndirectLight(lightBuffer, intensity, irradianceBands)
++      lightBuffer.release()
++    } catch (e) {
++      // Light already applied from this buffer.
++    }
+   })
+ 
+   return null
+--- a/cpp/core/RNFRenderableManagerImpl.cpp
++++ b/cpp/core/RNFRenderableManagerImpl.cpp
+@@ -134,26 +134,22 @@
+     throw std::invalid_argument("Material not found!");
+   }
+ 
+-  // This material instance still belongs to the original asset and will be cleaned up when the asset is destroyed
++  // Set the texture on the asset's own material instance. Duplicating it (as upstream does) leaves
++  // copies that are destroyed with this manager while the asset's renderables still reference them,
++  // which makes Filament abort when a scene is torn down; the original instance dies with its asset.
+   MaterialInstance* materialInstance = renderableManager.getMaterialInstanceAt(instance, primitiveIndex);
+-
+-  // The texture might not be loaded yet, but we can already set it on the material instance
+-  auto engine = _engine;
+-  auto dispatcher = _rendererDispatcher;
+-  std::shared_ptr<MaterialInstance> newInstance =
+-      std::shared_ptr<MaterialInstance>(MaterialInstance::duplicate(materialInstance), [engine, dispatcher](MaterialInstance* instance) {
+-        dispatcher->runAsync([engine, instance]() {
+-          Logger::log(TAG, "Destroying material instance %p", instance);
+-          engine->destroy(instance);
+-        });
+-      });
+ 
+   auto sampler = TextureSampler(TextureSampler::MinFilter::LINEAR, TextureSampler::MagFilter::LINEAR, TextureSampler::WrapMode::REPEAT);
+   Texture* texture = createTextureFromBuffer(textureBuffer, textureFlags);
+-  newInstance->setParameter("baseColorMap", texture, sampler);
+-  renderableManager.setMaterialInstanceAt(instance, primitiveIndex, newInstance.get());
+-  _materialInstances.push_back(newInstance);
++  materialInstance->setParameter("baseColorMap", texture, sampler);
+ 
++  // Free the texture this instance showed before (no longer bound anywhere).
++  auto previous = _appliedTextures.find(materialInstance);
++  if (previous != _appliedTextures.end() && previous->second != texture) {
++    _engine->destroy(previous->second);
++  }
++  _appliedTextures[materialInstance] = texture;
++
+   // Load the texture
+   startUpdateResourceLoading();
+ }
+--- a/cpp/core/RNFRenderableManagerImpl.h
++++ b/cpp/core/RNFRenderableManagerImpl.h
+@@ -4,6 +4,8 @@
+ 
+ #pragma once
+ 
++#include <unordered_map>
++
+ #include "RNFFilamentAssetWrapper.h"
+ #include "RNFFilamentBuffer.h"
+ #include "RNFMaterialInstanceWrapper.h"
+@@ -93,6 +95,8 @@
+   std::shared_ptr<TextureProvider> _textureProvider;
+   // Keep a list of all material instances the RenderableManager creates, so we can clean them up when the RenderableManager is
+   std::vector<std::shared_ptr<MaterialInstance>> _materialInstances;
++  // Texture currently set on each material instance by changeMaterialTextureMap.
++  std::unordered_map<MaterialInstance*, Texture*> _appliedTextures;
+   std::vector<std::unique_ptr<DebugVertex[]>> _debugVerticesList;
+ 
+ private:

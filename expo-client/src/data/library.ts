@@ -39,7 +39,9 @@ export function shareableConnection(profile: Profile) {
 export function readConnectionLink(value: string): ConnectionLink | null {
   try {
     const link = new URL(value);
-    if (link.protocol !== 'discoteca:' || link.hostname !== 'conectar' || link.username || link.password) return null;
+    const validScheme = link.protocol === 'discoteca:' || link.protocol === 'vitrola:';
+    const validHost = link.hostname === 'conectar' || link.hostname === 'connect';
+    if (!validScheme || !validHost || link.username || link.password) return null;
     const server = new URL(link.searchParams.get('server') ?? '');
     if (server.protocol !== 'https:' || server.username || server.password || server.search || server.hash) return null;
     const web = link.searchParams.get('web');
@@ -133,6 +135,16 @@ export function toTrack(song: Song, profile: Profile, client: OpenSubsonicClient
     bitDepth: song.bitDepth,
     samplingRate: song.samplingRate,
     channelCount: song.channelCount,
+    starred: song.starred,
+    userRating: song.userRating,
+    playCount: song.playCount,
+    created: song.created,
+    played: song.played,
+    replayGain: song.replayGain,
+    bpm: song.bpm,
+    contributors: song.contributors,
+    displayComposer: song.displayComposer,
+    moods: song.moods,
   };
 }
 

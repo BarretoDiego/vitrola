@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Album, AlbumListType, Artist, OpenSubsonicClient, Playlist, Song } from '../../opensubsonic';
+import type { Album, AlbumInfo2, AlbumListType, Artist, ArtistInfo2, OpenSubsonicClient, Playlist, Song } from '../../opensubsonic';
 import type { MediaTrack } from '../media';
 import { useDiscoteca } from '.';
 import { coverSizes, friendlyError, toRadio, toTrack, type Profile } from './library';
@@ -40,6 +40,22 @@ function fetchCached<T>(key: string, load: () => Promise<T>, force: boolean): Pr
 export function invalidateCatalog() {
   cache.clear();
   pagedCache.clear();
+}
+
+/** Drops cached playlists and single-playlist details after CRUD mutations. */
+export function invalidatePlaylistCaches(playlistId?: string) {
+  for (const key of cache.keys()) {
+    if (key.includes(':playlists') || (playlistId && key.includes(`:playlist:${playlistId}`))) {
+      cache.delete(key);
+    }
+  }
+}
+
+/** Drops cached starred catalog after likes change. */
+export function invalidateStarredCache() {
+  for (const key of cache.keys()) {
+    if (key.includes(':starred2')) cache.delete(key);
+  }
 }
 
 export type Query<T> = {
@@ -191,9 +207,9 @@ export function useAlbumShelf(type: AlbumListType) {
   return useQuery(`shelf:${type}`, async client => (await client.getAlbumList(type, 20)).filter(album => !isPodcastAlbum(album)));
 }
 
-export function useAlbumPages(type: AlbumListType) {
-  return usePaged<Album>(`albums:${type}`, 60, async (client, _profile, offset, size) => {
-    const albums = await client.getAlbumList(type, size, offset);
+export function useAlbumPages(type: AlbumListType, genre?: string) {
+  return usePaged<Album>(genre ? `albums:genre:${genre}` : `albums:${type}`, 60, async (client, _profile, offset, size) => {
+    const albums = await client.getAlbumList(genre ? 'byGenre' : type, size, offset, genre);
     return { items: albums.filter(album => !isPodcastAlbum(album)), raw: albums.length };
   });
 }
@@ -208,6 +224,15 @@ export function useSongPages() {
 
 export function useArtists() {
   return useQuery('artists', client => client.getArtists());
+}
+
+export function useGenres() {
+  return useQuery('genres', async client => {
+    const unique = new Map((await client.getGenres())
+      .filter(genre => typeof genre.value === 'string' && genre.value.trim())
+      .map(genre => [genre.value, genre]));
+    return [...unique.values()].sort((a, b) => a.value.localeCompare(b.value, 'pt-BR'));
+  });
 }
 
 export type AlbumDetails = { album: Album; tracks: MediaTrack[] };
@@ -277,6 +302,31 @@ export function usePlaylist(id: string) {
 
 export function useRadios() {
   return useQuery('radios', async (client, profile) => (await client.getRadioStations()).map(station => toRadio(station, profile)));
+}
+
+export type StarredCatalog = {
+  songs: MediaTrack[];
+  albums: Album[];
+  artists: Artist[];
+};
+
+export function useStarred() {
+  return useQuery<StarredCatalog>('starred2', async (client, profile) => {
+    const data = await client.getStarred2();
+    return {
+      songs: musicOnly(data.songs.filter(song => !song.isVideo)).map(song => toTrack(song, profile, client)),
+      albums: data.albums.filter(album => !isPodcastAlbum(album)),
+      artists: data.artists,
+    };
+  });
+}
+
+export function useArtistInfo(id: string | undefined) {
+  return useQuery<ArtistInfo2>(id ? `artistInfo2:${id}` : null, client => client.getArtistInfo2(id!, 10), Boolean(id));
+}
+
+export function useAlbumInfo(id: string | undefined) {
+  return useQuery<AlbumInfo2>(id ? `albumInfo2:${id}` : null, client => client.getAlbumInfo2(id!), Boolean(id));
 }
 
 export type PodcastChannelView = { id: string; title: string; coverArt?: string; episodes: MediaTrack[] };

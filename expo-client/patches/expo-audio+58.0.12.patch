@@ -1,6 +1,22 @@
 --- a/android/src/main/java/expo/modules/audio/AudioModule.kt
 +++ b/android/src/main/java/expo/modules/audio/AudioModule.kt
-@@ -1027,6 +1027,12 @@
+@@ -423,6 +423,15 @@
+       }
+ 
+       updateAudioFocusForModeChange(previousInterruptionMode)
++    }
++
++    // Parametric EQ applied to every playlist. bands: [type (0 peak, 1 low shelf, 2 high shelf), Hz, dB, Q].
++    Function("setEqualizer") { enabled: Boolean, preampDb: Double, bands: List<List<Double>> ->
++      PlaylistEqualizerSettings.update(
++        enabled,
++        preampDb,
++        bands.filter { it.size >= 4 }.map { EqualizerBand(it[0].toInt(), it[1], it[2].coerceIn(-15.0, 15.0), it[3]) }
++      )
+     }
+ 
+     AsyncFunction("setIsAudioActiveAsync") { enabled: Boolean ->
+@@ -1027,6 +1036,12 @@
          }
        }
  
@@ -13,6 +29,16 @@
        Function("play") { playlist: AudioPlaylist ->
          runOnMain {
            playWithAudioFocus(playlist)
+@@ -1113,6 +1128,9 @@
+ 
+       Function("destroy") { playlist: AudioPlaylist ->
+         runOnMain {
++          // The native player is only released when JS garbage-collects the shared object, which
++          // can take a long time; stop it now so a replaced playlist never keeps sounding.
++          playlist.ref.stop()
+           playlist.clearLockScreenControls()
+           playlists.remove(playlist.id)
+           releaseAudioFocusIfUnused()
 --- a/android/src/main/java/expo/modules/audio/AudioPlaylist.kt
 +++ b/android/src/main/java/expo/modules/audio/AudioPlaylist.kt
 @@ -23,9 +23,10 @@
@@ -51,7 +77,7 @@
      if (isActiveForLockScreen) {
 --- /dev/null
 +++ b/android/src/main/java/expo/modules/audio/PlaylistSignal.kt
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,87 @@
 +package expo.modules.audio
 +
 +import android.content.Context
@@ -87,7 +113,8 @@
 +      DefaultAudioSink.Builder(context)
 +        .setEnableFloatOutput(enableFloatOutput)
 +        .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-+        .setAudioProcessors(arrayOf(TeeAudioProcessor(this@PlaylistSignal)))
++        // Equalizer first so the signal tap (visualizers) sees what is actually heard.
++        .setAudioProcessors(arrayOf(PlaylistEqualizer(), TeeAudioProcessor(this@PlaylistSignal)))
 +        .build()
 +  }
 +
@@ -140,7 +167,18 @@
 +}
 --- a/ios/AudioModule.swift
 +++ b/ios/AudioModule.swift
-@@ -379,6 +379,10 @@
+@@ -36,6 +36,10 @@
+     AsyncFunction("setAudioModeAsync") { (mode: AudioMode) in
+       try setAudioMode(mode: mode)
+     }
++
++    // Android applies a parametric EQ in the ExoPlayer sink; iOS accepts the call so shared JS works,
++    // and will process it in PlaylistSignalTap in a later step.
++    Function("setEqualizer") { (_: Bool, _: Double, _: [[Double]]) in }
+ 
+     AsyncFunction("setIsAudioActiveAsync") { (isActive: Bool) in
+       try setIsAudioActive(isActive)
+@@ -379,6 +383,10 @@
  
        Property("currentStatus") { playlist in
          playlist.currentStatus()
@@ -153,21 +191,23 @@
        Function("play") { playlist in
 --- a/ios/AudioPlaylist.swift
 +++ b/ios/AudioPlaylist.swift
-@@ -38,6 +38,10 @@
-   private var timeToken: Any?
+@@ -39,6 +39,10 @@
    private var cancellables = Set<AnyCancellable>()
    private var endObserver: NSObjectProtocol?
-+
+ 
 +  private let signalTap = PlaylistSignalTap()
 +  private var signalObserver: AnyCancellable?
 +  private var signalGeneration = 0
- 
++
    weak var owningRegistry: AudioComponentRegistry?
  
-@@ -323,6 +327,29 @@
+   var duration: Double {
+@@ -321,6 +325,29 @@
+         ref.insert(item, after: nil)
+       }
      }
-   }
- 
++  }
++
 +  func setSignalSamplingEnabled(_ enabled: Bool) {
 +    signalObserver?.cancel()
 +    signalObserver = nil
@@ -189,11 +229,9 @@
 +          self.emit(event: "playlistSignal", payload: ["samples": samples, "sampleRate": sampleRate])
 +        }
 +      }
-+  }
-+
+   }
+ 
    private func setupPublisher() {
-     ref.publisher(for: \.currentItem?.status)
-       .sink { [weak self] status in
 @@ -413,6 +440,7 @@
    }
  
@@ -320,5 +358,230 @@
 +        }
 +      }
 +    }
++  }
++}
+--- a/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
++++ b/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
+@@ -43,6 +43,9 @@
+   private lateinit var audioManager: AudioManager
+   private val binder = AudioPlaybackServiceBinder(this)
+   private var mediaSession: MediaSession? = null
++  // Session rebuilds run later on the main queue; a newer request supersedes any pending one so two
++  // builds never race to create a MediaSession with the same ID (Media3 throws on duplicate IDs).
++  private var sessionGeneration = 0
+   private var sessionMetadataPlayer: MetadataInjectingPlayer? = null
+   private var currentMetadata: Metadata? = null
+   private var currentPlayable: LockScreenPlayable? = null
+@@ -448,9 +451,12 @@
+     if (playable != null) {
+       mediaSession?.release()
+       sessionMetadataPlayer = null
++      val generation = ++sessionGeneration
+ 
+       appContext?.mainQueue?.launch {
++        if (generation != sessionGeneration) return@launch
+         val context = appContext?.reactContext ?: return@launch
++        releaseSessionsBeforeRebuild(playable)
+         val sessionPlayer = MetadataInjectingPlayer(resolveSessionPlayer(playable, options)).apply {
+           updateMetadata(metadata)
+         }
+@@ -493,7 +499,15 @@
+     updateArtwork(metadata)
+   }
+ 
++  private fun releaseSessionsBeforeRebuild(playable: LockScreenPlayable) {
++    // release() also unregisters the session from this service and is safe to repeat.
++    mediaSession?.release()
++    mediaSession = null
++    playable.mediaSession.release()
++  }
++
+   private fun clearSessionInternal() {
++    sessionGeneration++
+     val playable = currentPlayable
+     playable?.isActiveForLockScreen = false
+     removePlayerListener()
+@@ -532,8 +546,11 @@
+ 
+       mediaSession?.release()
+       sessionMetadataPlayer = null
++      val generation = ++sessionGeneration
+       appContext?.mainQueue?.launch {
++        if (generation != sessionGeneration) return@launch
+         val context = appContext?.reactContext ?: return@launch
++        releaseSessionsBeforeRebuild(playable)
+         val sessionPlayer = MetadataInjectingPlayer(resolveSessionPlayer(playable, options)).apply {
+           updateMetadata(metadata)
+         }
+--- /dev/null
++++ b/android/src/main/java/expo/modules/audio/PlaylistEqualizer.kt
+@@ -0,0 +1,169 @@
++package expo.modules.audio
++
++import androidx.media3.common.C
++import androidx.media3.common.audio.AudioProcessor
++import androidx.media3.common.audio.BaseAudioProcessor
++import androidx.media3.common.util.UnstableApi
++import java.nio.ByteBuffer
++import java.nio.ByteOrder
++import kotlin.math.PI
++import kotlin.math.cos
++import kotlin.math.max
++import kotlin.math.min
++import kotlin.math.pow
++import kotlin.math.sin
++import kotlin.math.sqrt
++
++/** One filter of the user's equalizer: type 0 = peaking, 1 = low shelf, 2 = high shelf. */
++data class EqualizerBand(val type: Int, val frequency: Double, val gainDb: Double, val q: Double)
++
++/**
++ * App-wide parametric equalizer settings. Every playlist's sink reads the current settings, so a
++ * change applies immediately to whatever is playing and to anything started later.
++ */
++object PlaylistEqualizerSettings {
++  @Volatile var enabled = false
++    private set
++  @Volatile var preampDb = 0.0
++    private set
++  @Volatile var bands: List<EqualizerBand> = emptyList()
++    private set
++  @Volatile var version = 0
++    private set
++
++  fun update(enabled: Boolean, preampDb: Double, bands: List<EqualizerBand>) {
++    this.bands = bands.take(16)
++    this.preampDb = preampDb.coerceIn(-24.0, 12.0)
++    this.enabled = enabled
++    version++
++  }
++}
++
++/**
++ * Cascaded RBJ biquads on decoded PCM, ahead of the signal tap so the visualizers show what is
++ * heard. Coefficients are rebuilt off the hot path only when settings or the format change.
++ */
++@UnstableApi
++class PlaylistEqualizer : BaseAudioProcessor() {
++  private var sampleRate = 0
++  private var channels = 0
++  private var encoding = C.ENCODING_INVALID
++  private var builtVersion = -1
++  private var builtRate = 0
++  // Per band: b0 b1 b2 a1 a2 (normalized). Per band and channel: z1 z2 state.
++  private var coefficients = DoubleArray(0)
++  private var state = DoubleArray(0)
++  private var bandCount = 0
++  private var preamp = 1.0
++  private var active = false
++
++  override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
++    if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT && inputAudioFormat.encoding != C.ENCODING_PCM_FLOAT) {
++      throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
++    }
++    sampleRate = inputAudioFormat.sampleRate
++    channels = inputAudioFormat.channelCount
++    encoding = inputAudioFormat.encoding
++    builtVersion = -1
++    // Always active so toggling the EQ never needs a sink reconfiguration (no audible gap).
++    return inputAudioFormat
++  }
++
++  override fun queueInput(inputBuffer: ByteBuffer) {
++    val remaining = inputBuffer.remaining()
++    if (remaining == 0) return
++    rebuildIfNeeded()
++    val output = replaceOutputBuffer(remaining)
++    if (!active) {
++      output.put(inputBuffer)
++      output.flip()
++      return
++    }
++    val input = inputBuffer.order(ByteOrder.nativeOrder())
++    output.order(ByteOrder.nativeOrder())
++    var channel = 0
++    if (encoding == C.ENCODING_PCM_FLOAT) {
++      while (input.remaining() >= 4) {
++        output.putFloat(process(input.float.toDouble(), channel).toFloat().coerceIn(-1f, 1f))
++        channel = (channel + 1) % channels
++      }
++    } else {
++      while (input.remaining() >= 2) {
++        val sample = process(input.short / 32768.0, channel) * 32767.0
++        output.putShort(sample.coerceIn(-32768.0, 32767.0).toInt().toShort())
++        channel = (channel + 1) % channels
++      }
++    }
++    output.flip()
++  }
++
++  private fun process(sample: Double, channel: Int): Double {
++    var x = sample * preamp
++    for (band in 0 until bandCount) {
++      val c = band * 5
++      val s = (band * channels + channel) * 2
++      // Transposed direct form II: stable and cheap for cascaded sections.
++      val y = coefficients[c] * x + state[s]
++      state[s] = coefficients[c + 1] * x - coefficients[c + 3] * y + state[s + 1]
++      state[s + 1] = coefficients[c + 2] * x - coefficients[c + 4] * y
++      x = y
++    }
++    return x
++  }
++
++  private fun rebuildIfNeeded() {
++    val settings = PlaylistEqualizerSettings
++    if (builtVersion == settings.version && builtRate == sampleRate) return
++    builtVersion = settings.version
++    builtRate = sampleRate
++    val bands = settings.bands.filter { it.frequency > 0 && it.frequency < sampleRate / 2.0 && it.q > 0 }
++    active = settings.enabled && sampleRate > 0 && channels > 0 && (bands.any { it.gainDb != 0.0 } || settings.preampDb != 0.0)
++    preamp = 10.0.pow(settings.preampDb / 20.0)
++    bandCount = bands.size
++    coefficients = DoubleArray(bandCount * 5)
++    if (state.size != bandCount * channels * 2) state = DoubleArray(bandCount * max(1, channels) * 2)
++    bands.forEachIndexed { index, band -> design(band, index * 5) }
++  }
++
++  /** Robert Bristow-Johnson audio EQ cookbook formulas. */
++  private fun design(band: EqualizerBand, offset: Int) {
++    val a = 10.0.pow(band.gainDb / 40.0)
++    val w0 = 2.0 * PI * min(band.frequency, sampleRate * 0.49) / sampleRate
++    val cosW = cos(w0)
++    val alpha = sin(w0) / (2.0 * band.q)
++    val b0: Double; val b1: Double; val b2: Double; val a0: Double; val a1: Double; val a2: Double
++    when (band.type) {
++      1 -> {
++        val k = 2.0 * sqrt(a) * alpha
++        b0 = a * ((a + 1) - (a - 1) * cosW + k); b1 = 2 * a * ((a - 1) - (a + 1) * cosW); b2 = a * ((a + 1) - (a - 1) * cosW - k)
++        a0 = (a + 1) + (a - 1) * cosW + k; a1 = -2 * ((a - 1) + (a + 1) * cosW); a2 = (a + 1) + (a - 1) * cosW - k
++      }
++      2 -> {
++        val k = 2.0 * sqrt(a) * alpha
++        b0 = a * ((a + 1) + (a - 1) * cosW + k); b1 = -2 * a * ((a - 1) + (a + 1) * cosW); b2 = a * ((a + 1) + (a - 1) * cosW - k)
++        a0 = (a + 1) - (a - 1) * cosW + k; a1 = 2 * ((a - 1) - (a + 1) * cosW); a2 = (a + 1) - (a - 1) * cosW - k
++      }
++      else -> {
++        b0 = 1 + alpha * a; b1 = -2 * cosW; b2 = 1 - alpha * a
++        a0 = 1 + alpha / a; a1 = -2 * cosW; a2 = 1 - alpha / a
++      }
++    }
++    coefficients[offset] = b0 / a0
++    coefficients[offset + 1] = b1 / a0
++    coefficients[offset + 2] = b2 / a0
++    coefficients[offset + 3] = a1 / a0
++    coefficients[offset + 4] = a2 / a0
++  }
++
++  override fun onFlush() {
++    state.fill(0.0)
++  }
++
++  override fun onReset() {
++    state = DoubleArray(0)
++    coefficients = DoubleArray(0)
++    bandCount = 0
++    builtVersion = -1
++    active = false
 +  }
 +}

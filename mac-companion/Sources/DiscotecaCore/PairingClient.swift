@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-public struct PairInvite: Sendable {
+public struct PairInvite: Equatable, Hashable, Sendable {
     public let origin: URL
     public let secret: String
     public let name: String
@@ -9,7 +9,8 @@ public struct PairInvite: Sendable {
     public init(_ raw: String) throws {
         guard var entry = URLComponents(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
               entry.user == nil, entry.password == nil else { throw PairingError.invalidInvite }
-        let native = entry.scheme == "discoteca" && entry.host == "parear"
+        let scheme = entry.scheme?.lowercased()
+        let native = (scheme == "discoteca" || scheme == "vitrola") && entry.host?.lowercased() == "parear"
         let origin: URLComponents?
         let values: [URLQueryItem]
         if native {

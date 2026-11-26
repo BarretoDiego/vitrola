@@ -4,18 +4,38 @@ import type { Album, AlbumListType } from '../../../opensubsonic';
 import { useAlbumPages } from '../../data/catalog';
 import { useNav } from '../../nav';
 import { AlbumCard, AlbumSkeletons, ErrorMessage, Header, Message, pagePadding, useGrid } from '../components';
+import { CoverFlow, CoverFlowButton, CoverFlowEmpty, CoverFlowWorkspace, useCoverFlowMode } from '../cover-flow';
 import { usePalette } from '../primitives';
 import { useAlbumHandlers } from './shared';
 
 /** Virtualized grid of covers; the next page loads when the list nears its end. */
-export const AlbumGrid = memo(function AlbumGrid({ type, header, showArtist = true }: { type: AlbumListType; header?: ReactNode; showArtist?: boolean }) {
+export const AlbumGrid = memo(function AlbumGrid({ type, genre, header, showArtist = true }: {
+  type: AlbumListType; genre?: string; header?: ReactNode; showArtist?: boolean;
+}) {
   const theme = usePalette();
-  const pages = useAlbumPages(type);
+  const pages = useAlbumPages(type, genre);
   const grid = useGrid();
+  const flow = useCoverFlowMode();
   const { open, more } = useAlbumHandlers();
   const render = useCallback(({ item }: { item: Album }) => (
     <AlbumCard album={showArtist ? item : { ...item, artist: undefined }} width={grid.width} onPress={open} onLongPress={more} />
   ), [grid.width, more, open, showArtist]);
+  if (flow.enabled) {
+    if (!pages.items.length) return <CoverFlowEmpty title="Nenhum álbum" loading={pages.loading} error={pages.error} retry={pages.reload} />;
+    return <CoverFlow
+      onEndReached={pages.loadMore}
+      items={pages.items.map(album => ({
+        id: album.id,
+        title: album.name,
+        subtitle: [showArtist ? album.artist : undefined, album.year].filter(Boolean).join(' · '),
+        coverArt: album.coverArt,
+        icon: 'album',
+        album: true,
+        open: () => open(album),
+        more: () => more(album),
+      }))}
+    />;
+  }
   return (
     <FlatList key={grid.columns} data={pages.items} numColumns={grid.columns} keyExtractor={album => album.id} renderItem={render}
       ListHeaderComponent={header ? <View>{header}</View> : undefined}
@@ -42,12 +62,18 @@ const styles = StyleSheet.create({
   footer: { height: 48, justifyContent: 'center' },
 });
 
-export function AlbumListScreen({ route }: { route: { type: AlbumListType; title: string } }) {
+export function AlbumListScreen({ route }: { route: { type: AlbumListType; title: string; genre?: string } }) {
   const nav = useNav();
+  const flow = useCoverFlowMode();
+  if (flow.enabled) return (
+    <CoverFlowWorkspace title={route.title} onBack={nav.pop}>
+      <AlbumGrid type={route.type} genre={route.genre} />
+    </CoverFlowWorkspace>
+  );
   return (
     <View style={styles.screen}>
-      <Header onBack={nav.pop} title={route.title} />
-      <AlbumGrid type={route.type} />
+      <Header onBack={nav.pop} title={route.title} right={<CoverFlowButton />} />
+      <AlbumGrid type={route.type} genre={route.genre} />
     </View>
   );
 }

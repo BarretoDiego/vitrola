@@ -17,7 +17,10 @@ fi
 SRC="$1"
 INTERACTIVE="${2:-}"
 HOST="${HOMELAB_SSH_HOST:-homelab}"
-REMOTE_INBOX="~/Music/inbox/"
+# Inbox remota: defina HOMELAB_MUSIC_INBOX (ex.: <MUSIC_ROOT>/inbox/) quando a
+# biblioteca estiver num disco de dados; o padrão mantém ~/Music/inbox/.
+REMOTE_INBOX="${HOMELAB_MUSIC_INBOX:-~/Music/inbox/}"
+REMOTE_STACK="${HOMELAB_MUSIC_STACK:-~/homelab/music}"
 
 if [[ ! -e "$SRC" ]]; then
   echo "Erro: caminho nao encontrado: $SRC" >&2
@@ -29,8 +32,8 @@ rsync -avh --progress "$SRC" "${HOST}:${REMOTE_INBOX}"
 
 if [[ "$INTERACTIVE" == "--interactive" ]]; then
   echo "==> Abrindo import interativo do Beets no homelab..."
-  ssh -t "$HOST" "~/homelab/music/scripts/import-inbox.sh"
+  ssh -t "$HOST" "${REMOTE_STACK}/scripts/import-inbox.sh"
 else
   echo "==> Rodando import automatico (Beets + Navidrome) no homelab..."
-  ssh "$HOST" "~/homelab/music/scripts/import-inbox.sh --auto"
+  ssh "$HOST" "${REMOTE_STACK}/scripts/import-inbox.sh --auto"
 fi

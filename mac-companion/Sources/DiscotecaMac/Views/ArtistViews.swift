@@ -32,8 +32,7 @@ struct ArtistsView: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button("Tocar", systemImage: "play.fill") { Task { await browser.play(artist) } }
-                        Button("Embaralhar", systemImage: "shuffle") { Task { await browser.play(artist, shuffled: true) } }
+                        ArtistMenu(browser: browser, artist: artist)
                     }
                 }
                 .listStyle(.inset)
@@ -103,6 +102,15 @@ struct ArtistPage: View {
                         Label("Aleatório", systemImage: "shuffle")
                     }
                     .buttonStyle(ActionPillStyle(prominent: false))
+                    Menu {
+                        ArtistMenu(browser: browser, artist: info)
+                    } label: {
+                        Image(systemName: "ellipsis")
+                    }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .frame(width: 30)
+                    .accessibilityLabel("Mais ações do artista")
                 }
                 .disabled(albums.isEmpty)
                 .padding(.top, 6)

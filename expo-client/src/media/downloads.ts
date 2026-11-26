@@ -34,7 +34,7 @@ export class OfflineDownloads {
   };
   private known = new Map<string, MediaTrack>();
 
-  constructor(private readonly loadLyrics?: (id: string) => Promise<MediaTrack['lyrics']>) {}
+  constructor(private readonly loadLyrics?: (id: string, track?: MediaTrack) => Promise<MediaTrack['lyrics']>) {}
 
   getSnapshot = () => this.snapshot;
 
@@ -139,7 +139,7 @@ export class OfflineDownloads {
     try {
       const entry = await writeOfflineTrack(this.directory, track, {
         start: (task) => { transfer.task = task; },
-        lyrics: this.loadLyrics ? () => this.loadLyrics!(track.id) : undefined,
+        lyrics: this.loadLyrics ? () => this.loadLyrics!(track.id, track) : undefined,
         cancelled: () => transfer.cancelled,
         progress: ({ totalBytesWritten, totalBytesExpectedToWrite }) => {
           if (transfer.cancelled || Date.now() - lastUpdate < 200) return;

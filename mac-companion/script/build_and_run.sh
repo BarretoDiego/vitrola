@@ -49,8 +49,8 @@ cat > "$contents/Info.plist" <<PLIST
   <string>9</string>
   <key>CFBundleURLTypes</key>
   <array><dict>
-    <key>CFBundleURLName</key><string>br.com.discoteca.pairing</string>
-    <key>CFBundleURLSchemes</key><array><string>discoteca</string></array>
+    <key>CFBundleURLName</key><string>org.selfstream.vitrola.links</string>
+    <key>CFBundleURLSchemes</key><array><string>vitrola</string><string>discoteca</string></array>
   </dict></array>
   <key>LSMinimumSystemVersion</key>
   <string>14.0</string>

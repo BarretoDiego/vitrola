@@ -1,10 +1,16 @@
 import { memo, useEffect, useRef, type ReactNode } from 'react';
-import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Album, Artist } from '../../opensubsonic';
+import { useDiscoteca } from '../data';
 import { useCoverUri } from '../data/catalog';
 import { coverSizes } from '../data/library';
+import {
+  toggleTrackSort, trackSortLabels, type TrackSort, type TrackSortField,
+} from '../data/track-sorting';
 import type { MediaDownload, MediaTrack } from '../media';
+import { alpha, useAmbientPalette } from './ambient';
+import { hapticSelection } from './haptics';
 import { Action, Artwork, Icon, IconButton, common, formatTime, usePalette, type IconName } from './primitives';
 import { useReducedMotion } from './waveform';
 
@@ -96,12 +102,23 @@ export const AlbumCard = memo(function AlbumCard({ album, width, onPress, onLong
   );
 });
 
-export const ArtistRow = memo(function ArtistRow({ artist, onPress }: { artist: Artist; onPress: (artist: Artist) => void }) {
+export const ArtistRow = memo(function ArtistRow({ artist, onPress, onLongPress }: {
+  artist: Artist; onPress: (artist: Artist) => void; onLongPress?: (artist: Artist) => void;
+}) {
   const theme = usePalette();
   const count = artist.albumCount ? `${artist.albumCount} ${artist.albumCount === 1 ? 'álbum' : 'álbuns'}` : undefined;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${artist.name}${count ? `, ${count}` : ''}`} onPress={() => onPress(artist)}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.65 : 1 }]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${artist.name}${count ? `, ${count}` : ''}`}
+      accessibilityHint={onLongPress ? 'Abre o artista. Toque longo para mais opções' : undefined}
+      accessibilityActions={onLongPress ? [{ name: 'more', label: 'Mais opções' }] : undefined}
+      onAccessibilityAction={() => onLongPress?.(artist)}
+      onPress={() => onPress(artist)}
+      onLongPress={onLongPress ? () => onLongPress(artist) : undefined}
+      delayLongPress={320}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.65 : 1 }]}
+    >
       <Cover id={artist.coverArt} size={52} seed={artist.name} icon="artist" round />
       <View style={styles.grow}>
         <Text numberOfLines={1} style={{ color: theme.ink, fontWeight: '700', fontSize: 16 }}>{artist.name}</Text>
@@ -120,6 +137,7 @@ type TrackRowProps = {
   number?: number;
   subtitle?: string;
   current?: boolean;
+  starred?: boolean;
   download?: MediaDownload;
   /** Dimmed and not playable (e.g. radio without stream). */
   disabled?: boolean;
@@ -127,13 +145,24 @@ type TrackRowProps = {
   onMore?: (track: MediaTrack) => void;
 };
 
-export const TrackRow = memo(function TrackRow({ track, number, subtitle, current, download, disabled, onPress, onMore }: TrackRowProps) {
+export const TrackRow = memo(function TrackRow({
+  track, number, subtitle, current, starred: starredProp, download, disabled, onPress, onMore,
+}: TrackRowProps) {
   const theme = usePalette();
+  const { isStarred } = useDiscoteca();
+  const isSong = track.kind === undefined || track.kind === 'song';
+  const starred = isSong && (starredProp ?? isStarred(track));
   const ready = download?.status === 'ready';
   const busy = download?.status === 'queued' || download?.status === 'downloading';
   const sub = subtitle ?? [track.artist, track.album && track.album !== track.artist ? track.album : undefined].filter(Boolean).join(' · ');
-  const label = [track.title, sub, track.duration ? formatTime(track.duration) : undefined,
-    ready ? 'disponível offline' : busy ? 'baixando' : undefined, current ? 'tocando agora' : undefined].filter(Boolean).join(', ');
+  const label = [
+    track.title,
+    sub,
+    starred ? 'curtida' : undefined,
+    track.duration ? formatTime(track.duration) : undefined,
+    ready ? 'disponível offline' : busy ? 'baixando' : undefined,
+    current ? 'tocando agora' : undefined,
+  ].filter(Boolean).join(', ');
   return (
     <View style={styles.trackRow}>
       <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled}
@@ -152,6 +181,7 @@ export const TrackRow = memo(function TrackRow({ track, number, subtitle, curren
           <Text numberOfLines={1} style={{ color: current ? theme.accent : theme.ink, fontWeight: '600', fontSize: 15 }}>{track.title}</Text>
           {sub ? <Text numberOfLines={1} style={{ color: theme.muted, fontSize: 13 }}>{sub}</Text> : null}
         </View>
+        {starred ? <Icon name="heartFill" size={14} color={theme.coral} /> : null}
         {busy ? <ActivityIndicator size="small" color={theme.accent} accessibilityLabel="Baixando" /> : null}
         {ready ? <Icon name="downloaded" size={16} color={theme.accent} /> : null}
         {number === undefined && current ? <Icon name="sound" size={16} color={theme.accent} /> : null}
@@ -163,6 +193,71 @@ export const TrackRow = memo(function TrackRow({ track, number, subtitle, curren
     </View>
   );
 });
+
+const defaultSortFields: readonly TrackSortField[] = ['default', 'title', 'artist', 'album', 'duration', 'starred'];
+
+export function TrackSortBar({
+  sort,
+  onChange,
+  fields = defaultSortFields,
+  statusNote,
+}: {
+  sort: TrackSort;
+  onChange: (next: TrackSort) => void;
+  fields?: readonly TrackSortField[];
+  statusNote?: string;
+}) {
+  const theme = usePalette();
+  return (
+    <View style={styles.sortBarWrap}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        accessibilityRole="radiogroup"
+        accessibilityLabel="Ordenar músicas"
+        contentContainerStyle={styles.sortBar}
+      >
+        <View style={styles.sortIconLead}>
+          <Icon name="sort" size={15} color={theme.muted} />
+        </View>
+        {fields.map((field) => {
+          const selected = sort.field === field;
+          const showDirection = selected && field !== 'default';
+          return (
+            <Pressable
+              key={field}
+              accessibilityRole="radio"
+              accessibilityLabel={`${trackSortLabels[field]}${showDirection ? (sort.direction === 'asc' ? ', crescente' : ', decrescente') : ''}`}
+              accessibilityState={{ checked: selected }}
+              onPress={() => {
+                hapticSelection();
+                onChange(toggleTrackSort(sort, field));
+              }}
+              style={({ pressed }) => [
+                styles.sortPill,
+                {
+                  backgroundColor: selected ? theme.accentSoft : theme.surface,
+                  borderColor: selected ? theme.accent : theme.border,
+                  opacity: pressed ? 0.7 : 1,
+                },
+              ]}
+            >
+              <Text style={{ color: selected ? theme.accent : theme.muted, fontWeight: selected ? '800' : '600', fontSize: 13 }}>
+                {trackSortLabels[field]}
+              </Text>
+              {showDirection ? (
+                <Icon name={sort.direction === 'asc' ? 'up' : 'down'} size={12} color={theme.accent} />
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      {statusNote ? (
+        <Text style={[styles.sortNote, { color: theme.muted }]} accessibilityLiveRegion="polite">{statusNote}</Text>
+      ) : null}
+    </View>
+  );
+}
 
 export function SearchField({ query, setQuery, placeholder, autoFocus }: {
   query: string; setQuery: (query: string) => void; placeholder?: string; autoFocus?: boolean;
@@ -179,14 +274,106 @@ export function SearchField({ query, setQuery, placeholder, autoFocus }: {
   );
 }
 
+/** Filters tracks locally by title, artist or album (accent-insensitive). */
+export function filterTracksLocally(tracks: readonly MediaTrack[], query: string): MediaTrack[] {
+  const needle = query.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (!needle) return [...tracks];
+  return tracks.filter((track) => {
+    const haystack = [track.title, track.artist, track.album, track.genre]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    return haystack.includes(needle);
+  });
+}
+
+/** Collapsible local quick-filter bar for Songs, Downloads, and Playlists. */
+export function QuickFilterBar({
+  query,
+  onChange,
+  open,
+  onToggle,
+  placeholder = 'Filtrar nesta lista…',
+  count,
+  total,
+}: {
+  query: string;
+  onChange: (value: string) => void;
+  open: boolean;
+  onToggle: () => void;
+  placeholder?: string;
+  count?: number;
+  total?: number;
+}) {
+  const theme = usePalette();
+  if (!open) {
+    return (
+      <View style={styles.filterCollapsed}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Abrir filtro rápido"
+          onPress={() => { hapticSelection(); onToggle(); }}
+          style={({ pressed }) => [
+            styles.filterChip,
+            { backgroundColor: theme.surface, borderColor: theme.border, opacity: pressed ? 0.72 : 1 },
+          ]}
+        >
+          <Icon name="filter" size={15} color={theme.accent} />
+          <Text style={{ color: theme.ink, fontSize: 13, fontWeight: '700' }}>Filtrar</Text>
+        </Pressable>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.filterExpanded}>
+      <View style={[styles.search, { backgroundColor: theme.surface, borderColor: theme.accent, minHeight: 44 }]}>
+        <Icon name="filter" color={theme.accent} size={17} />
+        <TextInput
+          autoCorrect={false}
+          autoCapitalize="none"
+          autoFocus
+          placeholder={placeholder}
+          accessibilityLabel={placeholder}
+          placeholderTextColor={theme.muted}
+          returnKeyType="done"
+          value={query}
+          onChangeText={onChange}
+          style={{ flex: 1, minWidth: 0, fontSize: 15, color: theme.ink, paddingVertical: 8, minHeight: 40 }}
+        />
+        <IconButton
+          name="close"
+          label="Fechar filtro rápido"
+          size={38}
+          onPress={() => {
+            onChange('');
+            onToggle();
+          }}
+        />
+      </View>
+      {query.trim() && count !== undefined && total !== undefined ? (
+        <Text style={{ color: theme.muted, fontSize: 12 }}>
+          {count} de {total} {total === 1 ? 'faixa' : 'faixas'}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 export function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   const theme = usePalette();
+  const palette = useAmbientPalette();
   return (
-    <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={onPress}
-      style={({ pressed }) => [styles.chip, {
-        backgroundColor: active ? theme.accent : theme.surface, borderColor: active ? theme.accent : theme.border, opacity: pressed ? 0.7 : 1,
-      }]}>
-      <Text style={{ color: active ? theme.accentInk : theme.ink, fontWeight: '700', fontSize: 14 }}>{label}</Text>
+    <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }}
+      onPress={() => { if (!active) hapticSelection(); onPress(); }}
+      style={({ pressed }) => [styles.chip, active ? {
+        backgroundColor: alpha(palette.accent, 0.2), borderColor: alpha(palette.accent, 0.45),
+        boxShadow: `0 0 16px ${alpha(palette.accent, 0.22)}`,
+      } : {
+        backgroundColor: alpha(theme.ink, 0.06), borderColor: alpha(theme.ink, 0.12),
+      }, { opacity: pressed ? 0.7 : 1 }]}>
+      <Text style={{ color: active ? palette.accent : theme.ink, fontWeight: active ? '800' : '600', fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -270,6 +457,32 @@ const styles = StyleSheet.create({
   numberSlot: { width: 28, alignItems: 'center', justifyContent: 'center' },
   search: { minHeight: 52, paddingLeft: 14, paddingRight: 4, borderRadius: 16, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, gap: 8, flexDirection: 'row', alignItems: 'center' },
   chip: { minHeight: minTarget, paddingHorizontal: 16, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  sortBarWrap: { paddingBottom: 6, gap: 4 },
+  sortBar: { paddingHorizontal: pagePadding, gap: 6, alignItems: 'center' },
+  sortIconLead: { paddingRight: 2, justifyContent: 'center', alignItems: 'center' },
+  sortPill: {
+    minHeight: 34,
+    paddingHorizontal: 11,
+    borderRadius: 17,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  sortNote: { paddingHorizontal: pagePadding, fontSize: 12 },
+  filterCollapsed: { paddingHorizontal: pagePadding, paddingBottom: 6, flexDirection: 'row' },
+  filterChip: {
+    minHeight: 34,
+    paddingHorizontal: 12,
+    borderRadius: 17,
+    borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  filterExpanded: { paddingHorizontal: pagePadding, paddingBottom: 8, gap: 4 },
   message: { alignItems: 'center', justifyContent: 'center', padding: 28, gap: 10 },
   messageIcon: { width: 48, height: 48, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
 });

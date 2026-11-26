@@ -47,19 +47,58 @@ struct SidebarView: View {
                 .padding(.bottom, SidebarMetrics.searchGap)
             ScrollView {
                 VStack(alignment: .leading, spacing: SidebarMetrics.rowGap) {
+                    if !library.pins.isEmpty {
+                        section("Fixados")
+                        ForEach(library.pins) { pin in
+                            SidebarRow(
+                                title: pin.title,
+                                icon: pinIcon(pin.kind),
+                                selected: false
+                            ) {
+                                navigator.openPin(pin)
+                            }
+                            .contextMenu {
+                                Button("Desafixar", systemImage: "pin.slash") {
+                                    library.removePin(pin)
+                                }
+                            }
+                        }
+                    }
                     row("Ouvir agora", icon: "play.circle", item: .listenNow)
+                    row("Rádios", icon: "dot.radiowaves.left.and.right", item: .radios)
                     section("Biblioteca")
+                    row("Favoritas", icon: "heart", item: .favorites)
                     row("Artistas", icon: "music.mic", item: .artists)
                     row("Álbuns", icon: "square.stack", item: .albums)
                     row("Músicas", icon: "music.note", item: .songs)
-                    if !browser.playlists.isEmpty {
+                    HStack {
                         section("Playlists")
+                        Spacer(minLength: 0)
+                        Button {
+                            navigator.playlistSheet = .create(initialSongs: [])
+                        } label: {
+                            Image(systemName: "plus")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .padding(.top, SidebarMetrics.sectionGap)
+                                .padding(.trailing, 4)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!library.isOnline)
+                        .help("Nova playlist")
+                    }
+                    if !browser.playlists.isEmpty {
                         ForEach(browser.playlists) { playlist in
                             SidebarRow(title: playlist.name, icon: "music.note.list",
                                        selected: openedPlaylist?.id == playlist.id) {
                                 navigator.openPlaylist(playlist)
                             }
+                            .contextMenu {
+                                PlaylistMenu(library: library, browser: browser, navigator: navigator, playlist: playlist)
+                            }
                         }
+                    } else {
+                        row("Todas as playlists", icon: "music.note.list", item: .playlists)
                     }
                     section("Podcasts e downloads")
                     row("Podcasts", icon: "mic", item: .podcasts)
@@ -116,6 +155,20 @@ struct SidebarView: View {
         .overlay(shape.strokeBorder(searchFocused ? palette.accent : Color.primary.opacity(0.08), lineWidth: searchFocused ? 1.5 : 1))
         .contentShape(shape)
         .onTapGesture { navigator.searchTouched = true; searchFocused = true }
+        // O AppKit entrega o foco inicial ao primeiro campo de texto da janela; com a busca
+        // focada, a barra de espaço digitava em vez de tocar/pausar. Só foca quando pedido.
+        .task {
+            try? await Task.sleep(for: .milliseconds(80))
+            if !navigator.searchTouched { searchFocused = false }
+        }
+    }
+
+    private func pinIcon(_ kind: PinnedItem.Kind) -> String {
+        switch kind {
+        case .album: "square.stack"
+        case .artist: "music.mic"
+        case .playlist: "music.note.list"
+        }
     }
 
     private func row(_ title: String, icon: String, item: SidebarItem) -> some View {
@@ -134,39 +187,77 @@ struct SidebarView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Cartão de conexão: abre os Ajustes na aba Conexão.
+    /// Cartão de conexão: abre os Ajustes na aba Conexão e oferece reconexão em 1 clique quando offline.
     private var connectionCard: some View {
-        let host = library.connection?.server.host()?.split(separator: ".").first.map(String.init)
+        let fullHost = library.connection?.server.host()
+        let host = fullHost?.split(separator: ".").first.map(String.init)
         let opening = library.connection == nil && library.isLoading
-        let state = opening ? "Abrindo…" : library.connection == nil ? "Sem conexão" : library.isOnline ? "Conectada" : "Offline"
+        let reconnecting = library.connection != nil && !library.isOnline && (library.isReconnecting || library.isLoading)
+        let state = opening ? "Abrindo…" : library.connection == nil ? "Sem conexão" : library.isOnline ? "Conectada" : (reconnecting ? "Reconectando…" : "Offline")
         let dot: Color = library.connection == nil ? .secondary : library.isOnline ? palette.online : .orange
-        return Button(action: openConnection) {
-            HStack(spacing: 10) {
-                Image(systemName: library.connection == nil ? "externaldrive.badge.plus" : "externaldrive.fill")
-                    .font(.system(size: 15))
-                    .foregroundStyle(palette.accent)
-                    .frame(width: 30, height: 30)
-                    .background(palette.accentSoft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(library.connection == nil ? "Biblioteca" : (host ?? "Homelab"))
-                        .font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                    HStack(spacing: 5) {
-                        Circle().fill(dot).frame(width: 6, height: 6).accessibilityHidden(true)
-                        Text(state).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+        let cardShape = RoundedRectangle(cornerRadius: SidebarMetrics.corner + 2, style: .continuous)
+        return HStack(spacing: 6) {
+            Button(action: openConnection) {
+                HStack(spacing: 9) {
+                    Image(systemName: library.connection == nil ? "externaldrive.badge.plus" : "externaldrive.fill")
+                        .font(.system(size: 14))
+                        .foregroundStyle(palette.accent)
+                        .frame(width: 28, height: 28)
+                        .background(palette.accentSoft, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(library.connection == nil ? "Biblioteca" : (host ?? "Homelab"))
+                            .font(.system(size: 12, weight: .semibold))
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        HStack(spacing: 5) {
+                            Circle().fill(dot).frame(width: 6, height: 6).accessibilityHidden(true)
+                            Text(state).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "gearshape").font(.system(size: 11)).foregroundStyle(.tertiary)
+                .contentShape(Rectangle())
             }
-            .padding(9)
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: SidebarMetrics.corner + 2, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: SidebarMetrics.corner + 2, style: .continuous))
+            .buttonStyle(.plain)
+            .help(fullHost.map { "Abrir ajustes de conexão (\($0))" } ?? "Abrir os ajustes de conexão")
+            .accessibilityLabel(library.connection == nil ? "Conectar biblioteca" : "Biblioteca \(host ?? "")")
+            .accessibilityValue(state)
+
+            if library.connection != nil && !library.isOnline {
+                Button {
+                    Task { await library.reconnectIfNeeded(silent: false) }
+                } label: {
+                    Group {
+                        if reconnecting {
+                            ProgressView().controlSize(.mini)
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(palette.accent)
+                        }
+                    }
+                    .frame(width: 24, height: 24)
+                    .background(palette.accentSoft, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(reconnecting)
+                .help("Reconectar à biblioteca agora")
+                .accessibilityLabel("Reconectar à biblioteca")
+            } else {
+                Button(action: openConnection) {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.tertiary)
+                        .frame(width: 20, height: 20)
+                }
+                .buttonStyle(.plain)
+                .help("Abrir os ajustes de conexão")
+                .accessibilityHidden(true)
+            }
         }
-        .buttonStyle(.plain)
+        .padding(9)
+        .background(.quaternary.opacity(0.5), in: cardShape)
         .padding(.horizontal, SidebarMetrics.inset).padding(.bottom, 12).padding(.top, 8)
-        .help("Abrir os ajustes de conexão")
-        .accessibilityLabel(library.connection == nil ? "Conectar biblioteca" : "Biblioteca \(host ?? "")")
-        .accessibilityValue(state)
     }
 }
 

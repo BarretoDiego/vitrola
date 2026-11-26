@@ -3,6 +3,22 @@ import AVFoundation
 import MediaToolbox
 import os
 
+public struct SpectrumSnapshot: Sendable {
+    public let bands: SIMD32<Float>
+    /// Energia normalizada de graves (40–150 Hz, bandas 0..<6).
+    public let bassEnergy: Float
+    /// Energia normalizada de médios (150–2000 Hz, bandas 6..<20).
+    public let midEnergy: Float
+
+    public static let zero = SpectrumSnapshot(bands: .zero, bassEnergy: 0, midEnergy: 0)
+
+    public init(bands: SIMD32<Float>, bassEnergy: Float, midEnergy: Float) {
+        self.bands = bands
+        self.bassEnergy = bassEnergy
+        self.midEnergy = midEnergy
+    }
+}
+
 /// Reads decoded samples before any player volume adjustment and leaves playback PCM untouched.
 public final class PlaybackSpectrum: @unchecked Sendable {
     public static let bandCount = 32
@@ -12,6 +28,8 @@ public final class PlaybackSpectrum: @unchecked Sendable {
     private struct Frame {
         var previous = SIMD32<Float>(repeating: 0)
         var bands = SIMD32<Float>(repeating: 0)
+        var bassEnergy: Float = 0
+        var midEnergy: Float = 0
         var timestamp: UInt64 = 0
     }
 
@@ -54,18 +72,46 @@ public final class PlaybackSpectrum: @unchecked Sendable {
 
     /// Returning a value copy keeps the display independent of the audio thread.
     public func levels() -> SIMD32<Float> {
+        snapshot().bands
+    }
+
+    public func bassEnergy() -> Float {
+        snapshot().bassEnergy
+    }
+
+    public func midEnergy() -> Float {
+        snapshot().midEnergy
+    }
+
+    public func snapshot() -> SpectrumSnapshot {
         let latest = frame.withLock { $0 }
         let age = DispatchTime.now().uptimeNanoseconds &- latest.timestamp
         guard age < 260_000_000 else { return .zero }
         let blend = min(1, Float(age) / 42_000_000)
-        return latest.previous + (latest.bands - latest.previous) * blend
+        let bands = latest.previous + (latest.bands - latest.previous) * blend
+        return SpectrumSnapshot(bands: bands, bassEnergy: latest.bassEnergy, midEnergy: latest.midEnergy)
     }
 
     @MainActor
-    public func makeMix(for track: AVAssetTrack) -> AVAudioMix? {
+    public func makeMix(for track: AVAssetTrack, linearVolume: Float = 1.0) -> AVAudioMix? {
         guard let tap = makeTap() else { return nil }
         let parameters = AVMutableAudioMixInputParameters(track: track)
         parameters.audioTapProcessor = tap
+        let clamped = max(0, min(1, linearVolume))
+        if clamped < 0.9999 {
+            parameters.setVolume(clamped, at: .zero)
+        }
+        let mix = AVMutableAudioMix()
+        mix.inputParameters = [parameters]
+        return mix
+    }
+
+    @MainActor
+    public static func makeVolumeMix(for track: AVAssetTrack, linearVolume: Float) -> AVAudioMix? {
+        let clamped = max(0, min(1, linearVolume))
+        guard clamped < 0.9999 else { return nil }
+        let parameters = AVMutableAudioMixInputParameters(track: track)
+        parameters.setVolume(clamped, at: .zero)
         let mix = AVMutableAudioMix()
         mix.inputParameters = [parameters]
         return mix
@@ -218,6 +264,12 @@ public final class PlaybackSpectrum: @unchecked Sendable {
                 let rate: Float = bands[index] > previous.bands[index] ? 0.64 : 0.28
                 previous.bands[index] += (bands[index] - previous.bands[index]) * rate
             }
+            var bassSum: Float = 0
+            for index in 0..<6 { bassSum += previous.bands[index] }
+            var midSum: Float = 0
+            for index in 6..<20 { midSum += previous.bands[index] }
+            previous.bassEnergy = max(0, min(1, bassSum / 6.0))
+            previous.midEnergy = max(0, min(1, midSum / 14.0))
             previous.timestamp = timestamp
         }
     }

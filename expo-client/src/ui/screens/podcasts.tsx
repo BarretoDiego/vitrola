@@ -7,6 +7,7 @@ import { useMediaLibrary, type MediaTrack } from '../../media';
 import { useNav, type Route } from '../../nav';
 import { useActions } from '../actions';
 import { Cover, ErrorMessage, Header, Message, RowSkeletons, TrackCover, TrackRow, minTarget, pagePadding } from '../components';
+import { CoverFlow, CoverFlowEmpty, useCoverFlowMode } from '../cover-flow';
 import { Artwork, Icon, IconButton, usePalette } from '../primitives';
 import { formatTime } from '../primitives';
 
@@ -81,6 +82,19 @@ export function PodcastsSection() {
   const theme = usePalette();
   const nav = useNav();
   const podcasts = usePodcasts();
+  const flow = useCoverFlowMode();
+  if (flow.enabled) {
+    if (!podcasts.shows.length) return <CoverFlowEmpty title="Nenhum podcast" loading={podcasts.loading} error={podcasts.error} retry={podcasts.refresh} />;
+    return <CoverFlow items={podcasts.shows.map(show => ({
+      id: show.id,
+      title: show.title,
+      subtitle: count(show.episodes.length),
+      coverArt: show.coverArt,
+      artworkUri: show.coverUri,
+      icon: 'podcast',
+      open: () => nav.push({ name: 'podcast', id: show.id, title: show.title }),
+    }))} />;
+  }
   return (
     <FlatList data={podcasts.shows} keyExtractor={show => show.id}
       refreshControl={<RefreshControl refreshing={false} onRefresh={podcasts.refresh} tintColor={theme.accent} />}

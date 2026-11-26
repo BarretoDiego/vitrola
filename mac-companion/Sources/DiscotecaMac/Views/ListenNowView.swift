@@ -103,7 +103,7 @@ struct ListenNowView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(palette.border).allowsHitTesting(false))
         .padding(.horizontal, 24)
-        .padding(.top, 8)
+        .padding(.top, 16)
         .accessibilityHidden(true)
     }
 }

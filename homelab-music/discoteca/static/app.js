@@ -1,11 +1,47 @@
 const STATUS_LABELS = {
-  a_baixar: "A baixar",
+  a_baixar: "Falta baixar",
   baixando: "Baixando",
-  salvo: "Salvo",
+  salvo: "No servidor",
   ouvindo: "Ouvindo",
   completo: "Completo",
 };
 const SAVED_STATUSES = ["salvo", "ouvindo", "completo"];
+
+/* Preferencias leves do catalogo (filtro de situacao e "faltando primeiro"). Falha em silencio sem storage. */
+const STATUS_CHIP_KEY = "discoteca_status_chip";
+const MISSING_FIRST_KEY = "discoteca_missing_first";
+const STATUS_CHIPS = [
+  { value: "a_baixar", label: "Faltando", tone: "missing" },
+  { value: "baixando", label: "Baixando", tone: "downloading" },
+  { value: "salvo", label: "No servidor", tone: "saved" },
+  { value: "all", label: "Todos", tone: "all" },
+];
+const REMEMBER_PRESETS = ["selected"];
+
+function readPref(key, fallback) {
+  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+}
+
+function writePref(key, value) {
+  try { localStorage.setItem(key, value); } catch {}
+}
+
+function rememberedStatusChip() {
+  const value = readPref(STATUS_CHIP_KEY, "a_baixar");
+  return STATUS_CHIPS.some((chip) => chip.value === value) ? value : "a_baixar";
+}
+
+function missingFirstPreferred() {
+  return readPref(MISSING_FIRST_KEY, "1") !== "0";
+}
+
+/* Icones dos selos: sempre acompanham texto, a cor nunca e o unico sinal. */
+const STATUS_ICONS = {
+  missing: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8 2.5v7m0 0L5 6.8M8 9.5l3-2.7M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  downloading: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.8v2.6h-2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  saved: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M3.2 8.4l3 3 6.6-6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  suggestion: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M8 2.6l1.5 3.2 3.5.4-2.6 2.4.7 3.5L8 10.3l-3.1 1.8.7-3.5L3 6.2l3.5-.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+};
 
 const SPOTLIGHT_IDS = [
   "pilar-racionais",
@@ -71,6 +107,7 @@ const state = {
   statusFilter: "all",
   collectionFilter: "all",
   axisFilter: "all",
+  onlyMissingAlbums: true,
   search: "",
   sort: "order",
   spotlightIdx: 0,
@@ -126,6 +163,9 @@ let drawerTrigger = null;
 const HISTORY_KEY = "discoteca_playback_history";
 let playbackHistory = readPlaybackHistory();
 let currentPlayback = null;
+let lastPositionPush = 0;
+const playQueue = { list: [], index: -1 };
+const prefetchedTracks = new Set();
 let updateInstall;
 let playerView = null;
 let lastPlaybackWrite = 0;
@@ -133,7 +173,7 @@ let vinylPlaying = false;
 let vinylArtwork = null;
 let restoringWorkspace = false;
 audioEl.volume = deckVolume;
-catalogFilters.open = !matchMedia("(max-width: 700px)").matches;
+catalogFilters.open = false; /* a barra de situacao vem primeiro; estilos ficam sob "Filtros" */
 
 function enterSurface(element, kind) {
   if (!element || reduceMotion.matches || document.hidden) return;
@@ -270,6 +310,33 @@ function applyTheme(theme) {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", active);
   });
+}
+
+function initQuality() {
+  const buttons = document.querySelectorAll("#quality-mode [data-quality]");
+  const status = document.getElementById("quality-status");
+  function update() {
+    const selected = readQuality();
+    for (const button of buttons) {
+      const active = button.dataset.quality === selected;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active);
+    }
+    if (status) {
+      status.hidden = false;
+      status.textContent = wantsEconomy()
+        ? "Próximas faixas: Opus 192 kbps (economiza dados)."
+        : "Próximas faixas: original sem perdas (FLAC).";
+    }
+  }
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      try { localStorage.setItem(QUALITY_KEY, button.dataset.quality); } catch {}
+      update();
+    });
+  }
+  navigator.connection?.addEventListener?.("change", update);
+  update();
 }
 
 function initWaveforms() {
@@ -414,9 +481,15 @@ function readWaveformLevels() {
   return levels;
 }
 
+/* Streams transcodificados (Opus) nao informam a duracao ao navegador: usa a duracao conhecida da faixa. */
+function deckDuration() {
+  if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) return audioEl.duration;
+  return currentPlayback?.knownDuration > 0 ? currentPlayback.knownDuration : 0;
+}
+
 function seekWaveform(time) {
   if (seekEl.disabled || !Number.isFinite(time)) return;
-  audioEl.currentTime = Math.max(0, Math.min(audioEl.duration, time));
+  audioEl.currentTime = Math.max(0, Math.min(deckDuration(), time));
   updateDeckProgress();
 }
 
@@ -519,18 +592,227 @@ function parseAlbumEntry(raw, fallbackYear) {
 
 function getItemAlbums(it) {
   const list = it.highlights && it.highlights.length ? it.highlights : [it.title];
+  const localAlbums = it.localFiles?.albums || {};
   return list.map((raw) => {
     const parsed = parseAlbumEntry(raw, it.year);
     const key = parsed.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "album";
     const savedSt = (it.albumStates && it.albumStates[key]) || {};
+    const localAlb = localAlbums[raw] || null;
     const selected = savedSt.selected !== undefined ? savedSt.selected : !!it.selected;
-    const status = savedSt.status || (list.length > 1 && SAVED_STATUSES.includes(it.status) ? "a_baixar" : it.status);
-    return { ...parsed, key, selected, status, downloadSize: it.albumSizes?.[raw] };
+    let status;
+    if (savedSt.status) {
+      status = localAlb?.present && (savedSt.status === "a_baixar" || savedSt.status === "baixando") ? "salvo" : savedSt.status;
+    } else if (localAlb?.present) {
+      status = "salvo";
+    } else if (localAlb?.pending) {
+      status = "baixando";
+    } else if (list.length === 1) {
+      status = it.status || "a_baixar";
+    } else {
+      status = it.status === "completo" ? "completo" : "a_baixar";
+    }
+    return {
+      ...parsed,
+      key,
+      selected,
+      status,
+      localPresent: Boolean(localAlb?.present),
+      localPending: Boolean(localAlb?.pending),
+      navidromeUrl: localAlb?.navidromeUrl || null,
+      songCount: localAlb?.songCount || 0,
+      folder: localAlb?.folder || null,
+      pendingSource: localAlb?.pendingSource || null,
+      pendingName: localAlb?.pendingName || null,
+      downloadSize: it.albumSizes?.[raw],
+    };
+  });
+}
+
+function isAlbumSaved(alb) {
+  return SAVED_STATUSES.includes(alb.status);
+}
+
+function getItemProgress(it) {
+  const albums = getItemAlbums(it);
+  const total = albums.length;
+  let saved = 0;
+  let downloading = 0;
+  let toDownload = 0;
+  let selectedTotal = 0;
+  let selectedSaved = 0;
+  let selectedMissing = 0;
+  let missingBytes = 0;
+  let missingSized = 0;
+  for (const alb of albums) {
+    const albSaved = isAlbumSaved(alb);
+    if (albSaved) saved++;
+    else if (alb.status === "baixando") downloading++;
+    else toDownload++;
+    if (alb.selected) {
+      selectedTotal++;
+      if (albSaved) selectedSaved++;
+      else selectedMissing++;
+    }
+    if (!albSaved && Number.isFinite(alb.downloadSize?.sizeBytes) && alb.downloadSize.sizeBytes > 0) {
+      missingBytes += alb.downloadSize.sizeBytes;
+      missingSized++;
+    }
+  }
+  const remaining = total - saved;
+  const estGb = Number(it.estGb) || 0;
+  const missingGb = missingSized === remaining && missingBytes > 0
+    ? missingBytes / 1e9
+    : total > 0 ? estGb * (remaining / total) : 0;
+  return {
+    albums,
+    total,
+    saved,
+    downloading,
+    toDownload,
+    remaining,
+    selectedTotal,
+    selectedSaved,
+    selectedMissing,
+    missingGb,
+    pct: total > 0 ? Math.round((saved / total) * 100) : 0,
+    isPartial: saved > 0 && remaining > 0,
+    isComplete: total > 0 && remaining === 0,
+    inbox: it.localFiles?.serverPending?.length || 0,
+    hasDownloading: downloading > 0 || Boolean(it.localFiles?.serverPending?.length),
+  };
+}
+
+/* GB que ainda falta de um album: tamanho real quando ha, senao a fatia da estimativa do artista. */
+function albumGb(it, prog, alb) {
+  const bytes = alb.downloadSize?.sizeBytes;
+  if (Number.isFinite(bytes) && bytes > 0) return bytes / 1e9;
+  return prog.total > 0 ? (Number(it.estGb) || 0) / prog.total : 0;
+}
+
+function albumInScope(alb) {
+  if (state.selectionFilter === "selected") return alb.selected;
+  if (state.selectionFilter === "unselected") return !alb.selected;
+  return true;
+}
+
+function albumMatchesStatus(alb, status) {
+  if (status === "a_baixar") return !isAlbumSaved(alb);
+  if (status === "baixando") return alb.status === "baixando";
+  if (status === "salvo") return isAlbumSaved(alb);
+  return true;
+}
+
+/* Resumo do recorte atual (Na lista / Sugestoes / Todos) em albuns: alimenta a barra de situacao. */
+function getScopeStats() {
+  const stats = { total: 0, saved: 0, missing: 0, downloading: 0, missingGb: 0, artists: 0 };
+  for (const it of state.items) {
+    const prog = getItemProgress(it);
+    let albumsDownloading = 0;
+    let hasMissing = false;
+    let inScope = false;
+    for (const alb of prog.albums) {
+      if (!albumInScope(alb)) continue;
+      inScope = true;
+      stats.total++;
+      if (isAlbumSaved(alb)) { stats.saved++; continue; }
+      stats.missing++;
+      hasMissing = true;
+      stats.missingGb += albumGb(it, prog, alb);
+      if (alb.status === "baixando") albumsDownloading++;
+    }
+    if (hasMissing) stats.artists++;
+    if (inScope && hasMissing) stats.downloading += Math.max(albumsDownloading, prog.inbox);
+  }
+  return stats;
+}
+
+function getCollectionProgress() {
+  let selTotal = 0;
+  let selSaved = 0;
+  let selDownloading = 0;
+  let selMissing = 0;
+  let selMissingGb = 0;
+  let partialItems = 0;
+  let missingItems = 0;
+  let downloadingItems = 0;
+  let allMissing = 0;
+  for (const it of state.items) {
+    const prog = getItemProgress(it);
+    allMissing += prog.remaining;
+    if (prog.isPartial) partialItems++;
+    if (prog.hasDownloading && prog.remaining > 0) downloadingItems++;
+    if (prog.selectedMissing > 0) missingItems++;
+    for (const alb of prog.albums) {
+      if (!alb.selected) continue;
+      selTotal++;
+      if (isAlbumSaved(alb)) selSaved++;
+      else if (alb.status === "baixando") {
+        selDownloading++;
+        selMissing++;
+      } else {
+        selMissing++;
+      }
+    }
+    for (const alb of prog.albums) {
+      if (alb.selected && !isAlbumSaved(alb)) selMissingGb += albumGb(it, prog, alb);
+    }
+  }
+  const pct = selTotal > 0 ? Math.round((selSaved / selTotal) * 100) : 0;
+  return {
+    selTotal,
+    selSaved,
+    selDownloading,
+    selMissing,
+    selToDownload: Math.max(0, selMissing - selDownloading),
+    selMissingGb,
+    partialItems,
+    missingItems,
+    downloadingItems,
+    allMissing,
+    pct,
+  };
+}
+
+function isMissingFocusMode() {
+  return state.preset === "missing" || state.statusFilter === "a_baixar" || state.statusFilter === "parcial" || state.statusFilter === "baixando";
+}
+
+function itemMatchesStatus(it, statusFilter) {
+  if (statusFilter === "all") return true;
+  const prog = getItemProgress(it);
+  if (statusFilter === "parcial") return prog.isPartial;
+  if (statusFilter === "baixando") return prog.hasDownloading && prog.albums.some((alb) => albumInScope(alb) && !isAlbumSaved(alb));
+  if (statusFilter === "a_baixar" || statusFilter === "salvo") {
+    return prog.albums.some((alb) => albumInScope(alb) && albumMatchesStatus(alb, statusFilter));
+  }
+  return it.status === statusFilter;
+}
+
+function visibleAlbumsForItem(it) {
+  const prog = getItemProgress(it);
+  const status = state.statusFilter;
+  const onlyMissing = (status === "parcial" || (state.preset === "missing" && status === "all")) && state.onlyMissingAlbums;
+  return prog.albums.filter((alb) => {
+    if (!albumInScope(alb)) return false;
+    // Download sem album identificado (so o lote na inbox): mostra o que ainda falta do artista.
+    if (status === "baixando") return alb.status === "baixando" || (prog.downloading === 0 && !isAlbumSaved(alb));
+    if (status === "a_baixar" || status === "salvo") return albumMatchesStatus(alb, status);
+    return !onlyMissing || !isAlbumSaved(alb);
   });
 }
 
 function albumCoverUrl(artist, rawAlbum) {
   return `/api/album-cover?artist=${encodeURIComponent(artist)}&album=${encodeURIComponent(rawAlbum)}&v=2`;
+}
+
+/* Capas originais tem 1000 px (~190 KB). Listas pedem miniaturas (w=192/384/640) gerada no servidor. */
+function thumb(url, width) {
+  if (!url || /^(?:data:|blob:|https?:)/i.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}w=${width}`;
+}
+
+function albumThumb(artist, rawAlbum, width = 384) {
+  return thumb(albumCoverUrl(artist, rawAlbum), width);
 }
 
 const sceneKey = "discoteca_scenery";
@@ -557,24 +839,47 @@ window.addEventListener("storage", event => {
 });
 
 /* Data Loaders */
-async function fetchCatalog() {
+/* O service worker responde /api/catalog na hora com a copia salva e revalida em segundo plano.
+   `fresh` pula essa copia (ex.: depois de "Conferir arquivos"). */
+const CATALOG_CACHE = "discoteca-data-v1";
+
+function invalidateCatalogCache() {
+  try { caches?.open(CATALOG_CACHE).then(cache => cache.delete("/api/catalog")).catch(() => {}); } catch {}
+}
+
+async function fetchCatalog({ fresh = false, quiet = false } = {}) {
   const request = new AbortController();
-  const timeout = setTimeout(() => request.abort(), 8000);
+  const timeout = setTimeout(() => request.abort(), 15000);
   let res;
   try {
-    res = await fetch("/api/catalog", {signal: request.signal});
+    res = await fetch("/api/catalog", { signal: request.signal, cache: fresh ? "no-cache" : "default" });
   } finally {
     clearTimeout(timeout);
   }
   if (!res.ok) throw new Error("Não foi possível carregar a discoteca.");
+  const etag = res.headers.get("ETag");
+  if (quiet && etag && etag === state.catalogEtag) return;
   const data = await res.json();
+  state.catalogEtag = etag;
   state.data = data;
   state.items = data.items || [];
   if (!state.focusedItemId && state.items.length) {
     state.focusedItemId = getSpotlightItems()[0].id;
   }
-  renderAll();
+  renderAll({ keep: true });
 }
+
+let catalogRefreshTimer = 0;
+function refreshCatalogQuietly() {
+  clearTimeout(catalogRefreshTimer);
+  catalogRefreshTimer = setTimeout(() => {
+    if (restoringWorkspace || !state.data) return;
+    fetchCatalog({ quiet: true }).catch(() => {});
+  }, 150);
+}
+navigator.serviceWorker?.addEventListener("message", (event) => {
+  if (event.data?.type === "catalog-updated") refreshCatalogQuietly();
+});
 
 async function loadCatalog() {
   const notice = document.getElementById("catalog-error");
@@ -661,17 +966,73 @@ async function loadPodcasts() {
   }
 }
 
+/* Download pedido para um álbum (POST /api/direct com itemId + albumKey): o job informa
+   receivedBytes, totalBytes e progress (0..1, ou null quando o servidor remoto não diz o tamanho). */
+function albumJob(itemId, albumKey) {
+  return (state.data?.jobs || []).find((job) => job.itemId === itemId && job.albumKey === albumKey && job.status === "running") || null;
+}
+
+function downloadLabel(job) {
+  if (!job) return "Baixando";
+  if (typeof job.progress === "number") return `Baixando ${Math.floor(job.progress * 100)}%`;
+  return job.receivedBytes ? `Baixando · ${sizeNumber.format(job.receivedBytes / 1048576)} MB` : "Baixando";
+}
+
+/* Atualiza só os selos de progresso já desenhados, sem redesenhar o catálogo a cada consulta. */
+function paintAlbumProgress() {
+  for (const el of document.querySelectorAll("[data-dl]")) {
+    const [itemId, albumKey] = el.dataset.dl.split("::");
+    const job = albumJob(itemId, albumKey);
+    const label = el.querySelector("[data-dl-label]");
+    if (label) label.textContent = downloadLabel(job);
+    const bar = el.querySelector("[data-dl-bar]");
+    if (bar) {
+      const known = typeof job?.progress === "number";
+      bar.hidden = !known;
+      if (known) bar.style.setProperty("--dl", `${Math.round(job.progress * 100)}%`);
+    }
+  }
+}
+
+let lastJobsSnapshot = "";
+let lastAlbumJobs = "";
 async function refreshJobs() {
   try {
     const res = await fetch("/api/jobs");
     const data = await res.json();
     if (state.data) {
+      const snapshot = JSON.stringify([data.jobs, data.importLog]);
       state.data.jobs = data.jobs || [];
       state.data.importLog = data.importLog || "";
-      renderJobs();
+      if (snapshot !== lastJobsSnapshot) {
+        lastJobsSnapshot = snapshot;
+        renderJobs();
+        paintAlbumProgress();
+        // Quando um pedido de álbum termina ou falha, o estado do álbum mudou no servidor.
+        const albumJobs = JSON.stringify(state.data.jobs.filter((job) => job.albumKey).map((job) => [job.id, job.status]));
+        if (albumJobs !== lastAlbumJobs) {
+          const settled = lastAlbumJobs !== "";
+          lastAlbumJobs = albumJobs;
+          if (settled) refreshCatalogQuietly();
+        }
+      }
     }
   } catch {}
 }
+
+/* Sem tarefas em andamento a consulta e rara; com a aba oculta, nenhuma. */
+let jobsTimer = 0;
+function scheduleJobs() {
+  clearTimeout(jobsTimer);
+  const active = state.data?.jobs?.some(job => job.status === "running");
+  jobsTimer = setTimeout(async () => {
+    if (!document.hidden) await refreshJobs();
+    scheduleJobs();
+  }, active ? 4000 : 20000);
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) { refreshJobs(); scheduleJobs(); }
+});
 
 function startStorageUpdates() {
   const meter = document.getElementById("disk-meter");
@@ -723,7 +1084,7 @@ function startStorageUpdates() {
 
   document.addEventListener("visibilitychange", refresh);
   window.addEventListener("online", refresh);
-  setInterval(refresh, 10000);
+  setInterval(refresh, 30000);
   refresh();
 }
 
@@ -734,11 +1095,16 @@ function normalizeCatalogSearch(text) {
 function getFilteredItems() {
   const q = normalizeCatalogSearch(state.search.trim());
   let list = state.items.filter((it) => {
-    if (state.selectionFilter === "selected" && !it.selected) return false;
+    const prog = getItemProgress(it);
+    if (state.selectionFilter === "selected" && !it.selected && prog.selectedTotal === 0) return false;
     if (state.selectionFilter === "unselected" && it.selected) return false;
-    if (state.preset === "saved" && !isSavedItem(it)) return false;
+    if (state.preset === "missing") {
+      if (state.selectionFilter === "selected" && prog.selectedMissing === 0) return false;
+      if (state.selectionFilter !== "selected" && prog.remaining === 0) return false;
+    }
+    if (state.preset === "saved" && prog.saved === 0 && !isSavedItem(it)) return false;
     if (state.preset === "discographies" && !isDiscography(it)) return false;
-    if (state.statusFilter !== "all" && it.status !== state.statusFilter) return false;
+    if (!itemMatchesStatus(it, state.statusFilter)) return false;
     if (state.collectionFilter !== "all" && it.collection !== state.collectionFilter) return false;
     if (state.axisFilter !== "all" && it.axis !== state.axisFilter) return false;
     if (q) {
@@ -749,28 +1115,57 @@ function getFilteredItems() {
   });
 
   if (state.sort === "artist") list = [...list].sort((a, b) => a.artist.localeCompare(b.artist, "pt-BR"));
-  else if (state.sort === "status") {
-    const rank = { completo: 0, ouvindo: 1, salvo: 2, baixando: 3, a_baixar: 4 };
-    list = [...list].sort((a, b) => (rank[a.status] ?? 9) - (rank[b.status] ?? 9));
+  else if (state.sort === "missing") {
+    list = [...list].sort((a, b) => {
+      const pa = getItemProgress(a);
+      const pb = getItemProgress(b);
+      if (pb.remaining !== pa.remaining) return pb.remaining - pa.remaining;
+      return a.artist.localeCompare(b.artist, "pt-BR");
+    });
+  } else if (state.sort === "almost") {
+    list = [...list].sort((a, b) => {
+      const pa = getItemProgress(a);
+      const pb = getItemProgress(b);
+      const ra = pa.isPartial ? 0 : pa.remaining > 0 ? 1 : 2;
+      const rb = pb.isPartial ? 0 : pb.remaining > 0 ? 1 : 2;
+      if (ra !== rb) return ra - rb;
+      if (pa.remaining !== pb.remaining) return pa.remaining - pb.remaining;
+      return pb.pct - pa.pct;
+    });
+  } else if (state.sort === "status") {
+    list = [...list].sort((a, b) => {
+      const pa = getItemProgress(a);
+      const pb = getItemProgress(b);
+      if (pb.pct !== pa.pct) return pb.pct - pa.pct;
+      return pb.saved - pa.saved;
+    });
   } else if (state.sort === "size") list = [...list].sort((a, b) => (b.estGb || 0) - (a.estGb || 0));
   return list;
+}
+
+/* Situacao padrao ao abrir uma lista: "Faltando" em Minha lista/Catalogo (ou a ultima escolha do dono). */
+function defaultStatusFilter(preset) {
+  if (preset === "missing") return "a_baixar";
+  return REMEMBER_PRESETS.includes(preset) ? rememberedStatusChip() : "all";
 }
 
 function catalogFilterDefaults(preset) {
   return {
     axisFilter: "all",
-    statusFilter: "all",
+    statusFilter: defaultStatusFilter(preset),
     collectionFilter: "all",
-    selectionFilter: preset === "selected" ? "selected" : "all",
+    selectionFilter: preset === "selected" || preset === "missing" ? "selected" : "all",
   };
 }
 
+/* A situacao fica nos chips da barra de status; so estilo, colecao e recorte contam como filtro da biblioteca. */
 function activeCatalogFilters() {
-  return Object.entries(catalogFilterDefaults(state.preset)).filter(([key, value]) => state[key] !== value).length;
+  const { statusFilter, ...defaults } = catalogFilterDefaults(state.preset);
+  return Object.entries(defaults).filter(([key, value]) => state[key] !== value).length;
 }
 
 function resetCatalogFilters(clearSearch = false) {
-  Object.assign(state, catalogFilterDefaults(state.preset));
+  Object.assign(state, catalogFilterDefaults(state.preset), { statusFilter: state.preset === "missing" ? "a_baixar" : "all" });
   if (clearSearch) searchInput.value = state.search = "";
   renderRail();
   renderCatalog();
@@ -800,11 +1195,16 @@ function renderRail() {
     })
     .join("");
 
-  const statuses = ["all", "a_baixar", "baixando", "salvo", "ouvindo", "completo"];
-  document.getElementById("filter-status").innerHTML = statuses
-    .map((st) => {
-      const count = st === "all" ? items.length : items.filter((i) => i.status === st).length;
-      const lbl = st === "all" ? "Todos os status" : STATUS_LABELS[st];
+  const statusOptions = [
+    ["all", "Todos os status"],
+    ["a_baixar", "Faltando baixar"],
+    ["parcial", "Parciais (incompletos)"],
+    ["baixando", "Baixando / Inbox"],
+    ["salvo", "No servidor"],
+  ];
+  document.getElementById("filter-status").innerHTML = statusOptions
+    .map(([st, lbl]) => {
+      const count = st === "all" ? items.length : items.filter((i) => itemMatchesStatus(i, st)).length;
       return `<button class="rail-btn ${state.statusFilter === st ? "active" : ""}" aria-pressed="${state.statusFilter === st}" onclick="setFilter('statusFilter', '${st}')"><span>${lbl}</span><span class="rc">${count}</span></button>`;
     })
     .join("");
@@ -832,7 +1232,8 @@ function renderSpotlight() {
   const it = list[state.spotlightIdx];
   const album = it.highlights?.length ? getItemAlbums(it)[0] : null;
   const title = album?.name || it.artist;
-  const art = album ? albumCoverUrl(it.artist, album.raw) : it.coverUrl;
+  const artOriginal = album ? albumCoverUrl(it.artist, album.raw) : it.coverUrl;
+  const art = thumb(artOriginal, 640);
 
   document.getElementById("spot-badge").textContent = album ? "Álbum em destaque" : it.axis;
   document.getElementById("spot-title").textContent = title;
@@ -841,7 +1242,7 @@ function renderSpotlight() {
     : `${it.year} · ${it.albumsCount} álbuns na curadoria`;
   document.getElementById("spot-desc").textContent = it.description;
   document.getElementById("spot-cover").innerHTML = coverMarkup(art, title);
-  document.getElementById("spot-bg").style.backgroundImage = art ? `url(${JSON.stringify(art)})` : "none";
+  document.getElementById("spot-bg").style.backgroundImage = art ? `url(${JSON.stringify(thumb(artOriginal, 192))})` : "none";
 
   const play = document.getElementById("spot-play");
   const focus = document.getElementById("spot-focus");
@@ -914,12 +1315,13 @@ function catalogArtists(items) {
 
 function renderHomeMetrics() {
   const items = state.items;
+  const prog = getCollectionProgress();
   const albumCount = items.reduce((count, item) => count + getItemAlbums(item).length, 0);
   const metrics = [
-    ["♫", "lavender", "Discografias", items.filter(isDiscography).length, "openCatalog('discog')"],
-    ["◎", "peach", "Álbuns", albumCount, "openCatalog('grid')"],
-    ["♙", "sky", "Artistas", catalogArtists(items).length, "openCatalog('list')"],
+    ["◔", "peach", "Faltam baixar", prog.selMissing, "openCollection('missing')"],
     ["♡", "periwinkle", "Minha Lista", items.filter(item => item.selected).length, "openCollection('selected')"],
+    ["♫", "lavender", "Discografias", items.filter(isDiscography).length, "openCatalog('discog')"],
+    ["◎", "sky", "Álbuns", albumCount, "openCatalog('grid')"],
     ["♬", "lavender", "Podcasts", state.podcasts.length, "openCollection('podcasts')"],
     ["◉", "sky", "Rádios", state.radios.length, "openCollection('radios')"],
   ];
@@ -935,24 +1337,27 @@ function renderHomeShelves() {
   const artists = [...picks, ...getSpotlightItems().filter(item => !picks.includes(item))].slice(0, 4);
   document.getElementById("home-artists").innerHTML = artists.map(item => `
     <button class="home-artist" type="button" onclick="focusItem('${item.id}', null)" title="${esc(item.artist)}">
-      <span class="home-tile-art">${coverMarkup(item.coverUrl, item.artist.slice(0, 2))}</span>
+      <span class="home-tile-art">${coverMarkup(thumb(item.coverUrl, 192), item.artist.slice(0, 2))}</span>
       <strong>${esc(item.artist)}</strong>
     </button>`).join("");
   document.getElementById("home-albums").innerHTML = getSpotlightItems().slice(0, 4).map(item => {
     const album = getItemAlbums(item)[0];
     const artist = albumCredit(item, album);
     return `<button class="home-album" type="button" onclick="focusItem('${item.id}', '${album.key}')" aria-label="Detalhes de ${esc(album.name)}, ${esc(artist)}">
-      <span class="home-tile-art">${coverMarkup(albumCoverUrl(item.artist, album.raw), album.name)}</span>
+      <span class="home-tile-art">${coverMarkup(albumThumb(item.artist, album.raw, 192), album.name)}</span>
       <strong>${esc(album.name)}</strong><small>${esc(artist)}</small>
     </button>`;
   }).join("");
 }
 
 function renderHomeShortcuts() {
-  const selected = state.items.filter(item => item.selected).length;
+  const prog = getCollectionProgress();
   const episodes = state.podcasts.reduce((sum, p) => sum + (p.count || 0), 0);
+  const missingNote = prog.selMissing
+    ? `${prog.selMissing} ${prog.selMissing === 1 ? "álbum" : "álbuns"} · ≈ ${sizeNumber.format(prog.selMissingGb)} GB`
+    : "Tudo salvo no homelab";
   const shortcuts = [
-    ["♥", "Minha Lista", `${selected} registros`, "selected"],
+    ["◔", "Faltando baixar", missingNote, "missing"],
     ["♫", "Podcasts", `${episodes} episódios`, "podcasts"],
     ["◉", "Rádios ao vivo", `${state.radios.length} estações`, "radios"],
   ];
@@ -965,53 +1370,106 @@ function renderHomeShortcuts() {
 }
 
 function renderHomeNext() {
-  const selected = state.items.filter(item => item.selected && item.status === "a_baixar" && !isSavedItem(item));
-  const picks = [...HOME_ARTIST_IDS.map(id => selected.find(item => item.id === id)), ...selected].filter(Boolean);
-  const rows = [...new Set(picks)].flatMap(item => {
-    const album = getItemAlbums(item).find(entry => entry.selected && entry.status === "a_baixar");
-    return album ? [{ item, album }] : [];
-  }).slice(0, 2);
-  document.getElementById("home-next").innerHTML = rows.length ? rows.map(({ item, album }) => `
-    <button type="button" class="listening-row" onclick="playAlbumPreview('${item.id}', '${album.key}', ${esc(JSON.stringify(item.artist))}, ${esc(JSON.stringify(album.raw))})" aria-label="Ouvir prévia de ${esc(album.name)}, ${esc(albumCredit(item, album))}">
-      <span class="listening-art">${coverMarkup(albumCoverUrl(item.artist, album.raw), "♪")}</span>
-      <span class="listening-copy"><strong>${esc(album.name)}</strong><small>${esc(albumCredit(item, album))}</small></span>
-      <span class="listening-action" aria-hidden="true">▶</span>
-    </button>`).join("") : '<p class="home-empty">Nenhum álbum pendente na sua lista.</p>';
+  const prog = getCollectionProgress();
+  const allBtn = document.getElementById("home-next-all");
+  if (allBtn) {
+    allBtn.hidden = prog.selMissing === 0;
+    allBtn.innerHTML = `Ver todos (${prog.selMissing}) <span aria-hidden="true">→</span>`;
+  }
+  const withMissing = state.items
+    .map((item) => ({ item, prog: getItemProgress(item) }))
+    .filter(({ prog: p }) => p.selectedMissing > 0)
+    .sort((a, b) => {
+      // Prioritize almost-complete partial discographies first!
+      const ra = a.prog.isPartial ? 0 : 1;
+      const rb = b.prog.isPartial ? 0 : 1;
+      if (ra !== rb) return ra - rb;
+      return a.prog.selectedMissing - b.prog.selectedMissing;
+    });
+  const rows = withMissing.flatMap(({ item, prog: p }) => {
+    const album = p.albums.find(entry => entry.selected && !isAlbumSaved(entry));
+    return album ? [{ item, album, prog: p }] : [];
+  }).slice(0, 3);
+  document.getElementById("home-next").innerHTML = rows.length ? rows.map(({ item, album, prog: p }) => {
+    const note = p.isPartial
+      ? `${albumCredit(item, album)} · falta ${p.selectedMissing} de ${p.total}`
+      : `${albumCredit(item, album)}${album.year ? ` · ${album.year}` : ""}`;
+    return `<button type="button" class="listening-row" onclick="focusItem('${item.id}', '${album.key}')" aria-label="Ver detalhes de ${esc(album.name)}, ${esc(albumCredit(item, album))}">
+      <span class="listening-art">${coverMarkup(albumThumb(item.artist, album.raw, 192), "♪")}</span>
+      <span class="listening-copy"><strong>${esc(album.name)}</strong><small>${esc(note)}</small></span>
+      <span class="status-pill ${album.status === "baixando" ? "is-downloading" : "is-missing"}">${album.status === "baixando" ? "Baixando" : "Falta"}</span>
+    </button>`;
+  }).join("") : '<p class="home-empty">Todos os álbuns da sua lista já estão salvos!</p>';
 }
 
 /* Render Right Stats Card */
 function renderStats() {
   const items = state.items;
   const selected = items.filter((i) => i.selected);
-  const saved = items.filter(isSavedItem);
-  const selAlbums = selected.reduce((a, b) => a + (b.albumsCount || 1), 0);
+  const saved = items.filter((i) => getItemProgress(i).saved > 0 || isSavedItem(i));
+  const prog = getCollectionProgress();
 
   document.getElementById("nav-cnt-discographies").textContent = items.filter(isDiscography).length;
   document.getElementById("nav-cnt-sel").textContent = selected.length;
   document.getElementById("nav-cnt-saved").textContent = saved.length;
+  const navMissing = document.getElementById("nav-cnt-missing");
+  if (navMissing) {
+    navMissing.textContent = prog.selMissing;
+    navMissing.classList.toggle("is-zero", prog.selMissing === 0);
+  }
+  const kpiMissing = document.getElementById("kpi-missing");
+  if (kpiMissing) kpiMissing.textContent = `${prog.selMissing}`;
   document.getElementById("kpi-selected").textContent = `${selected.length}`;
-  document.getElementById("kpi-albums").textContent = selAlbums ? `Cerca de ${selAlbums} ${selAlbums === 1 ? "álbum" : "álbuns"} na lista` : "";
   document.getElementById("kpi-saved").textContent = `${saved.length}`;
+  document.getElementById("kpi-albums").textContent = prog.selMissing
+    ? `Faltam ≈ ${sizeNumber.format(prog.selMissingGb)} GB em ${prog.missingItems} ${prog.missingItems === 1 ? "artista" : "artistas"}`
+    : prog.selTotal ? `Todos os ${prog.selTotal} álbuns da lista estão salvos` : "";
+
+  const pctEl = document.getElementById("kpi-progress-pct");
+  const savedBar = document.getElementById("kpi-progress-saved");
+  const dlBar = document.getElementById("kpi-progress-downloading");
+  const copyEl = document.getElementById("kpi-progress-copy");
+  if (pctEl && savedBar && dlBar && copyEl) {
+    const savedPct = prog.selTotal ? (prog.selSaved / prog.selTotal) * 100 : 0;
+    const dlPct = prog.selTotal ? (prog.selDownloading / prog.selTotal) * 100 : 0;
+    pctEl.textContent = `${prog.pct}%`;
+    savedBar.style.width = `${savedPct}%`;
+    dlBar.style.width = `${dlPct}%`;
+    copyEl.textContent = prog.selTotal
+      ? `${prog.selSaved} de ${prog.selTotal} álbuns salvos · faltam ${prog.selMissing}`
+      : "Selecione discos para acompanhar o progresso.";
+  }
+
   renderHomeMetrics();
   renderHomeShortcuts();
   renderHomeNext();
+}
+
+/* Estado do album: faltando / baixando / no servidor / sugestao. Selo com icone + texto sobre a capa. */
+const ALBUM_STATE_LABELS = { missing: "Falta baixar", downloading: "Baixando", saved: "No servidor", suggestion: "Sugestão" };
+
+function albumStateKind(alb) {
+  if (isAlbumSaved(alb)) return "saved";
+  if (alb.status === "baixando") return "downloading";
+  return alb.selected ? "missing" : "suggestion";
 }
 
 /* Render Album Tile (Clean Gallery Sleeve) */
 function renderAlbumTile(it, alb, showArtist = false) {
   const composite = `${it.id}::${alb.key}`;
   const isPlaying = state.deckAlbumKey === composite && !audioEl.paused;
-  const isSaved = SAVED_STATUSES.includes(alb.status);
   const isFocused = state.focusedItemId === it.id && state.focusedAlbum?.key === alb.key;
-  const stText = isSaved ? STATUS_LABELS[alb.status] : alb.selected ? "Na lista" : "Sugestão";
-  const stCls = isSaved ? "saved" : alb.selected ? "included" : "";
+  const kind = albumStateKind(alb);
+  const label = ALBUM_STATE_LABELS[kind];
+  const source = kind === "downloading" && alb.pendingSource ? ` title="Baixando · ${esc(alb.pendingSource)}"` : "";
   const size = downloadSize(alb.downloadSize, alb.downloadSize?.trackCount);
 
   return `
-    <div class="album-tile ${isPlaying ? "is-playing" : ""} ${isFocused ? "active-focus" : ""}" data-album-card="${esc(composite)}">
+    <div class="album-tile st-${kind} ${isPlaying ? "is-playing" : ""} ${isFocused ? "active-focus" : ""}" data-album-card="${esc(composite)}">
       <div class="tile-art-stage">
         <div class="tile-cover">
-          <img src="${albumCoverUrl(it.artist, alb.raw)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />
+          <img src="${esc(albumThumb(it.artist, alb.raw, 384))}" alt="" width="154" height="154" loading="lazy" decoding="async" onerror="this.remove()" />
+          <span class="tile-state is-${kind}"${source}${kind === "downloading" ? ` data-dl="${esc(composite)}"` : ""} aria-hidden="true">${STATUS_ICONS[kind]}<span${kind === "downloading" ? " data-dl-label" : ""}>${kind === "downloading" ? esc(downloadLabel(albumJob(it.id, alb.key))) : label}</span></span>
           <div class="tile-fb-artist" aria-hidden="true">${esc(it.artist)}</div>
           <div class="tile-fb-title" aria-hidden="true">${esc(alb.name)}</div>
           <div class="tile-hover-bar">
@@ -1020,17 +1478,257 @@ function renderAlbumTile(it, alb, showArtist = false) {
           </div>
         </div>
       </div>
-      <button class="tile-title tile-focus" onclick="focusItem('${it.id}', '${alb.key}')" aria-label="Detalhes de ${esc(alb.name)}, ${esc(it.artist)}" title="${esc(alb.raw)}">${esc(alb.name)}</button>
+      <button class="tile-title tile-focus" onclick="focusItem('${it.id}', '${alb.key}')" aria-label="Detalhes de ${esc(alb.name)}, ${esc(it.artist)}. ${label}" title="${esc(alb.raw)}">${esc(alb.name)}</button>
       ${showArtist ? `<div class="tile-artist">${esc(it.artist)}</div>` : ""}
       <div class="tile-sub">
-        <span class="status-dot ${stCls}"><i></i>${stText}</span>
         <span>${esc([alb.year, size].filter(Boolean).join(" · "))}</span>
       </div>
     </div>`;
 }
 
 /* Render Main Catalog */
-function renderCatalog() {
+/* Renderizacao incremental: o catalogo tem ~140 secoes / ~460 capas. Montar tudo de uma vez
+   travava o celular; agora entra o primeiro bloco e o resto chega conforme a rolagem. */
+const chunked = { el: null, list: [], renderOne: null, next: 0, size: 12, observer: null, sentinel: null };
+
+function stopChunks() {
+  chunked.observer?.disconnect();
+  chunked.observer = null;
+  chunked.sentinel?.remove();
+  chunked.sentinel = null;
+  chunked.list = [];
+  chunked.next = 0;
+}
+
+function appendChunk(count) {
+  const { el, list, renderOne } = chunked;
+  if (!el || chunked.next >= list.length) return;
+  const end = Math.min(list.length, chunked.next + count);
+  el.insertAdjacentHTML("beforeend", list.slice(chunked.next, end).map(renderOne).join(""));
+  chunked.next = end;
+  if (end >= list.length) stopChunks();
+}
+
+function flushCatalogChunks() {
+  if (chunked.list.length) appendChunk(chunked.list.length);
+}
+
+function renderChunked(el, list, renderOne, { first = 8, size = 10, keep = false } = {}) {
+  const alreadyShown = keep && chunked.el === el ? chunked.next : 0;
+  stopChunks();
+  Object.assign(chunked, { el, list, renderOne, next: 0, size });
+  const initial = Math.min(list.length, Math.max(first, alreadyShown));
+  el.innerHTML = list.slice(0, initial).map(renderOne).join("");
+  chunked.next = initial;
+  if (initial >= list.length) { stopChunks(); return; }
+  if (!("IntersectionObserver" in window)) { flushCatalogChunks(); return; }
+  const sentinel = document.createElement("div");
+  sentinel.className = "chunk-sentinel";
+  sentinel.setAttribute("aria-hidden", "true");
+  el.after(sentinel);
+  chunked.sentinel = sentinel;
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some(entry => entry.isIntersecting) || chunked.observer !== observer) return;
+    appendChunk(chunked.size);
+    if (chunked.observer === observer) {  // ainda ha itens: pede nova checagem (a sentinela pode seguir visivel)
+      observer.unobserve(sentinel);
+      observer.observe(sentinel);
+    }
+  }, { rootMargin: "1600px 0px" });
+  chunked.observer = observer;
+  observer.observe(sentinel);
+}
+
+function renderProgressPill(prog) {
+  if (prog.isComplete) {
+    return `<span class="status-pill is-complete">✓ Completa (${prog.saved}/${prog.total})</span>`;
+  }
+  if (prog.isPartial) {
+    return `<span class="status-pill is-partial">Faltam ${prog.remaining} de ${prog.total}</span>`;
+  }
+  if (prog.hasDownloading) {
+    return `<span class="status-pill is-downloading">↓ Baixando</span>`;
+  }
+  return `<span class="status-pill is-missing">${prog.total === 1 ? "Falta baixar" : `Faltam ${prog.total}`}</span>`;
+}
+
+function stateChip(kind, text) {
+  return `<span class="state-chip is-${kind}">${STATUS_ICONS[kind]}<span>${text}</span></span>`;
+}
+
+/* Progresso do artista dentro do recorte atual: "2 de 6 no servidor", barra, GB que faltam e downloads. */
+function renderArtistProgress(it, prog, { compact = false } = {}) {
+  const scoped = prog.albums.filter(albumInScope);
+  const list = scoped.length ? scoped : prog.albums;
+  const total = list.length;
+  const saved = list.filter(isAlbumSaved).length;
+  const downloading = list.filter((alb) => !isAlbumSaved(alb) && alb.status === "baixando").length;
+  const missing = total - saved;
+  const inbox = prog.inbox && missing > 0 ? Math.max(downloading, prog.inbox) : downloading;
+  const gb = list.reduce((sum, alb) => (isAlbumSaved(alb) ? sum : sum + albumGb(it, prog, alb)), 0);
+  const gbNote = gb >= 0.05 ? ` · ≈ ${sizeNumber.format(gb)} GB` : "";
+  const savedPct = total ? (saved / total) * 100 : 0;
+  const dlPct = total ? (downloading / total) * 100 : 0;
+  const complete = total > 0 && missing === 0;
+  let chips;
+  if (complete) chips = stateChip("saved", total === 1 ? "No servidor" : "Completa");
+  else if (total === 1) chips = stateChip(inbox ? "downloading" : "missing", inbox ? "Baixando" : "Falta baixar");
+  else chips = stateChip("missing", `${missing === 1 ? "Falta 1" : `Faltam ${missing}`}${gbNote}`) + (inbox ? stateChip("downloading", `${inbox} baixando`) : "");
+  const bar = total > 1
+    ? `<span class="progress-track artist-bar" aria-hidden="true"><span class="progress-fill-saved" style="width:${savedPct}%"></span><span class="progress-fill-downloading" style="width:${dlPct}%"></span></span>`
+    : "";
+  const text = total > 1 ? `<strong class="artist-progress-text">${saved} de ${total} no servidor</strong>` : "";
+  return `<span class="artist-progress ${compact ? "is-compact" : ""}">${compact ? "" : text}${bar}<span class="artist-progress-chips">${chips}</span></span>`;
+}
+
+function renderDiscogSection(it) {
+  const prog = getItemProgress(it);
+  const shown = visibleAlbumsForItem(it);
+  const albums = shown.length ? shown : prog.albums;
+  const shownKeys = new Set(albums.map((alb) => alb.key));
+  const hiddenSaved = prog.albums.filter((alb) => isAlbumSaved(alb) && albumInScope(alb) && !shownKeys.has(alb.key)).length;
+  const showAll = state.statusFilter === "parcial" ? "toggleOnlyMissingAlbums(false)" : "setStatusChip('all')";
+  const badge =
+    it.tier === "Pilar"
+      ? `<span class="pill-tag pilar">Discografia pilar</span>`
+      : it.reference?.includes("KL Jay")
+      ? `<span class="pill-tag klj">KL JAY</span>`
+      : "";
+  const sectionState = prog.isComplete ? "is-complete" : prog.remaining > 0 && it.selected ? "has-missing" : "";
+  return `
+          <section class="artist-section ${it.selected ? "" : "unselected"} ${sectionState} ${state.focusedItemId === it.id ? "focused" : ""}" data-item-section="${it.id}">
+            <div class="artist-head">
+              <button class="artist-head-left" onclick="focusItem('${it.id}', null)">
+                <span class="artist-ring">${it.coverUrl ? `<img src="${esc(thumb(it.coverUrl, 192))}" alt="" loading="lazy" decoding="async" />` : esc(it.artist.slice(0, 2).toUpperCase())}</span>
+                <span class="artist-label">
+                  <span class="artist-h-name">${esc(it.artist)} ${badge}</span>
+                  <span class="artist-h-sub">${esc(it.year)} · ${esc(it.axis)}</span>
+                </span>
+              </button>
+              <div class="artist-head-right">
+                ${renderArtistProgress(it, prog)}
+                <button class="check-chip ${it.selected ? "on" : ""}" onclick="toggleSelected('${it.id}', ${!it.selected})">${it.selected ? "✓ Na lista" : "+ Incluir"}</button>
+              </div>
+            </div>
+            <div class="sleeve-grid">
+              ${albums.map((alb) => renderAlbumTile(it, alb)).join("")}
+            </div>
+            ${hiddenSaved > 0 ? `<p class="artist-hidden-note"><span>${hiddenSaved} ${hiddenSaved === 1 ? "álbum já no servidor oculto" : "álbuns já no servidor ocultos"}</span><button type="button" onclick="${showAll}">Mostrar todos os ${prog.total}</button></p>` : ""}
+          </section>`;
+}
+
+function renderListRow(it) {
+  const prog = getItemProgress(it);
+  return `
+      <div class="slist-row ${state.focusedItemId === it.id ? "active-focus" : ""}" data-item-row="${it.id}">
+        <div class="slist-thumb">${it.coverUrl ? `<img src="${esc(thumb(it.coverUrl, 192))}" alt="" loading="lazy" decoding="async" />` : ""}</div>
+        <div style="min-width:0">
+          <button class="tile-title tile-focus" onclick="focusItem('${it.id}', null)">${esc(it.artist)} — ${esc(it.title)}</button>
+          <div class="tile-sub"><span>${esc(it.reference)}</span></div>
+        </div>
+        <div class="tile-sub slist-extra"><span>${esc(it.axis)}</span></div>
+        <div class="slist-extra">${renderArtistProgress(it, prog, { compact: true })}</div>
+        <button class="check-chip ${it.selected ? "on" : ""}" onclick="toggleSelected('${it.id}', ${!it.selected})">${it.selected ? "✓ Na lista" : "+ Incluir"}</button>
+      </div>`;
+}
+
+function renderMissingChecklistRow({ item: it, album: alb, prog }) {
+  const composite = `${it.id}::${alb.key}`;
+  const isFocused = state.focusedItemId === it.id && state.focusedAlbum?.key === alb.key;
+  const isDownloading = alb.status === "baixando";
+  const artist = albumCredit(it, alb);
+  const size = downloadSize(alb.downloadSize, alb.downloadSize?.trackCount)
+    || (it.estGb && prog.total ? `≈ ${sizeNumber.format(it.estGb / prog.total)} GB` : "");
+  const job = isDownloading ? albumJob(it.id, alb.key) : null;
+  const statusPill = isDownloading
+    ? `<span class="status-pill is-downloading dl-pill" data-dl="${esc(composite)}" role="status">↓ <span data-dl-label>${esc(downloadLabel(job))}</span>${!job && alb.pendingSource ? ` · ${esc(alb.pendingSource)}` : ""}<span class="dl-bar" data-dl-bar ${typeof job?.progress === "number" ? `style="--dl:${Math.round(job.progress * 100)}%"` : "hidden"}></span></span>`
+    : `<span class="status-pill is-missing">Falta baixar</span>`;
+  const discogHint = prog.isPartial ? ` · ${prog.saved}/${prog.total} salvos` : "";
+  return `
+      <div class="checklist-row ${isFocused ? "active-focus" : ""} ${isDownloading ? "is-downloading" : ""}" data-album-card="${esc(composite)}">
+        <div class="checklist-thumb">${coverMarkup(albumThumb(it.artist, alb.raw, 192), "♪", true)}</div>
+        <div class="checklist-main">
+          <button type="button" class="checklist-title" onclick="focusItem('${it.id}', '${alb.key}')">${esc(alb.name)}</button>
+          <div class="checklist-meta">
+            <span>${esc(artist)}</span>
+            ${alb.year ? `<span>· ${esc(alb.year)}</span>` : ""}
+            ${size ? `<span>· ${esc(size)}</span>` : ""}
+            ${discogHint ? `<span>${esc(discogHint)}</span>` : ""}
+          </div>
+        </div>
+        <div>${statusPill}</div>
+        <div class="checklist-actions">
+          <button type="button" class="checklist-btn" onclick="playAlbumPreview('${it.id}', '${alb.key}', ${esc(JSON.stringify(it.artist))}, ${esc(JSON.stringify(alb.raw))})" title="Ouvir prévia" aria-label="Ouvir prévia de ${esc(alb.name)}">▶</button>
+          <button type="button" class="checklist-btn" onclick="focusItem('${it.id}', '${alb.key}')" title="Ver onde buscar">Buscar</button>
+          <button type="button" class="checklist-btn" onclick="focusItemDownload('${it.id}', '${alb.key}')" title="Colar o link do álbum para o servidor baixar" aria-label="Pedir download de ${esc(alb.name)}">↓ Pedir</button>
+          <button type="button" class="checklist-btn" onclick="focusItemUpload('${it.id}', '${alb.key}')" title="Enviar arquivos FLAC/ZIP">⬆ Subir</button>
+          <button type="button" class="checklist-btn is-done" onclick="toggleAlbumState('${it.id}', '${alb.key}', {status: 'salvo'})" title="Marcar este álbum como salvo">✓ Salvo</button>
+        </div>
+      </div>`;
+}
+
+/* Barra de situacao: resumo do que falta + chips Faltando | Baixando | No servidor | Todos. */
+function renderStatusBar(visible) {
+  const bar = document.getElementById("status-bar");
+  if (!bar) return;
+  bar.hidden = !visible;
+  if (!visible) return;
+
+  const stats = getScopeStats();
+  bar.classList.toggle("is-clear", stats.total > 0 && stats.missing === 0);
+  const scopeName = { selected: "na sua lista", unselected: "nas sugestões", all: "no catálogo" }[state.selectionFilter] || "no catálogo";
+  const dl = Math.min(stats.downloading, stats.missing);
+  const savedPct = stats.total ? (stats.saved / stats.total) * 100 : 0;
+  const dlPct = stats.total ? (dl / stats.total) * 100 : 0;
+  const counts = { a_baixar: stats.missing, baixando: stats.downloading, salvo: stats.saved, all: stats.total };
+  const headline = stats.total === 0
+    ? "Nenhum álbum neste recorte"
+    : stats.missing === 0
+      ? "Tudo no servidor"
+      : `${stats.missing} ${stats.missing === 1 ? "álbum falta" : "álbuns faltam"}`;
+  const detail = stats.total === 0
+    ? scopeName
+    : stats.missing === 0
+      ? `${stats.saved} de ${stats.total} álbuns ${scopeName}`
+      : `${scopeName} · ≈ ${sizeNumber.format(stats.missingGb)} GB · ${stats.artists} ${stats.artists === 1 ? "artista" : "artistas"}`;
+  const jump = stats.missing > 0 && state.statusFilter !== "a_baixar"
+    ? `<button type="button" class="status-jump" onclick="showMissing()">Ver o que falta</button>`
+    : "";
+  const chips = STATUS_CHIPS.map(({ value, label, tone }) => {
+    const active = state.statusFilter === value;
+    const icon = tone === "all" ? "" : STATUS_ICONS[tone];
+    const hint = value === "baixando" ? ' title="Downloads em andamento na inbox do servidor"' : "";
+    return `<button type="button" class="status-chip is-${tone} ${active ? "active" : ""}" aria-pressed="${active}"${hint} onclick="setStatusChip('${value}')">${icon}<span>${label}</span><b>${counts[value]}</b></button>`;
+  }).join("");
+  const scopeBtn = (value, label) => `<button type="button" class="status-scope-btn ${state.selectionFilter === value ? "active" : ""}" aria-pressed="${state.selectionFilter === value}" onclick="setSelection('${value}')">${label}</button>`;
+  const parcialToggle = state.statusFilter === "parcial"
+    ? `<label class="status-toggle"><input type="checkbox" ${state.onlyMissingAlbums ? "checked" : ""} onchange="toggleOnlyMissingAlbums(this.checked)" /><span>Só os álbuns que faltam</span></label>`
+    : "";
+
+  bar.innerHTML = `
+    <div class="status-bar-top">
+      <div class="status-bar-copy">
+        <strong>${headline}</strong>
+        <span>${esc(detail)}</span>
+      </div>
+      ${jump}
+    </div>
+    <div class="progress-track status-bar-track" aria-hidden="true">
+      <span class="progress-fill-saved" style="width:${savedPct}%"></span>
+      <span class="progress-fill-downloading" style="width:${dlPct}%"></span>
+    </div>
+    <div class="status-bar-controls">
+      <div class="status-chips" role="group" aria-label="Situação dos álbuns">${chips}</div>
+      <div class="status-bar-extras">
+        <div class="status-scope" role="group" aria-label="Recorte">${scopeBtn("selected", "Na lista")}${scopeBtn("all", "Catálogo todo")}</div>
+        <button type="button" class="status-sort ${state.sort === "missing" ? "active" : ""}" aria-pressed="${state.sort === "missing"}" onclick="toggleMissingFirst()">Faltando primeiro</button>
+        ${parcialToggle}
+      </div>
+    </div>`;
+}
+
+/* options.keep: mantem a quantidade ja renderizada (mutacoes nao devem devolver a rolagem ao topo). */
+function renderCatalog(options = {}) {
   if (!state.data) return;
   catalogFilters.hidden = false;
   const list = getFilteredItems();
@@ -1040,8 +1738,14 @@ function renderCatalog() {
   filterLabel.hidden = !filterCount;
   document.getElementById("btn-clear-filters").hidden = !filterCount;
   const artistsPage = state.preset === "artists";
+  const missingMode = isMissingFocusMode();
   document.getElementById("catalog-view-controls").toggleAttribute("hidden", artistsPage);
   document.getElementById("artist-view-controls").toggleAttribute("hidden", !artistsPage);
+  const listBtn = document.getElementById("btn-view-list");
+  if (listBtn) {
+    listBtn.textContent = missingMode ? "Checklist" : "Lista";
+    listBtn.title = missingMode ? "Checklist de álbuns que faltam" : "Lista";
+  }
   document.querySelectorAll("#seg-selection .qf").forEach((button) => {
     const selected = button.dataset.sel === state.selectionFilter;
     button.classList.toggle("active", selected);
@@ -1056,10 +1760,11 @@ function renderCatalog() {
       ? state.collectionFilter
       : state.axisFilter !== "all"
       ? state.axisFilter
-      : { selected: "Minha lista", saved: "Salvos", discographies: "Discografias" }[state.preset]
+      : { missing: "Faltando baixar", selected: "Minha lista", saved: "Salvos", discographies: "Discografias" }[state.preset]
         || (artistsPage ? "Artistas" : state.layout === "grid" ? "Álbuns" : "Catálogo");
   document.getElementById("section-title").textContent = title;
-  const albumCount = list.reduce((count, item) => count + getItemAlbums(item).length, 0);
+  renderStatusBar(state.mode === "crate" && !showHome && !artistsPage);
+  const visibleAlbumCount = list.reduce((count, item) => count + visibleAlbumsForItem(item).length, 0);
   const el = document.getElementById("catalog-container");
   if (artistsPage) {
     const artists = catalogArtists(list);
@@ -1067,12 +1772,13 @@ function renderCatalog() {
     document.getElementById("section-sub").textContent = `${artists.length} ${artists.length === 1 ? "artista" : "artistas"}`;
     el.className = artists.length ? (grid ? "artist-grid" : "studio-list artist-index") : "";
     if (!artists.length) {
+      stopChunks();
       renderEmptyCatalog("Nenhum artista para os filtros atuais.", filterCount);
       return;
     }
-    el.innerHTML = artists.map(({ name, item, album, titles }) => {
+    renderChunked(el, artists, ({ name, item, album, titles }) => {
       const isCredit = name !== item.artist;
-      const art = isCredit ? albumCoverUrl(item.artist, album.raw) : item.coverUrl;
+      const art = isCredit ? albumThumb(item.artist, album.raw, 192) : thumb(item.coverUrl, 192);
       const open = `focusItem('${item.id}', ${isCredit ? `'${album.key}'` : "null"})`;
       const total = artistDownloadSize(titles) || (!isCredit && item.estGb ? `≈ ${sizeNumber.format(item.estGb)} GB` : "");
       const count = [`${titles.size} ${titles.size === 1 ? "álbum" : "álbuns"}`, total].filter(Boolean).join(" · ");
@@ -1088,78 +1794,90 @@ function renderCatalog() {
         <span class="tile-sub slist-extra">${esc(item.axis)}</span>
         <span class="artist-stat">${count}</span>
       </div>`;
-    }).join("");
+    }, { first: grid ? 24 : 30, size: 30, keep: options.keep });
     return;
   }
 
-  document.getElementById("section-sub").textContent = state.layout === "grid"
-    ? `${albumCount} ${albumCount === 1 ? "álbum" : "álbuns"}`
-    : `${list.length} ${list.length === 1 ? "registro" : "registros"} na curadoria`;
+  document.getElementById("section-sub").textContent = state.layout === "grid" || (missingMode && state.layout === "list")
+    ? `${visibleAlbumCount} ${visibleAlbumCount === 1 ? "álbum" : "álbuns"}${{ a_baixar: " faltando", baixando: " baixando", salvo: " no servidor" }[state.statusFilter] || ""}`
+    : `${list.length} ${list.length === 1 ? "registro" : "registros"} · ${visibleAlbumCount} ${visibleAlbumCount === 1 ? "álbum" : "álbuns"}`;
 
   if (!list.length) {
-    const message = state.preset === "saved" && !state.items.some(isSavedItem)
-      ? "Os registros salvos aparecerão aqui."
-      : "Nenhum resultado para os filtros atuais.";
+    stopChunks();
+    const message = state.preset === "missing" || state.statusFilter === "a_baixar"
+      ? "Nada faltando neste recorte: tudo já está no servidor."
+      : state.preset === "saved" && !state.items.some(isSavedItem)
+        ? "Os registros salvos aparecerão aqui."
+        : "Nenhum resultado para os filtros atuais.";
     renderEmptyCatalog(message, filterCount);
     return;
   }
 
   if (state.layout === "discog") {
     el.className = "discog-stack";
-    el.innerHTML = list
-      .map((it) => {
-        const albums = getItemAlbums(it);
-        const savedCount = albums.filter((a) => ["salvo", "ouvindo", "completo"].includes(a.status)).length;
-        const badge =
-          it.tier === "Pilar"
-            ? `<span class="pill-tag pilar">Discografia pilar</span>`
-            : it.reference?.includes("KL Jay")
-            ? `<span class="pill-tag klj">KL JAY</span>`
-            : "";
-        return `
-          <section class="artist-section ${it.selected ? "" : "unselected"} ${state.focusedItemId === it.id ? "focused" : ""}" data-item-section="${it.id}">
-            <div class="artist-head">
-              <button class="artist-head-left" onclick="focusItem('${it.id}', null)">
-                <span class="artist-ring">${it.coverUrl ? `<img src="${esc(it.coverUrl)}" alt="" loading="lazy" />` : esc(it.artist.slice(0, 2).toUpperCase())}</span>
-                <span class="artist-label">
-                  <span class="artist-h-name">${esc(it.artist)} ${badge}</span>
-                  <span class="artist-h-sub">${esc(it.year)} · ${esc(it.axis)}</span>
-                </span>
-              </button>
-              <div class="artist-head-right">
-                <span class="artist-stat">${savedCount}/${albums.length} salvos · ~${it.estGb} GB</span>
-                <button class="check-chip ${it.selected ? "on" : ""}" onclick="toggleSelected('${it.id}', ${!it.selected})">${it.selected ? "✓ Na lista" : "+ Incluir"}</button>
-              </div>
-            </div>
-            <div class="sleeve-grid">
-              ${albums.map((alb) => renderAlbumTile(it, alb)).join("")}
-            </div>
-          </section>`;
-      })
-      .join("");
+    renderChunked(el, list, renderDiscogSection, { first: 6, size: 8, keep: options.keep });
     return;
   }
 
   if (state.layout === "grid") {
     el.className = "gallery-grid";
-    el.innerHTML = list.flatMap((item) => getItemAlbums(item).map((album) => renderAlbumTile(item, album, true))).join("");
+    const albums = list.flatMap((item) => visibleAlbumsForItem(item).map((album) => ({ item, album })));
+    if (!albums.length) {
+      stopChunks();
+      renderEmptyCatalog("Nenhum álbum para os filtros atuais.", filterCount);
+      return;
+    }
+    renderChunked(el, albums, ({ item, album }) => renderAlbumTile(item, album, true), { first: 30, size: 40, keep: options.keep });
+    return;
+  }
+
+  if (missingMode) {
+    const entries = list.flatMap((item) => {
+      const prog = getItemProgress(item);
+      return visibleAlbumsForItem(item).map((album) => ({ item, album, prog }));
+    });
+    if (!entries.length) {
+      stopChunks();
+      renderEmptyCatalog("Nenhum álbum pendente para os filtros atuais.", filterCount);
+      return;
+    }
+    el.className = "missing-checklist";
+    renderChunked(el, entries, renderMissingChecklistRow, { first: 30, size: 40, keep: options.keep });
     return;
   }
 
   el.className = "studio-list";
-  el.innerHTML = list
-    .map((it) => `
-      <div class="slist-row ${state.focusedItemId === it.id ? "active-focus" : ""}" data-item-row="${it.id}">
-        <div class="slist-thumb">${it.coverUrl ? `<img src="${esc(it.coverUrl)}" alt="" />` : ""}</div>
-        <div style="min-width:0">
-          <button class="tile-title tile-focus" onclick="focusItem('${it.id}', null)">${esc(it.artist)} — ${esc(it.title)}</button>
-          <div class="tile-sub"><span>${esc(it.reference)}</span></div>
-        </div>
-        <div class="tile-sub slist-extra"><span>${esc(it.axis)}</span></div>
-        <div class="artist-stat slist-extra">${it.albumsCount} álb · ${it.estGb} GB</div>
-        <button class="check-chip ${it.selected ? "on" : ""}" onclick="toggleSelected('${it.id}', ${!it.selected})">${it.selected ? "✓ Na lista" : "+ Incluir"}</button>
-      </div>`)
-    .join("");
+  renderChunked(el, list, renderListRow, { first: 30, size: 40, keep: options.keep });
+}
+
+/* Atualiza so o que mudou (sem reconstruir centenas de capas) quando um item e alterado. */
+function patchCatalogItem(id) {
+  const item = state.items.find((entry) => entry.id === id);
+  const dependsOnState = state.selectionFilter !== "all" || state.statusFilter !== "all"
+    || ["selected", "saved", "missing"].includes(state.preset)
+    || ["status", "missing", "almost"].includes(state.sort)
+    || state.preset === "artists";
+  if (!item || dependsOnState || !state.data) return renderCatalog({ keep: true });
+  const el = document.getElementById("catalog-container");
+  if (state.layout === "discog") {
+    const section = el.querySelector(`[data-item-section="${CSS.escape(id)}"]`);
+    if (!section) return;
+    const shelf = section.querySelector(".sleeve-grid");
+    const scroll = shelf?.scrollLeft || 0;
+    const hadFocus = section.contains(document.activeElement);
+    section.outerHTML = renderDiscogSection(item);
+    const next = el.querySelector(`[data-item-section="${CSS.escape(id)}"]`);
+    if (next?.querySelector(".sleeve-grid")) next.querySelector(".sleeve-grid").scrollLeft = scroll;
+    if (hadFocus) next?.querySelector(".check-chip")?.focus({ preventScroll: true });
+  } else if (state.layout === "list") {
+    const row = el.querySelector(`[data-item-row="${CSS.escape(id)}"]`);
+    if (row) row.outerHTML = renderListRow(item);
+  } else {
+    for (const album of getItemAlbums(item)) {
+      const tile = el.querySelector(`[data-album-card="${CSS.escape(`${id}::${album.key}`)}"]`);
+      if (tile) tile.outerHTML = renderAlbumTile(item, album, true);
+    }
+  }
 }
 
 /* Render Right Inspector Panel */
@@ -1168,7 +1886,7 @@ function renderInspector() {
   if (!it) return;
   const alb = state.focusedAlbum && state.focusedAlbum.itemId === it.id ? state.focusedAlbum : null;
 
-  const coverSrc = alb ? albumCoverUrl(it.artist, alb.raw) : it.coverUrl;
+  const coverSrc = alb ? albumThumb(it.artist, alb.raw, 640) : thumb(it.coverUrl, 640);
   document.getElementById("d-cover").innerHTML = coverSrc ? `<img src="${esc(coverSrc)}" alt="" onerror="this.remove()" />` : "";
   const axisIncludesCollection = it.axis === it.collection || it.axis.startsWith(`${it.collection} (`);
   document.getElementById("d-eyebrow").textContent = axisIncludesCollection ? it.axis : `${it.collection} · ${it.axis}`;
@@ -1206,6 +1924,36 @@ function renderInspector() {
     if (alb) window.toggleAlbumState(it.id, alb.key, { status: e.target.value });
     else window.changeStatus(it.id, e.target.value);
   };
+
+  const checklistEl = document.getElementById("d-discog-checklist");
+  if (checklistEl) {
+    const prog = getItemProgress(it);
+    if (!alb && prog.total > 1) {
+      checklistEl.hidden = false;
+      const ordered = [...prog.albums].sort((a, b) => Number(isAlbumSaved(a)) - Number(isAlbumSaved(b)));
+      checklistEl.innerHTML = `
+        <div class="insp-discog-head">
+          <span>Álbuns da discografia</span>
+          ${renderProgressPill(prog)}
+        </div>
+        <ul class="insp-discog-items" role="list">
+          ${ordered.map((entry) => {
+            const saved = isAlbumSaved(entry);
+            const dl = entry.status === "baixando";
+            const cls = saved ? "is-saved" : dl ? "is-downloading" : "is-missing";
+            const mark = saved ? "✓" : dl ? "↓" : "○";
+            return `<li><button type="button" class="insp-discog-item ${cls}" onclick="focusItem('${it.id}', '${entry.key}')">
+              <span class="insp-discog-mark" aria-hidden="true">${mark}</span>
+              <span class="insp-discog-name">${esc(entry.name)}</span>
+              ${entry.year ? `<span class="insp-discog-year">${esc(entry.year)}</span>` : ""}
+            </button></li>`;
+          }).join("")}
+        </ul>`;
+    } else {
+      checklistEl.hidden = true;
+      checklistEl.innerHTML = "";
+    }
+  }
 
   document.getElementById("d-discography-context").hidden = !alb || !it.description;
   document.getElementById("d-desc").textContent = it.description;
@@ -1401,7 +2149,7 @@ const tracksView = (() => {
     sort.parentElement.hidden = Boolean(filter);
   }
 
-  function showTrack(track) {
+  function showTrack(track, context = current) {
     detailId = track.id;
     element("track-detail-title").textContent = value(track.title);
     const info = [
@@ -1434,8 +2182,8 @@ const tracksView = (() => {
     feedback.hidden = true;
     offlineView.setSaveButton(save, entry.id);
     streaming.onclick = async () => {
-      if (offlineView.saved(entry.id)) await offlineView.play(entry.id, text => setOfflineMessage(feedback, text));
-      else await playStream(entry, "HOMELAB", text => setOfflineMessage(feedback, text));
+      setPlayQueue(context, track);
+      await playSongEntry(track, text => setOfflineMessage(feedback, text));
     };
     save.onclick = () => offlineView.save(entry, save, text => setOfflineMessage(feedback, text));
     playlistsView.prepareTrack(track);
@@ -1558,7 +2306,7 @@ const playlistsView = (() => {
   function renderCards() {
     grid.innerHTML = cards.map(card => {
       const covers = card.covers.length === 4 ? card.covers : card.covers.slice(0, 1);
-      const art = covers.map(url => `<span>${coverMarkup(url, "♫", true)}</span>`).join("");
+      const art = covers.map(url => `<span>${coverMarkup(thumb(url, covers.length === 4 ? 192 : 384), "♫", true)}</span>`).join("");
       return `<button class="playlist-tile" type="button" data-playlist-id="${esc(card.id)}"
           aria-pressed="${card.id === activeId}" aria-controls="playlist-selected">
         <span class="playlist-art${covers.length === 4 ? " mosaic" : ""}" aria-hidden="true">${art || "♫"}</span>
@@ -1701,7 +2449,7 @@ const playlistsView = (() => {
     const trackId = button.closest("[data-track-id]").dataset.trackId;
     const action = button.dataset.trackAction;
     if (action === "detail") {
-      tracksView.showTrack(active.tracks.find(track => track.id === trackId));
+      tracksView.showTrack(active.tracks.find(track => track.id === trackId), active.tracks);
       return;
     }
     if (busy) return;
@@ -1921,17 +2669,163 @@ function schedulePodcastRefresh() {
   }, 6000);
 }
 
+/* ---- Qualidade do streaming -------------------------------------------------------------
+   Original = FLAC direto do servidor. Economia = Opus 192 kbps transcodificado pelo Navidrome
+   (~1/4 dos dados). Automatica escolhe economia em rede movel / economia de dados / conexao lenta. */
+const QUALITY_KEY = "discoteca_quality";
+const QUALITY_CHOICES = ["auto", "original", "economia"];
+
+function readQuality() {
+  try {
+    const saved = localStorage.getItem(QUALITY_KEY);
+    return QUALITY_CHOICES.includes(saved) ? saved : "auto";
+  } catch {
+    return "auto";
+  }
+}
+
+function wantsEconomy() {
+  const preference = readQuality();
+  if (preference !== "auto") return preference === "economia";
+  const connection = navigator.connection;
+  if (!connection) return false;
+  return Boolean(connection.saveData || connection.type === "cellular"
+    || ["slow-2g", "2g", "3g"].includes(connection.effectiveType)
+    || (connection.downlink > 0 && connection.downlink < 2.5));
+}
+
+function streamUrlFor(entry) {
+  const match = /^\/api\/music\/audio\/([A-Za-z0-9_-]+)$/.exec(entry.audioUrl || "");
+  if (!match || !wantsEconomy() || (entry.bitRate && entry.bitRate <= 200)) return entry.audioUrl;
+  return `/api/music/stream/${match[1]}?format=opus&maxBitRate=192`;
+}
+
+/* ---- Fila: continua sozinho na proxima faixa e aquece a seguinte ------------------------- */
+function songEntry(track) {
+  return { ...track, kind: "song", fileName: `${track.title}.${track.format || "audio"}` };
+}
+
+function setPlayQueue(tracks, track) {
+  const list = (tracks || []).filter(item => item?.audioUrl);
+  const index = list.findIndex(item => item.id === track.id);
+  playQueue.list = index >= 0 ? list : [track];
+  playQueue.index = Math.max(0, index);
+  syncMediaSession();
+}
+
+async function playSongEntry(track, feedback = () => {}) {
+  const entry = songEntry(track);
+  if (offlineView.saved(entry.id)) await offlineView.play(entry.id, feedback);
+  else await playStream(entry, "HOMELAB", feedback);
+}
+
+async function playQueueStep(delta) {
+  const index = playQueue.index + delta;
+  const track = playQueue.list[index];
+  if (!track) return false;
+  playQueue.index = index;
+  syncMediaSession();
+  await playSongEntry(track);
+  return true;
+}
+
+function queueIsCurrent() {
+  const id = playQueue.list[playQueue.index]?.id;
+  return Boolean(id) && (currentPlayback?.key === id || currentPlayback?.localId === id);
+}
+
+/* Le so os primeiros ~256 KB da proxima faixa: aquece o servidor (caminho do arquivo, cache de disco). */
+function prefetchNext() {
+  const next = playQueue.list[playQueue.index + 1];
+  if (!next || !queueIsCurrent() || offlineView.saved(next.id)) return;
+  const url = streamUrlFor(songEntry(next));
+  if (!url || prefetchedTracks.has(url)) return;
+  if (prefetchedTracks.size > 24) prefetchedTracks.clear();
+  prefetchedTracks.add(url);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  (async () => {
+    const response = await fetch(url, { headers: { Range: "bytes=0-262143" }, signal: controller.signal, priority: "low" });
+    const reader = response.body?.getReader();
+    let received = 0;
+    while (reader && received < 262144) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      received += value.length;
+    }
+    await reader?.cancel();
+  })().catch(() => {}).finally(() => { clearTimeout(timer); controller.abort(); });
+}
+
+/* ---- Media Session: controles na tela de bloqueio / notificacao ------------------------- */
+function pushMediaPosition(force = false) {
+  if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
+  const now = performance.now();
+  if (!force && now - lastPositionPush < 1000) return;
+  lastPositionPush = now;
+  const duration = deckDuration();
+  try {
+    if (duration > 0 && !state.deckRadioUrl) {
+      navigator.mediaSession.setPositionState({
+        duration, position: Math.min(audioEl.currentTime || 0, duration), playbackRate: audioEl.playbackRate || 1,
+      });
+    } else {
+      navigator.mediaSession.setPositionState();
+    }
+  } catch {}
+}
+
+function updateMediaSession(title, subtitle, art) {
+  if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
+  try {
+    const source = art ? new URL(thumb(art, 640), location.href).href : null;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: title || "Discoteca", artist: subtitle || "", album: "Discoteca",
+      artwork: source ? [{ src: source, sizes: "640x640", type: "image/jpeg" }] : [],
+    });
+  } catch {}
+}
+
+function syncMediaSession() {
+  if (!("mediaSession" in navigator)) return;
+  const set = (action, handler) => { try { navigator.mediaSession.setActionHandler(action, handler); } catch {} };
+  const seekBy = offset => {
+    const limit = deckDuration() || Infinity;
+    audioEl.currentTime = Math.min(limit, Math.max(0, audioEl.currentTime + offset));
+  };
+  set("play", () => { if (audioEl.src && audioEl.paused) window.toggleDeckPlay(); });
+  set("pause", () => { if (!audioEl.paused) audioEl.pause(); });
+  set("stop", () => { audioEl.pause(); });
+  set("seekbackward", details => seekBy(-(details?.seekOffset || 10)));
+  set("seekforward", details => seekBy(details?.seekOffset || 10));
+  set("seekto", details => {
+    if (!Number.isFinite(details?.seekTime)) return;
+    audioEl.currentTime = Math.min(deckDuration() || Infinity, Math.max(0, details.seekTime));
+  });
+  const hasNext = queueIsCurrent() && playQueue.index + 1 < playQueue.list.length;
+  const hasPrevious = queueIsCurrent() && playQueue.index > 0;
+  set("nexttrack", hasNext ? () => { playQueueStep(1).catch(() => {}); } : null);
+  set("previoustrack", hasPrevious || audioEl.src ? () => {
+    if ((audioEl.currentTime || 0) > 3 || !hasPrevious) audioEl.currentTime = 0;
+    else playQueueStep(-1).catch(() => {});
+  } : null);
+}
+syncMediaSession();
+
 async function playStream(entry, tag, feedback, resumeAt = null) {
-  if (currentPlayback?.mediaUrl === entry.audioUrl) return window.toggleDeckPlay();
+  const mediaUrl = streamUrlFor(entry);
+  if (currentPlayback?.mediaUrl === mediaUrl || currentPlayback?.mediaUrl === entry.audioUrl) return window.toggleDeckPlay();
   clearPlayback();
   state.deckItemId = state.deckAlbumKey = state.deckRadioUrl = null;
   const playback = {
-    kind: entry.kind, key: entry.id, title: entry.title, mediaUrl: entry.audioUrl,
-    subtitle: entry.artist, art: entry.coverUrl,
+    kind: entry.kind, key: entry.id, title: entry.title, mediaUrl,
+    subtitle: entry.artist, art: entry.coverUrl, knownDuration: entry.duration,
   };
   currentPlayback = playback;
+  if (entry.kind !== "song") { playQueue.list = []; playQueue.index = -1; }
   setDeckLabel(entry.title, entry.artist, tag, entry.coverUrl);
   prepareDeckAudio(playback, resumeAt);
+  syncMediaSession();
   if (resumeAt !== null) return;
   try {
     await playDeckAudio();
@@ -2017,13 +2911,13 @@ function renderJobs() {
   document.getElementById("import-log").textContent = state.data?.importLog || "Sem logs do Beets registrados ainda.";
 }
 
-function renderAll() {
+function renderAll(options = {}) {
   renderRail();
   renderSpotlight();
   renderStats();
   renderHomeShelves();
   renderListeningHistory();
-  renderCatalog();
+  renderCatalog(options);
   renderInspector();
   renderJobs();
 }
@@ -2070,7 +2964,17 @@ window.openNavMode = function (mode, preset, btn, album = null, restoring = fals
     state.preset = preset;
     searchInput.value = state.search = "";
     Object.assign(state, catalogFilterDefaults(preset));
+    if (REMEMBER_PRESETS.includes(preset)) {
+      state.sort = missingFirstPreferred() ? "missing" : "order";
+      document.getElementById("sort-select").value = state.sort;
+    }
     if (preset === "discographies") setCatalogLayout("discog");
+    if (preset === "missing") {
+      state.onlyMissingAlbums = true;
+      setCatalogLayout("list");
+      state.sort = "almost";
+      document.getElementById("sort-select").value = "almost";
+    }
     if (preset === "all") {
       setCatalogLayout("discog");
       state.sort = "order";
@@ -2112,8 +3016,8 @@ document.getElementById("settings-back").onclick = async () => {
 };
 
 window.openCollection = function (view) {
-  if (view === "selected") {
-    window.openNavMode("crate", view, document.querySelector('[data-preset="selected"]'));
+  if (view === "selected" || view === "missing" || view === "saved") {
+    window.openNavMode("crate", view, document.querySelector(`[data-preset="${view}"]`));
   } else {
     window.openNavMode(view, null, document.querySelector(`[data-mode="${view}"]`));
   }
@@ -2156,6 +3060,77 @@ window.setFilter = function (key, val) {
 window.setSelection = function (val) {
   state.selectionFilter = val;
   renderCatalog();
+};
+
+/* Chip de situacao da barra: lembra a escolha e a reaplica ao abrir Minha lista. */
+window.setStatusChip = function (value) {
+  if (!STATUS_CHIPS.some((chip) => chip.value === value)) return;
+  writePref(STATUS_CHIP_KEY, value);
+  if (state.preset === "missing" && value !== "a_baixar") {
+    window.openNavMode("crate", "selected", document.querySelector('[data-preset="selected"]'));
+  }
+  state.statusFilter = value;
+  renderRail();
+  renderCatalog();
+};
+
+function setCatalogSort(value) {
+  state.sort = value;
+  document.getElementById("sort-select").value = value;
+  renderCatalog();
+}
+
+window.toggleMissingFirst = function () {
+  const on = state.sort !== "missing";
+  writePref(MISSING_FIRST_KEY, on ? "1" : "0");
+  setCatalogSort(on ? "missing" : "order");
+};
+
+/* Atalho do resumo: Faltando + os que mais faltam primeiro, de volta ao topo da lista. */
+window.showMissing = function () {
+  writePref(STATUS_CHIP_KEY, "a_baixar");
+  writePref(MISSING_FIRST_KEY, "1");
+  state.statusFilter = "a_baixar";
+  state.sort = "missing";
+  document.getElementById("sort-select").value = "missing";
+  renderRail();
+  renderCatalog();
+  document.getElementById("catalog-heading").scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" });
+};
+
+window.setMissingScope = function (scope) {
+  if (scope === "selected") {
+    state.selectionFilter = "selected";
+    state.statusFilter = "all";
+  } else if (scope === "parcial") {
+    state.selectionFilter = "all";
+    state.statusFilter = "parcial";
+  } else if (scope === "baixando") {
+    state.selectionFilter = "all";
+    state.statusFilter = "baixando";
+  } else {
+    state.selectionFilter = "all";
+    state.statusFilter = "all";
+  }
+  renderRail();
+  renderCatalog();
+};
+
+window.toggleOnlyMissingAlbums = function (checked) {
+  state.onlyMissingAlbums = Boolean(checked);
+  renderCatalog();
+};
+
+window.focusItemUpload = function (itemId, albumKey) {
+  window.focusItem(itemId, albumKey);
+  window.setInspectorTab("files");
+};
+
+window.focusItemDownload = function (itemId, albumKey) {
+  window.focusItemUpload(itemId, albumKey);
+  const input = document.getElementById("d-direct-url");
+  input.scrollIntoView({ block: "center", behavior: "smooth" });
+  input.focus({ preventScroll: true });
 };
 
 function setCatalogLayout(layout) {
@@ -2254,7 +3229,7 @@ window.toggleSelected = async function (id, checked) {
   if (it) it.selected = checked;
   renderStats();
   renderSpotlight();
-  renderCatalog();
+  patchCatalogItem(id);
   renderInspector();
   updateDeckHeart();
   await fetch("/api/item/state", {
@@ -2262,6 +3237,7 @@ window.toggleSelected = async function (id, checked) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ id, selected: checked }),
   });
+  invalidateCatalogCache();
 };
 
 window.changeStatus = async function (id, status) {
@@ -2269,13 +3245,14 @@ window.changeStatus = async function (id, status) {
   if (it) it.status = status;
   renderRail();
   renderStats();
-  renderCatalog();
+  patchCatalogItem(id);
   renderInspector();
   await fetch("/api/item/state", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ id, status }),
   });
+  invalidateCatalogCache();
 };
 
 window.toggleAlbumState = async function (itemId, albumKey, patch) {
@@ -2290,9 +3267,10 @@ window.toggleAlbumState = async function (itemId, albumKey, patch) {
       state.focusedAlbum = { ...state.focusedAlbum, ...patch };
     }
   }
+  renderRail();
+  renderStats();
   renderSpotlight();
-  renderHomeNext();
-  renderCatalog();
+  patchCatalogItem(itemId);
   renderInspector();
   if (restoreButton && cardKey) {
     document.querySelector(`[data-album-card="${CSS.escape(cardKey)}"] .tile-inc`)?.focus({ preventScroll: true });
@@ -2302,6 +3280,7 @@ window.toggleAlbumState = async function (itemId, albumKey, patch) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ itemId, albumKey, ...patch }),
   });
+  invalidateCatalogCache();
 };
 
 /* Listening history records previews and radios successfully started in this browser. */
@@ -2345,7 +3324,7 @@ function renderListeningHistory() {
     const ended = duration > 0 && position >= duration - 0.5;
     const playing = currentPlayback?.key === entry.key && !audioEl.paused && !audioEl.ended;
     const action = playing ? "Pausar prévia" : ended ? "Ouvir prévia novamente" : "Retomar prévia";
-    const art = album ? albumCoverUrl(item.artist, album.raw) : item.coverUrl;
+    const art = album ? albumThumb(item.artist, album.raw, 192) : thumb(item.coverUrl, 192);
     const progress = duration > 0 ? `<progress class="home-progress" value="${position}" max="${duration}" aria-label="Posição da prévia"></progress>
       <small class="listening-time">${fmtTime(position)} / ${fmtTime(duration)}</small>` : "";
     resume.innerHTML = `<button type="button" class="listening-row home-resume-row" onclick="resumeLastPreview()" aria-label="${action} de ${esc(entry.title)}">
@@ -2439,6 +3418,7 @@ function clearPlayback() {
   audioEl.preload = "none";
   audioEl.load();
   if (previousFile) URL.revokeObjectURL(previousFile);
+  if ("mediaSession" in navigator) { navigator.mediaSession.playbackState = "none"; pushMediaPosition(true); }
   playEl.disabled = true;
   updateDeckProgress();
 }
@@ -2451,6 +3431,7 @@ function setDeckLabel(title, subtitle, tag, art) {
   tagEl.hidden = false;
   paintVinylArtwork(art);
   updateDeckHeart();
+  updateMediaSession(title, subtitle, art);
   playerView?.refresh();
 }
 
@@ -2611,6 +3592,7 @@ function updatePlaybackControls() {
   const playing = !audioEl.paused && !audioEl.ended;
   playEl.textContent = playing ? "❚❚" : "▶";
   playEl.setAttribute("aria-label", playing ? "Pausar" : "Reproduzir");
+  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = !currentPlayback ? "none" : playing ? "playing" : "paused";
   playerView?.refreshControls();
   document.querySelectorAll("[data-album-card]").forEach((card) => {
     const isPlaying = playing && card.dataset.albumCard === state.deckAlbumKey;
@@ -2632,7 +3614,7 @@ function updatePlaybackControls() {
 
 function updateDeckProgress() {
   const cur = audioEl.currentTime || 0;
-  const dur = Number.isFinite(audioEl.duration) ? audioEl.duration : 0;
+  const dur = deckDuration();
   seekEl.disabled = dur <= 0 || Boolean(state.deckRadioUrl);
   document.getElementById("deck-skip-back").disabled = seekEl.disabled;
   document.getElementById("deck-skip-forward").disabled = seekEl.disabled;
@@ -2642,6 +3624,7 @@ function updateDeckProgress() {
   document.getElementById("deck-cur").textContent = fmtTime(cur);
   document.getElementById("deck-dur").textContent = state.deckRadioUrl ? "Ao vivo" : fmtTime(dur);
   requestWaveformPaint();
+  pushMediaPosition();
   playerView?.refreshControls();
 }
 
@@ -2660,7 +3643,14 @@ function listenDeckAudio(element) {
     if (currentPlayback?.mediaUrl !== element.getAttribute("src")) return;
     currentPlayback.playedAt ||= Date.now();
     savePlayback(true);
+    pushMediaPosition(true);
+    prefetchNext();
+    syncMediaSession();
   });
+  on("ended", () => {
+    if (queueIsCurrent() && playQueue.index + 1 < playQueue.list.length) playQueueStep(1).catch(() => {});
+  });
+  for (const event of ["durationchange", "seeked"]) on(event, () => pushMediaPosition(true));
   for (const event of ["pause", "ended", "waiting", "emptied", "error"]) {
     on(event, () => {
       vinylPlaying = false;
@@ -2679,7 +3669,7 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => savePlayback(true));
 for (const [id, offset] of [["deck-skip-back", -5], ["deck-skip-forward", 5]]) {
   document.getElementById(id).onclick = () => {
-    if (!seekEl.disabled) audioEl.currentTime = Math.min(audioEl.duration, Math.max(0, audioEl.currentTime + offset));
+    if (!seekEl.disabled) audioEl.currentTime = Math.min(deckDuration(), Math.max(0, audioEl.currentTime + offset));
   };
 }
 document.getElementById("deck-vol").oninput = (e) => setDeckVolume(Number(e.target.value));
@@ -3106,6 +4096,7 @@ function registerDrawerBreakpoints() {
 
 const shortcutPlatform = navigator.userAgentData?.platform || navigator.platform;
 document.getElementById("search-shortcut").textContent = /mac|iphone|ipad/i.test(shortcutPlatform) ? "⌘K" : "Ctrl K";
+let searchRenderTimer = 0;
 searchInput.oninput = (event) => {
   if (state.mode === "offline") {
     offlineView.search(event.target.value);
@@ -3120,7 +4111,8 @@ searchInput.oninput = (event) => {
     window.openNavMode("crate", "all", document.querySelector('[data-preset="all"]'));
   }
   event.target.value = state.search = query;
-  renderCatalog();
+  clearTimeout(searchRenderTimer);
+  searchRenderTimer = setTimeout(renderCatalog, 140);
 };
 document.getElementById("btn-retry-catalog").onclick = loadCatalog;
 document.getElementById("btn-clear-filters").onclick = () => resetCatalogFilters();
@@ -3186,15 +4178,27 @@ document.getElementById("btn-d-direct").onclick = async () => {
   const url = document.getElementById("d-direct-url").value.trim();
   const msg = document.getElementById("d-upload-msg");
   if (!url) return;
+  const album = state.focusedAlbum;
   const res = await fetch("/api/direct", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url, folder: it ? it.artist : "", itemId: state.focusedItemId }),
+    body: JSON.stringify({
+      url,
+      folder: it ? (album ? `${it.artist} - ${album.name}` : it.artist) : "",
+      itemId: state.focusedItemId,
+      albumKey: album?.key || undefined,
+    }),
   });
-  if (!res.ok) { msg.textContent = "Erro no link."; return; }
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    msg.textContent = error.error ? `Não foi possível baixar: ${error.error}` : "Não foi possível usar esse link.";
+    return;
+  }
   document.getElementById("d-direct-url").value = "";
-  msg.textContent = "⏳ Download iniciado no servidor!";
-  refreshJobs();
+  msg.textContent = album ? `Baixando “${album.name}” no servidor. O progresso aparece na lista.` : "Download iniciado no servidor.";
+  await refreshJobs();
+  if (album) await fetchCatalog();
+  scheduleJobs();
 };
 
 document.getElementById("btn-scan").onclick = async ({ currentTarget: btn }) => {
@@ -3204,7 +4208,7 @@ document.getElementById("btn-scan").onclick = async ({ currentTarget: btn }) => 
   try {
     const res = await fetch("/api/scan", { method: "POST" });
     if (!res.ok) throw new Error("Verificação indisponível");
-    await fetchCatalog();
+    await fetchCatalog({ fresh: true });
     status.textContent = "Biblioteca atualizada.";
   } catch {
     status.textContent = "A verificação falhou. Tente novamente.";
@@ -3728,12 +4732,12 @@ function initPWA(shortcuts = true) {
 const workspaceKey = "discoteca-workspace-v1";
 const workspaceChoices = {
   mode: ["crate", "tracks", "playlists", "radios", "podcasts", "offline", "settings"],
-  preset: ["all", "catalog", "discographies", "artists", "selected", "saved"],
+  preset: ["all", "catalog", "discographies", "artists", "missing", "selected", "saved"],
   layout: ["discog", "grid", "list"],
   artistView: ["list", "grid"],
-  sort: ["order", "artist", "status", "size"],
+  sort: ["order", "missing", "almost", "artist", "status", "size"],
   selectionFilter: ["all", "selected", "unselected"],
-  statusFilter: ["all", ...Object.keys(STATUS_LABELS)],
+  statusFilter: ["all", "parcial", ...Object.keys(STATUS_LABELS)],
 };
 
 function storedText(value) {
@@ -3842,7 +4846,7 @@ async function restoreDeck(saved, signal) {
     await playCatalogPreview(item.id, saved.albumKey ?? null, item.artist, album?.raw ?? item.title,
       album ? albumCoverUrl(item.artist, album.raw) : item.coverUrl, query, saved, true);
   } else if ((saved.kind === "song" || saved.kind === "podcast") &&
-    /^\/api\/(music|podcasts)\/audio\/[a-z0-9_\/-]+$/i.test(saved.mediaUrl || "")) {
+    /^\/api\/(?:music|podcasts)\/(?:audio|stream)\/[a-z0-9_\/-]+(?:\?[a-z0-9=&]+)?$/i.test(saved.mediaUrl || "")) {
     const art = /^\/(?!\/)/.test(saved.art || "") ? saved.art : null;
     await playStream({
       kind: saved.kind, id: storedText(saved.key), title: storedText(saved.title),
@@ -3892,7 +4896,10 @@ async function restoreWorkspace(saved) {
 
     await viewReady;
     if (signal.aborted) return;
-    if (mode === saved.catalog.mode) window.scrollTo({ top: storedOffset(saved.scroll?.page), behavior: "instant" });
+    if (mode === saved.catalog.mode) {
+      if (mode === "crate" && storedOffset(saved.scroll?.page) > 600) flushCatalogChunks();
+      window.scrollTo({ top: storedOffset(saved.scroll?.page), behavior: "instant" });
+    }
     if (mode === "crate" && Array.isArray(saved.scroll?.shelves)) {
       const offsets = new Map(saved.scroll.shelves.filter(pair => Array.isArray(pair) && typeof pair[0] === "string"));
       for (const shelf of document.querySelectorAll("[data-item-section] .sleeve-grid")) {
@@ -3933,6 +4940,7 @@ async function restoreWorkspace(saved) {
 }
 
 initWaveforms();
+initQuality();
 playerView = initPlayerView();
 initPointerField();
 initScrollEntrances();
@@ -3951,4 +4959,4 @@ window.addEventListener("pagehide", saveWorkspace);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) saveWorkspace();
 });
-setInterval(refreshJobs, 5000);
+scheduleJobs();

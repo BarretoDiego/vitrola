@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-24T01:35:35.552389+00:00",
+  "updatedAt": "2026-11-24T20:53:08.807001+00:00",
   "title": "Discoteca do Homelab",
   "items": [
     {
@@ -2833,7 +2833,7 @@
     },
     {
       "id": "blk-lauryn",
-      "artist": "Ms. Lauryn Hill",
+      "artist": "Lauryn Hill",
       "title": "The Miseducation of Lauryn Hill",
       "year": "1998",
       "kind": "Álbum",
@@ -2854,17 +2854,17 @@
       "sources": [
         {
           "label": "Qobuz Store BR",
-          "url": "https://www.qobuz.com/br-pt/search?q=Ms.+Lauryn+Hill+The+Miseducation+of+Lauryn+Hill",
+          "url": "https://www.qobuz.com/br-pt/search?q=Lauryn+Hill+The+Miseducation+of+Lauryn+Hill",
           "kind": "store"
         },
         {
           "label": "7digital (FLAC)",
-          "url": "https://www.7digital.com/search?q=Ms.+Lauryn+Hill+The+Miseducation+of+Lauryn+Hill",
+          "url": "https://www.7digital.com/search?q=Lauryn+Hill+The+Miseducation+of+Lauryn+Hill",
           "kind": "store"
         },
         {
           "label": "HDtracks",
-          "url": "https://www.hdtracks.com/#/search?q=Ms.%20Lauryn%20Hill",
+          "url": "https://www.hdtracks.com/#/search?q=Lauryn%20Hill",
           "kind": "store"
         }
       ]
@@ -4192,6 +4192,48 @@
         {
           "label": "Bandcamp",
           "url": "https://bandcamp.com/search?q=Seu+Jorge%2C+Djavan+%26+Liniker&item_type=a",
+          "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "mpb-chico-buarque",
+      "artist": "Chico Buarque",
+      "title": "Songbook e clássicos",
+      "year": "1971–2004",
+      "kind": "Seleção",
+      "axis": "MPB & Samba-Rock",
+      "collection": "Forró & MPB",
+      "subgenre": "MPB / Canção",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 5,
+      "estGb": 1.8,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · MPB",
+      "description": "Um dos maiores compositores da MPB: Construção, Ópera do Malandro, Paratodos e o Songbook em 8 CDs.",
+      "highlights": [
+        "Construção (1971)",
+        "Meus Caros Amigos (1976)",
+        "Ópera do Malandro (1979)",
+        "Paratodos (1993)",
+        "Chico Buarque Songbook (VA, 2004)"
+      ],
+      "coverQuery": "Chico Buarque Construção",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Chico+Buarque+Songbook+e+cl%C3%A1ssicos",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Chico+Buarque+Songbook+e+cl%C3%A1ssicos",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Chico%20Buarque",
           "kind": "store"
         }
       ]
@@ -5538,6 +5580,60 @@
           "label": "HDtracks",
           "url": "https://www.hdtracks.com/#/search?q=Slipknot",
           "kind": "store"
+        }
+      ]
+    },
+    {
+      "id": "rock-queen",
+      "artist": "Queen",
+      "title": "Discografia de estúdio",
+      "year": "1973–1991",
+      "kind": "Discografia",
+      "axis": "Metal / Rock Alternativo",
+      "collection": "Metal & Rock Alternativo",
+      "subgenre": "Rock Clássico",
+      "tier": "S",
+      "defaultSelected": true,
+      "albumsCount": 12,
+      "estGb": 5.5,
+      "targetFormat": "FLAC 16/24-bit",
+      "reference": "Seleção Diego · Rock Clássico",
+      "description": "Os principais álbuns de estúdio do Queen, de Queen (1973) a Innuendo (1991).",
+      "highlights": [
+        "Queen (1973)",
+        "Queen II (1974)",
+        "Sheer Heart Attack (1974)",
+        "A Night at the Opera (1975)",
+        "A Day at the Races (1976)",
+        "News of the World (1977)",
+        "Jazz (1978)",
+        "The Game (1980)",
+        "The Works (1984)",
+        "A Kind of Magic (1986)",
+        "The Miracle (1989)",
+        "Innuendo (1991)"
+      ],
+      "coverQuery": "Queen A Night at the Opera",
+      "sources": [
+        {
+          "label": "Qobuz Store BR",
+          "url": "https://www.qobuz.com/br-pt/search?q=Queen+Discografia+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "7digital (FLAC)",
+          "url": "https://www.7digital.com/search?q=Queen+Discografia+de+est%C3%BAdio",
+          "kind": "store"
+        },
+        {
+          "label": "HDtracks",
+          "url": "https://www.hdtracks.com/#/search?q=Queen",
+          "kind": "store"
+        },
+        {
+          "label": "Internet Archive (FLAC)",
+          "url": "https://archive.org/search?query=Queen+AND+mediatype%3Aaudio+AND+format%3AFlac",
+          "kind": "archive"
         }
       ]
     }
