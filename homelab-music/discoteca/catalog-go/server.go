@@ -22,6 +22,7 @@ import (
 const immutable = "public, max-age=31536000, immutable"
 
 type server struct {
+	suite            http.Handler
 	staticDir        string
 	dataDir          string
 	authUser         [32]byte
@@ -284,6 +285,14 @@ func (s *server) thumbnail(kind, original, width string) string {
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.suite != nil {
+		s.suite.ServeHTTP(w, r)
+		return
+	}
+	s.serveCatalog(w, r)
+}
+
+func (s *server) serveCatalog(w http.ResponseWriter, r *http.Request) {
 	if s.pairing.serve(w, r) {
 		return
 	}

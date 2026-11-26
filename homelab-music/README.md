@@ -88,6 +88,29 @@ docker compose logs -f navidrome
 ./scripts/import-inbox.sh --auto  # automatico
 ```
 
+### Pareamento v2 da suíte no catálogo Go
+
+A descoberta usa `GET /.well-known/suite-service.json` e `GET /healthz`.
+Configure em `DISCOTECA_PAIR_URLS` as origens HTTPS do catálogo (porta 8475 por
+padrão), em ordem de preferência e separadas por vírgulas. Para uma rota LAN
+ou IP que exige pinagem, configure `DISCOTECA_PAIR_TLS_FP` com o SHA-256 do
+certificado. Para Tailnet ou Headscale com TLS válido, use o nome DNS da
+instância. A configuração atua no catálogo e independe da URL do Navidrome.
+
+Emita um convite em `POST /v1/admin/pair/secret` e use o `uri` retornado como
+conteúdo do QR. Compare o código em `GET /v1/admin/pair/pending` e aprove em
+`POST /v1/admin/pair/approve/<requestId>`. As rotas administrativas aceitam
+um token de aparelho `owner`, uma chamada direta de loopback ou o
+`DISCOTECA_PAIR_ADMIN_TOKEN` configurado para inicialização (64 caracteres
+hexadecimais, gerados localmente). Use o token no cabeçalho `Authorization: Bearer`.
+
+Após a aprovação, o cliente confirma o vínculo em `GET /v1/pair` e acessa a
+biblioteca por `/paired/rest/*.view` com o Bearer do aparelho. Para um perfil
+`friend`, inclua o escopo `library:read` em `user.scopes` na aprovação quando o
+convidado puder ouvir a biblioteca. Os aparelhos v2 ficam em `devices.json`
+no volume de dados, com tokens armazenados como hashes. O pareamento v1 e
+a administração via `pairing.py` continuam disponíveis para os clientes existentes.
+
 ### Enviar albuns do Mac direto para o homelab
 
 ```bash

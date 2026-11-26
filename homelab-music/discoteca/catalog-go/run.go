@@ -63,6 +63,18 @@ func serviceFromEnv() (*server, string, time.Duration, error) {
 	s.scan.downloadsDir = env("DOWNLOADS_DIR", "/downloads")
 	s.scan.transmissionDir = env("TRANSMISSION_RESUME_DIR", "/transmission-resume")
 	s.playback.cacheLimit = int64(cacheMB) << 20
+	urls := strings.FieldsFunc(env("DISCOTECA_PAIR_URLS", ""), func(r rune) bool { return r == ',' })
+	for i, value := range urls {
+		urls[i] = strings.TrimSpace(value)
+	}
+	if err := s.configureSuite(suitePairingConfig{
+		name:       strings.TrimSpace(env("DISCOTECA_SERVER_NAME", "")),
+		urls:       urls,
+		fp:         strings.TrimSpace(env("DISCOTECA_PAIR_TLS_FP", "")),
+		adminToken: strings.TrimSpace(env("DISCOTECA_PAIR_ADMIN_TOKEN", "")),
+	}); err != nil {
+		return nil, "", 0, err
+	}
 	return s, net.JoinHostPort(env("DISCOTECA_BIND", "0.0.0.0"), strconv.Itoa(port)), time.Duration(seconds) * time.Second, nil
 }
 

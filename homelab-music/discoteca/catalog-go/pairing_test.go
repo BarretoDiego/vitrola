@@ -36,6 +36,9 @@ func TestPairingInteroperatesWithLegacySQLiteCLI(t *testing.T) {
 	}))
 	defer upstream.Close()
 	s.pairing.upstream, s.pairing.user, s.pairing.pass = upstream.URL, "fixture", "fixture"
+	if err := s.configureSuite(suitePairingConfig{}); err != nil {
+		t.Fatal(err)
+	}
 
 	legacy := func(args ...string) []byte {
 		t.Helper()

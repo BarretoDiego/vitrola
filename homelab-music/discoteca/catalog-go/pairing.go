@@ -26,6 +26,8 @@ import (
 	"unicode"
 
 	_ "modernc.org/sqlite"
+
+	pairingv2 "selfstream.org/vitrola/catalog/internal/pairingv2"
 )
 
 const pairRoot = "/api/pair/v1/"
@@ -67,6 +69,7 @@ var pairPage []byte
 type pairing struct {
 	store, instance, upstream, user, pass string
 	http                                  *http.Client
+	suiteDevices                          *pairingv2.Server
 }
 
 func newPairing(dataDir string) *pairing {
@@ -293,11 +296,17 @@ func (p *pairing) media(w http.ResponseWriter, r *http.Request, endpoint string)
 		return pairError{http.StatusBadRequest, "Parâmetros inválidos."}
 	}
 	keys := args["apiKey"]
-	if len(keys) != 1 {
+	switch len(keys) {
+	case 0:
+		if err := p.verifySuiteMedia(r); err != nil {
+			return err
+		}
+	case 1:
+		if err := p.verify(r.Context(), keys[0]); err != nil {
+			return err
+		}
+	default:
 		return pairError{http.StatusUnauthorized, "Aparelho sem autorização."}
-	}
-	if err := p.verify(r.Context(), keys[0]); err != nil {
-		return err
 	}
 	fields, allowed := pairedEndpoints[endpoint]
 	if !allowed {
