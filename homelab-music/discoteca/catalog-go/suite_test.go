@@ -16,6 +16,13 @@ import (
 
 func TestSuitePairingDiscoveryAndDeviceLifecycle(t *testing.T) {
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/rest/star.view" {
+			if r.URL.Query().Get("id") != "song" || r.URL.Query().Get("u") != "fixture" || r.URL.Query().Has("apiKey") {
+				t.Errorf("unexpected star request: %s", r.URL.RawQuery)
+			}
+			_, _ = fmt.Fprint(w, `{"subsonic-response":{"status":"ok"}}`)
+			return
+		}
 		if r.URL.Path != "/rest/stream.view" || r.URL.Query().Get("id") != "song" ||
 			r.URL.Query().Get("u") != "fixture" || r.Header.Get("Authorization") != "" ||
 			r.URL.Query().Has("apiKey") || r.Header.Get("Range") != "bytes=0-4" {
@@ -162,6 +169,13 @@ func TestSuitePairingDiscoveryAndDeviceLifecycle(t *testing.T) {
 			jsonResponse(t, call(s, "GET", stream+"&apiKey="+token, "", nil), http.StatusUnauthorized)
 			if profile.mediaStatus == http.StatusPartialContent {
 				jsonResponse(t, call(s, "GET", "/paired/rest/deletePlaylist.view?id=demo", "", requestHeaders), http.StatusForbidden)
+				starStatus := http.StatusForbidden
+				if profile.name == "owner" {
+					starStatus = http.StatusOK
+				}
+				if star := call(s, "GET", "/paired/rest/star.view?id=song", "", requestHeaders); star.Code != starStatus {
+					t.Fatalf("paired star: %d %s", star.Code, star.Body)
+				}
 			}
 			adminStatus := http.StatusForbidden
 			if profile.name == "owner" {

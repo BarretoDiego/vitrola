@@ -63,6 +63,14 @@ var pairedEndpoints = map[string][]string{
 	"stream": {"id", "format", "maxBitRate", "timeOffset"}, "download": {"id"},
 }
 
+// ownerEndpoints write the owner's own annotations (likes, ratings, plays).
+// Every paired device shares the owner's Navidrome account, so friends stay
+// read-only and never change the owner's library state.
+var ownerEndpoints = map[string][]string{
+	"star": {"id", "albumId", "artistId"}, "unstar": {"id", "albumId", "artistId"},
+	"setRating": {"id", "rating"}, "getStarred2": {}, "scrobble": {"id", "time", "submission"},
+}
+
 //go:embed pairing.html
 var pairPage []byte
 
@@ -296,19 +304,25 @@ func (p *pairing) media(w http.ResponseWriter, r *http.Request, endpoint string)
 		return pairError{http.StatusBadRequest, "Parâmetros inválidos."}
 	}
 	keys := args["apiKey"]
+	owner := false
 	switch len(keys) {
 	case 0:
-		if err := p.verifySuiteMedia(r); err != nil {
+		if owner, err = p.verifySuiteMedia(r); err != nil {
 			return err
 		}
 	case 1:
+		// Legacy (v1) devices were only ever paired by the owner.
 		if err := p.verify(r.Context(), keys[0]); err != nil {
 			return err
 		}
+		owner = true
 	default:
 		return pairError{http.StatusUnauthorized, "Aparelho sem autorização."}
 	}
 	fields, allowed := pairedEndpoints[endpoint]
+	if !allowed && owner {
+		fields, allowed = ownerEndpoints[endpoint]
+	}
 	if !allowed {
 		return pairError{http.StatusForbidden, "Este pareamento permite apenas ler e reproduzir a biblioteca."}
 	}

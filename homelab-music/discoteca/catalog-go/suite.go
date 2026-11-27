@@ -95,25 +95,27 @@ func (s *server) configureSuite(config suitePairingConfig) error {
 	return nil
 }
 
-func (p *pairing) verifySuiteMedia(r *http.Request) error {
+// verifySuiteMedia authenticates a Pairing v2 bearer for library access and
+// reports whether the device belongs to the owner.
+func (p *pairing) verifySuiteMedia(r *http.Request) (owner bool, err error) {
 	if p.suiteDevices == nil {
-		return pairError{http.StatusUnauthorized, "Aparelho sem autorização."}
+		return false, pairError{http.StatusUnauthorized, "Aparelho sem autorização."}
 	}
 	device := p.suiteDevices.AuthenticateToken(suitehttp.ExtractBearer(r))
 	if device == nil {
-		return pairError{http.StatusUnauthorized, "Aparelho revogado ou sem autorização."}
+		return false, pairError{http.StatusUnauthorized, "Aparelho revogado ou sem autorização."}
 	}
 	switch device.Role {
 	case pairingv2.RoleOwner:
-		return nil
+		return true, nil
 	case pairingv2.RoleFriend:
 		if device.User != nil {
 			for _, scope := range device.User.Scopes {
 				if scope == libraryReadScope {
-					return nil
+					return false, nil
 				}
 			}
 		}
 	}
-	return pairError{http.StatusForbidden, "Aparelho sem permissão para a biblioteca."}
+	return false, pairError{http.StatusForbidden, "Aparelho sem permissão para a biblioteca."}
 }

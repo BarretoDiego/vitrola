@@ -25,6 +25,13 @@ func TestPairingInteroperatesWithLegacySQLiteCLI(t *testing.T) {
 	s.passwordRequired = true
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		query := r.URL.Query()
+		if r.URL.Path == "/rest/setRating.view" {
+			if query.Get("id") != "demo" || query.Get("rating") != "4" || query.Get("apiKey") != "" || query.Get("unknown") != "" {
+				t.Errorf("Navidrome rating request: %v", r.URL)
+			}
+			fmt.Fprint(w, `{"subsonic-response":{"status":"ok"}}`)
+			return
+		}
 		if r.URL.Path != "/rest/stream.view" || query.Get("u") != "fixture" || query.Get("id") != "demo" || query.Get("apiKey") != "" ||
 			query.Get("unknown") != "" || len(query.Get("t")) != 32 || r.Header.Get("Range") != "bytes=2-4" {
 			t.Errorf("Navidrome request: %v %v", r.URL, r.Header)
@@ -89,6 +96,9 @@ func TestPairingInteroperatesWithLegacySQLiteCLI(t *testing.T) {
 	w = call(s, "GET", stream, "", map[string]string{"Range": "bytes=2-4"})
 	if w.Code != 206 || w.Body.String() != "aCc" || w.Header().Get("Content-Range") != "bytes 2-4/8" {
 		t.Fatalf("paired audio: %d %v %s", w.Code, w.Header(), w.Body)
+	}
+	if w := call(s, "GET", "/paired/rest/setRating.view?id=demo&rating=4&unknown=discard&apiKey="+key, "", nil); w.Code != 200 {
+		t.Fatalf("legacy owner rating: %d %s", w.Code, w.Body)
 	}
 	w = call(s, "POST", requestPath+"/ack", "{}", headers)
 	if result := jsonResponse(t, w, 200); result["status"] != "approved" || result["key"] != nil {
