@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Discoteca",
-  "short_name": "Discoteca",
+  "name": "Vitrola",
+  "short_name": "Vitrola",
   "description": "Música e podcasts da sua biblioteca pessoal.",
   "lang": "pt-BR",
   "start_url": "/",

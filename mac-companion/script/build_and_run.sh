@@ -19,7 +19,8 @@ swift build --package-path "$root" -c "$configuration"
 build_binary="$(swift build --package-path "$root" -c "$configuration" --show-bin-path)/$app_name"
 mkdir -p "$contents/MacOS" "$contents/Resources/scenery"
 install -m 644 "$root"/assets/scenery/*.png "$contents/Resources/scenery/"
-install -m 644 "$root/assets/Discoteca.icns" "$contents/Resources/Discoteca.icns"
+install -m 644 "$root/assets/AppIcon.icns" "$contents/Resources/AppIcon.icns"
+install -m 644 "$root/assets/Assets.car" "$contents/Resources/Assets.car"
 install -m 644 "$root/../homelab-music/discoteca/pairing.py" "$contents/Resources/pairing.py"
 if ! cmp -s "$build_binary" "$binary"; then
   install -m 755 "$build_binary" "$binary.new"
@@ -36,11 +37,13 @@ cat > "$contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key>
   <string>$bundle_id</string>
   <key>CFBundleName</key>
-  <string>Discoteca</string>
+  <string>Vitrola</string>
   <key>CFBundleDisplayName</key>
-  <string>Discoteca</string>
+  <string>Vitrola</string>
   <key>CFBundleIconFile</key>
-  <string>Discoteca.icns</string>
+  <string>AppIcon</string>
+  <key>CFBundleIconName</key>
+  <string>AppIcon</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
