@@ -21,7 +21,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"syscall"
 	"time"
 	"unicode"
 
@@ -148,7 +147,7 @@ func (p *pairing) txn(ctx context.Context, apply func(*sql.Tx, int64) error) err
 	if err := os.MkdirAll(filepath.Dir(p.store), 0700); err != nil {
 		return err
 	}
-	handle, err := os.OpenFile(p.store, os.O_CREATE|os.O_WRONLY|syscall.O_NOFOLLOW, 0600)
+	handle, err := os.OpenFile(p.store, os.O_CREATE|os.O_WRONLY|openNoFollow, 0600)
 	if err != nil {
 		return err
 	}
