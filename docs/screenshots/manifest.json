@@ -54,5 +54,26 @@
     "platform": "Web",
     "alt": "Ajustes com o tema escuro, arte Aurora Polar e forma de onda Animada selecionada",
     "caption": "A tela aplica a arte de fundo e permite escolher a aparência e o modo de forma de onda."
+  },
+  {
+    "file": "celular-inicio.png",
+    "feature": "Início no celular",
+    "platform": "Celular (PWA)",
+    "alt": "Tela inicial da Vitrola no celular com contadores da coleção, álbum em destaque com botões de ouvir prévia e ver álbum, e atalhos para discografias, álbuns e artistas",
+    "caption": "No celular, o Início resume a coleção em contadores, destaca um álbum para ouvir a prévia e leva a cada seção da biblioteca."
+  },
+  {
+    "file": "celular-albuns.png",
+    "feature": "Álbuns no celular",
+    "platform": "Celular (PWA)",
+    "alt": "Grade de álbuns no celular com painel Tudo no servidor, filtros por situação e capas com o selo No servidor",
+    "caption": "A aba Álbuns mostra o progresso do que já está no servidor, filtra por situação e abre cada álbum pela grade de capas."
+  },
+  {
+    "file": "celular-player.png",
+    "feature": "Player com toca-discos no celular",
+    "platform": "Celular (PWA)",
+    "alt": "Player aberto no celular com toca-discos em 3D girando, faixa Primeira Luz em reprodução, botões de voltar e avançar cinco segundos e forma de onda de progresso",
+    "caption": "Ao tocar uma faixa, o player abre com o toca-discos, o progresso em forma de onda e controles de pausa e salto de cinco segundos."
   }
 ]
